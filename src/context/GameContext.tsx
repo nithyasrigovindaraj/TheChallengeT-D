@@ -30,6 +30,7 @@ import { realtimeSync } from '../services/supabase';
 import { livekitService, VideoParticipant } from '../services/livekit';
 
 export type ViewType = 
+  | 'intro'
   | 'landing' 
   | 'login' 
   | 'onboarding' 
@@ -102,7 +103,7 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile>(loadStoredUser);
-  const [currentView, setCurrentView] = useState<ViewType>('landing');
+  const [currentView, setCurrentView] = useState<ViewType>('intro');
   const [activeRoom, setActiveRoom] = useState<GameRoom | null>(null);
   const [dailyChallenge, setDailyChallenge] = useState<DailyChallenge>(INITIAL_DAILY_CHALLENGE);
   const [reports, setReports] = useState<ReportItem[]>(loadStoredReports);
@@ -352,30 +353,20 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return code;
   };
 
-  // Extracts clean room code from either raw "TV-1234", "1234", or full URL "http://site.com/?room=TV-1234"
+  // Extracts clean room code from either raw "TV-1234" or URL "http://site.com/?room=TV-1234"
   const extractRoomCode = (input: string): string => {
     let raw = input.trim();
-    if (raw.includes('room=') || raw.includes('join=')) {
+    if (raw.includes('room=')) {
       try {
         const urlObj = new URL(raw.startsWith('http') ? raw : `http://dummy.io/${raw}`);
-        const found = urlObj.searchParams.get('room') || urlObj.searchParams.get('join');
+        const found = urlObj.searchParams.get('room');
         if (found) raw = found;
       } catch {
-        const match = raw.match(/[?&](?:room|join)=([^&]+)/i);
-        if (match && match[1]) raw = match[1];
+        const parts = raw.split('room=');
+        if (parts[1]) raw = parts[1].split('&')[0];
       }
     }
-
-    const tvMatch = raw.match(/TV-([A-Z0-9]+)/i);
-    if (tvMatch) {
-      return `TV-${tvMatch[1].toUpperCase()}`;
-    }
-
-    const cleaned = raw.replace(/[^A-Za-z0-9-]/g, '').toUpperCase();
-    if (/^\d{4}$/.test(cleaned)) {
-      return `TV-${cleaned}`;
-    }
-    return cleaned;
+    return raw.replace(/[^A-Za-z0-9-]/g, '').toUpperCase();
   };
 
   const joinRoom = (codeOrUrl: string, playerName?: string): boolean => {
@@ -387,10 +378,11 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return false;
     }
 
-    // Determine joining username
+    // Update player name if provided
     let joiningUsername = user.username;
     if (playerName && playerName.trim()) {
       joiningUsername = playerName.trim();
+      updateProfile({ username: joiningUsername });
     }
 
     // Search room in storage catalog or active sync
@@ -445,24 +437,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return false;
     }
 
-    // Support multi-client testing in separate tabs:
-    // If user has the same ID as the host but entered a distinct name (or requested join),
-    // allocate a distinct session player ID so host and player coexist cleanly.
-    let currentPlayerId = user.id;
-    if (roomToJoin.hostId === user.id && (roomToJoin.players[0]?.username !== joiningUsername || playerName)) {
-      currentPlayerId = 'player_' + Math.random().toString(36).substring(2, 9);
-      const updatedUser: UserProfile = {
-        ...user,
-        id: currentPlayerId,
-        username: joiningUsername
-      };
-      setUser(updatedUser);
-    } else if (playerName && playerName.trim()) {
-      updateProfile({ username: joiningUsername });
-    }
-
-    // Add or update current player in room roster
-    const existingIndex = roomToJoin.players.findIndex(p => p.id === currentPlayerId);
+    // Add or update current player
+    const existingIndex = roomToJoin.players.findIndex(p => p.id === user.id);
     let updatedPlayers = [...roomToJoin.players];
 
     if (existingIndex >= 0) {
@@ -474,7 +450,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       };
     } else {
       updatedPlayers.push({
-        id: currentPlayerId,
+        id: user.id,
         username: joiningUsername,
         avatar: user.avatar,
         frame: user.frame,

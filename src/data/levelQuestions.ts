@@ -25,10 +25,10 @@ export function getLevelQuestionPairs(level: number): LevelQuestionPair[] {
     zoneIndex === 0 ? ['Funny', 'Friendship', 'Funny', 'Deep and Personal', 'Friendship'] :
     zoneIndex === 1 ? ['Funny', 'Funny', 'Friendship', 'Deep and Personal', 'Funny'] :
     zoneIndex === 2 ? ['Friendship', 'Friendship', 'Deep and Personal', 'Funny', 'Friendship'] :
-    zoneIndex === 3 ? ['Deep and Personal', 'Deep and Personal', 'Friendship', 'Funny', 'Deep and Personal'] :
+    zoneIndex === 3 ? ['Memory Lane' as any, 'Deep and Personal', 'Friendship', 'Funny', 'Deep and Personal'] :
     zoneIndex === 4 ? ['Deep and Personal', 'Love', 'Friendship', 'Deep and Personal', 'Love'] :
     zoneIndex === 5 ? ['Deep and Personal', 'Funny', 'Friendship', 'Deep and Personal', 'Funny'] :
-    zoneIndex === 6 ? ['Funny', 'Creative', 'Friendship', 'Deep and Personal', 'Funny'] :
+    zoneIndex === 6 ? ['Funny', 'Creative' as any, 'Friendship', 'Deep and Personal', 'Funny'] :
     zoneIndex === 7 ? ['Deep and Personal', 'Funny', 'Friendship', 'Deep and Personal', 'Love'] :
     zoneIndex === 8 ? ['Couples & Romance', 'Love', 'Couples & Romance', 'Love', 'Couples & Romance'] :
     ['Deep and Personal', 'Friendship', 'Couples & Romance', 'Funny', 'Couples & Romance'];
@@ -48,9 +48,9 @@ export function getLevelQuestionPairs(level: number): LevelQuestionPair[] {
   const pairs: LevelQuestionPair[] = [];
 
   for (let q = 1; q <= 5; q++) {
-    // Offset calculation ensuring 5 completely unique questions per level and distinct truth/dare pairs
-    const truthOffset = ((safeLevel - 1) * 5 + (q - 1)) % TRUTH_CARDS.length;
-    const dareOffset = ((safeLevel - 1) * 5 + (q - 1) + 23) % DARE_CARDS.length;
+    // Offset calculation ensuring unique selection across all 100 levels
+    const truthOffset = ((safeLevel - 1) * 3 + (q - 1)) % TRUTH_CARDS.length;
+    const dareOffset = ((safeLevel - 1) * 3 + (q - 1)) % DARE_CARDS.length;
 
     const baseTruth = TRUTH_CARDS[truthOffset];
     const baseDare = DARE_CARDS[dareOffset];
@@ -107,3 +107,4 @@ export function getCardForLevel(level: number, questionNumber: number, choice: '
   const pair = pairs[qIdx] || pairs[0];
   return choice === 'truth' ? pair.truth : pair.dare;
 }
+

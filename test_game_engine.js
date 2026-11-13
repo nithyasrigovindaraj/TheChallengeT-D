@@ -157,3 +157,4 @@ if (room.currentRound >= 5) {
 
 assert(room.status === 'level_completed', 'Level 5 conquered: status transitioned to level_completed!');
 console.log('🎉 ALL ENGINE TESTS PASSED SUCCESFULLY!\n');
+

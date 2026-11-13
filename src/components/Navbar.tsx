@@ -11,7 +11,8 @@ import {
   Menu, 
   X,
   Sparkles,
-  Gamepad2
+  Gamepad2,
+  Film
 } from 'lucide-react';
 import { useGame, ViewType } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
@@ -45,24 +46,24 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-40 w-full glass-panel border-b border-white/10 bg-[#070913]/90 backdrop-blur-xl">
+    <nav className="sticky top-0 z-40 w-full border-b border-cyan-500/20 bg-[#0B0716]/95 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         
-        {/* Brand Logo */}
+        {/* Brand Logo - Styled directly from video title card */}
         <div 
           onClick={() => handleNav('dashboard')}
-          className="flex items-center gap-2 cursor-pointer group shrink-0"
+          className="flex items-center gap-2.5 cursor-pointer group shrink-0"
         >
-          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-cyan-400 p-0.5 shadow-glow-purple group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <Zap className="w-5 h-5 text-cyan-400 group-hover:text-pink-400 transition-colors" />
+          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 via-purple-600 to-pink-500 p-0.5 shadow-[0_0_20px_rgba(0,245,212,0.5)] group-hover:scale-105 transition-transform">
+            <div className="w-full h-full bg-[#0B0716] rounded-[10px] flex items-center justify-center">
+              <Zap className="w-5 h-5 text-cyan-300 group-hover:text-pink-400 transition-colors" />
             </div>
           </div>
           <div className="flex flex-col">
-            <span className="font-['Orbitron'] font-black text-lg tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 drop-shadow">
+            <span className="font-['Orbitron'] font-black text-lg tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-pink-400 to-purple-400 drop-shadow">
               TRUTHVERSE
             </span>
-            <span className="text-[9px] text-slate-400 tracking-tight -mt-1 hidden sm:block">
+            <span className="text-[9px] text-purple-300 font-mono tracking-tight -mt-1 hidden sm:block">
               100 Levels • 100 Truths • 100 Dares
             </span>
           </div>
@@ -78,7 +79,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => handleNav(item.view)}
                 className={`relative px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   isActive
-                    ? 'text-white bg-purple-600/30 border border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]'
+                    ? 'text-white bg-purple-600/30 border border-purple-400/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -95,7 +96,16 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* User Balance & Profile Strip */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {/* Watch Cinematic Intro Button */}
+          <button
+            onClick={() => handleNav('intro')}
+            className="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/15 to-pink-500/15 hover:from-cyan-500/30 hover:to-pink-500/30 border border-cyan-500/30 hover:border-pink-500/50 text-cyan-300 hover:text-white text-xs font-['Orbitron'] font-bold flex items-center gap-1.5 transition-all shadow-sm"
+            title="Watch Official Cinematic Intro Video"
+          >
+            <Film className="w-3.5 h-3.5 text-pink-400" />
+            <span className="hidden md:inline text-[11px]">WATCH INTRO</span>
+          </button>
           {/* Active Room Indicator */}
           {activeRoom && currentView !== 'game_room' && currentView !== 'waiting_room' && (
             <button

@@ -64,7 +64,7 @@ export const WaitingRoomView: React.FC = () => {
     <div className="relative z-10 w-full max-w-5xl mx-auto px-4 py-8 space-y-6">
       
       {/* Top Lobby Bar */}
-      <div className="p-6 rounded-3xl bg-slate-900/80 border border-purple-500/30 backdrop-blur-xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="p-6 rounded-3xl bg-[#12092B]/90 border-2 border-cyan-400/40 backdrop-blur-xl shadow-[0_0_40px_rgba(0,245,212,0.15)] flex flex-col md:flex-row items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />

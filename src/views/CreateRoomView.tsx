@@ -84,7 +84,7 @@ export const CreateRoomView: React.FC = () => {
 
   return (
     <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8">
-      <div className="p-8 rounded-3xl bg-slate-900/80 border border-purple-500/30 backdrop-blur-2xl shadow-2xl space-y-6">
+      <div className="p-8 rounded-3xl bg-[#12092B]/90 border-2 border-cyan-400/30 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,245,212,0.15)] space-y-6">
         
         {/* Header */}
         <div className="text-center">
@@ -131,26 +131,15 @@ export const CreateRoomView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-mono">Jump to:</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={selectedLevel}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value);
-                    if (!isNaN(val)) setSelectedLevel(Math.max(1, Math.min(100, val)));
-                  }}
-                  className="w-16 px-2 py-1 rounded-xl bg-slate-950 border border-purple-500/50 text-center font-['Orbitron'] font-black text-white text-sm focus:outline-none focus:border-cyan-400"
-                />
+              <div className="px-3 py-1 rounded-xl bg-purple-600/30 border border-purple-500 text-white font-['Orbitron'] font-black text-sm">
+                LEVEL {selectedLevel}
               </div>
             </div>
 
             {/* Slider & Quick Buttons */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex justify-between text-[11px] text-slate-400 font-mono">
-                <span className="text-cyan-300 font-semibold">{levelInfo.name}</span>
+                <span>{levelInfo.name}</span>
                 <span>Zone {levelInfo.zoneId}: {levelInfo.zoneName} ({levelInfo.difficulty})</span>
               </div>
               <input
@@ -162,33 +151,14 @@ export const CreateRoomView: React.FC = () => {
                   sound.playClick();
                   setSelectedLevel(parseInt(e.target.value));
                 }}
-                className="w-full accent-cyan-400 cursor-pointer h-2.5 bg-slate-800 rounded-lg"
+                className="w-full accent-cyan-400 cursor-pointer h-2 bg-slate-800 rounded-lg"
               />
-              <div className="flex flex-wrap gap-2 pt-1">
-                {[
-                  { lvl: 1, label: 'Lvl 1 (Start)' },
-                  { lvl: 5, label: 'Lvl 5 (Party)' },
-                  { lvl: 10, label: 'Lvl 10' },
-                  { lvl: 25, label: 'Lvl 25' },
-                  { lvl: 50, label: 'Lvl 50' },
-                  { lvl: 100, label: 'Lvl 100 (Final Boss)' },
-                ].map((preset) => (
-                  <button
-                    key={preset.lvl}
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      setSelectedLevel(preset.lvl);
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-mono transition-all ${
-                      selectedLevel === preset.lvl
-                        ? 'bg-cyan-500 text-slate-950 font-bold shadow-[0_0_10px_#22d3ee]'
-                        : 'bg-slate-900 border border-white/10 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
+              <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                <span>Lvl 1 (Newbie)</span>
+                <span>Lvl 25</span>
+                <span>Lvl 50</span>
+                <span>Lvl 75</span>
+                <span>Lvl 100 (Final Boss)</span>
               </div>
             </div>
           </div>

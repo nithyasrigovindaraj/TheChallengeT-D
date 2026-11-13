@@ -21,14 +21,21 @@ export const BackgroundParticles: React.FC = () => {
 
     window.addEventListener('resize', handleResize);
 
-    const numParticles = Math.min(60, Math.floor(width / 25));
+    const numParticles = Math.min(65, Math.floor(width / 24));
+    const themeColors = [
+      'rgba(0, 245, 212, 0.5)',   // Hologram Cyan
+      'rgba(255, 0, 127, 0.5)',   // Neon Pink/Magenta
+      'rgba(147, 51, 234, 0.5)',  // Cyber Violet
+      'rgba(251, 191, 36, 0.45)', // Laser Gold
+    ];
+
     const particles = Array.from({ length: numParticles }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
       radius: Math.random() * 2 + 1,
-      color: Math.random() > 0.5 ? 'rgba(168, 85, 247, 0.4)' : 'rgba(6, 182, 212, 0.4)',
+      color: themeColors[Math.floor(Math.random() * themeColors.length)],
     }));
 
     const render = () => {

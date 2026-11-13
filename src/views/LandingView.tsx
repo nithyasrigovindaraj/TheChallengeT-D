@@ -12,7 +12,9 @@ import {
   ShieldCheck, 
   Video, 
   Sparkles,
-  Trophy
+  Trophy,
+  Play,
+  Film
 } from 'lucide-react';
 import { useGame, ViewType } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
@@ -111,11 +113,41 @@ export const LandingView: React.FC = () => {
           </button>
 
           <button
-            onClick={() => handleAction('join_room')}
-            className="px-6 py-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 text-purple-300 border border-purple-500/40 font-bold font-['Orbitron'] text-sm tracking-wider hover:border-purple-400 transition-all flex items-center gap-2"
+            onClick={() => handleAction('intro')}
+            className="px-6 py-4 rounded-2xl bg-gradient-to-r from-pink-500/20 to-purple-600/20 hover:from-pink-500/30 hover:to-purple-600/30 text-pink-300 border border-pink-500/40 font-bold font-['Orbitron'] text-sm tracking-wider hover:border-pink-400 hover:shadow-[0_0_20px_rgba(255,0,127,0.3)] transition-all flex items-center gap-2"
           >
-            <span>JOIN WITH CODE</span>
+            <Film className="w-5 h-5 text-cyan-300" />
+            <span>WATCH INTRO (10s)</span>
           </button>
+        </div>
+
+        {/* Cinematic Video Showcase Card matching video aesthetics */}
+        <div 
+          onClick={() => handleAction('intro')}
+          className="mt-12 relative w-full max-w-2xl rounded-3xl overflow-hidden border-2 border-cyan-400/40 bg-slate-950/80 shadow-[0_0_40px_rgba(0,245,212,0.25)] cursor-pointer group hover:scale-[1.01] transition-all"
+        >
+          <img 
+            src="/intro-poster.jpg" 
+            alt="Truthverse Cinematic Preview" 
+            className="w-full aspect-video object-cover opacity-85 group-hover:opacity-100 transition-opacity"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0716] via-transparent to-transparent" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-cyan-400 to-pink-500 p-1 shadow-[0_0_30px_rgba(0,245,212,0.7)] group-hover:scale-110 transition-transform">
+              <div className="w-full h-full bg-[#0B0716] rounded-full flex items-center justify-center">
+                <Play className="w-8 h-8 text-cyan-300 fill-cyan-300 translate-x-0.5" />
+              </div>
+            </div>
+          </div>
+          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs font-mono">
+            <span className="px-3 py-1 rounded-full bg-slate-950/80 border border-cyan-500/40 text-cyan-300 font-bold flex items-center gap-1.5">
+              <Film className="w-3.5 h-3.5 text-pink-400" />
+              OFFICIAL 3D INTRO CINEMATIC
+            </span>
+            <span className="text-purple-300 font-bold bg-[#0B0716]/90 px-3 py-1 rounded-full border border-purple-500/30">
+              Click to Experience (10s)
+            </span>
+          </div>
         </div>
 
         {/* Feature Pills */}

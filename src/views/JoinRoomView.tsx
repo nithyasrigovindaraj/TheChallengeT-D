@@ -9,26 +9,13 @@ export const JoinRoomView: React.FC = () => {
   const [playerName, setPlayerName] = useState(user.username || '');
   const [roomCodeOrUrl, setRoomCodeOrUrl] = useState('');
   const [error, setError] = useState('');
-  const [activeCatalogRooms, setActiveCatalogRooms] = useState<string[]>([]);
 
-  // Check URL query param ?room=CODE or ?join=CODE
+  // Check URL query param ?room=CODE
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const roomParam = params.get('room') || params.get('join');
+    const roomParam = params.get('room');
     if (roomParam) {
       setRoomCodeOrUrl(roomParam.trim().toUpperCase());
-    }
-
-    try {
-      const listRaw = localStorage.getItem('truthverse_rooms_catalog');
-      if (listRaw) {
-        const list = JSON.parse(listRaw);
-        if (Array.isArray(list) && list.length > 0) {
-          setActiveCatalogRooms(list.slice(-4).reverse());
-        }
-      }
-    } catch {
-      // ignore
     }
   }, []);
 
@@ -66,17 +53,17 @@ export const JoinRoomView: React.FC = () => {
 
   return (
     <div className="relative z-10 min-h-[75vh] flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md p-8 rounded-3xl bg-slate-900/85 border border-cyan-500/40 backdrop-blur-2xl shadow-2xl text-center space-y-6">
+      <div className="w-full max-w-md p-8 rounded-3xl bg-[#12092B]/90 border-2 border-cyan-400/40 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,245,212,0.2)] text-center space-y-6">
         
         {/* Header */}
         <div>
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border border-cyan-500/40 text-cyan-400 flex items-center justify-center mb-3 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-400/20 to-pink-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center mb-3 shadow-[0_0_25px_rgba(0,245,212,0.35)]">
             <KeyRound className="w-7 h-7" />
           </div>
           <h1 className="text-2xl font-black font-['Orbitron'] text-white">
             JOIN MULTIPLAYER ROOM
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-purple-200/80 mt-1">
             Enter your display name and paste your squad's room code or invite link.
           </p>
         </div>
@@ -134,63 +121,32 @@ export const JoinRoomView: React.FC = () => {
           {/* Submit */}
           <button
             type="submit"
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black font-['Orbitron'] text-xs tracking-wider uppercase shadow-lg shadow-cyan-500/30 flex items-center justify-center gap-2 active:scale-95 transition-all mt-4"
+            className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-purple-600 to-pink-500 hover:from-cyan-300 hover:to-pink-400 text-slate-950 font-black font-['Orbitron'] text-xs tracking-wider uppercase shadow-[0_0_25px_rgba(0,245,212,0.4)] flex items-center justify-center gap-2 active:scale-95 transition-all mt-4"
           >
             <span>CONNECT TO ARENA</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        {/* Quick presets / Active local rooms for rapid testing */}
-        <div className="pt-4 border-t border-white/10 text-left space-y-2">
-          {activeCatalogRooms.length > 0 ? (
-            <div>
-              <span className="block text-[10px] text-cyan-400 font-mono uppercase mb-1.5 flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
-                Active Open Rooms:
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {activeCatalogRooms.map((roomCode) => (
-                  <button
-                    key={roomCode}
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      setRoomCodeOrUrl(roomCode);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl font-mono text-xs border transition-colors ${
-                      roomCodeOrUrl === roomCode
-                        ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-[0_0_10px_#22d3ee]'
-                        : 'bg-slate-950 text-cyan-300 hover:text-white border-cyan-500/40'
-                    }`}
-                  >
-                    {roomCode}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div>
-              <span className="block text-[10px] text-slate-500 font-mono uppercase mb-1.5">
-                Instant Test Rooms:
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {['TV-9021', 'TV-4482', 'TV-7719'].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      setRoomCodeOrUrl(preset);
-                    }}
-                    className="px-3 py-1.5 rounded-xl bg-slate-950 text-slate-300 hover:text-cyan-300 font-mono text-xs border border-white/10 transition-colors"
-                  >
-                    {preset}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+        {/* Quick presets for rapid local testing */}
+        <div className="pt-4 border-t border-white/10 text-left">
+          <span className="block text-[10px] text-slate-500 font-mono uppercase mb-2">
+            Instant Test Rooms:
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {['TV-9021', 'TV-4482', 'TV-7719'].map((preset) => (
+              <button
+                key={preset}
+                onClick={() => {
+                  sound.playClick();
+                  setRoomCodeOrUrl(preset);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-950 text-slate-300 hover:text-cyan-300 font-mono text-xs border border-white/10 transition-colors"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

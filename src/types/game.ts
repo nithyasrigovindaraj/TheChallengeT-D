@@ -69,9 +69,9 @@ export interface UserProfile {
   inventory: string[];
   friends: string[];
   role: 'user' | 'admin';
-  consentEnabled?: boolean;
   is18Plus?: boolean;
   ageConfirmed?: boolean;
+  consentEnabled?: boolean;
   createdAt: string;
   lastDailySpin?: string;
   lastDailyChallenge?: string;

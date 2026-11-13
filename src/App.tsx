@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 
 // 20 UI Views
+import { IntroView } from './views/IntroView';
 import { LandingView } from './views/LandingView';
 import { LoginView } from './views/LoginView';
 import { OnboardingView } from './views/OnboardingView';
@@ -41,6 +42,8 @@ export const AppContent: React.FC = () => {
 
   const renderCurrentView = () => {
     switch (currentView) {
+      case 'intro':
+        return <IntroView />;
       case 'landing':
         return <LandingView />;
       case 'login':
@@ -88,8 +91,17 @@ export const AppContent: React.FC = () => {
     }
   };
 
+  if (currentView === 'intro') {
+    return (
+      <div className="relative min-h-screen bg-[#0B0716] text-slate-100 overflow-x-hidden">
+        <BackgroundParticles />
+        <IntroView />
+      </div>
+    );
+  }
+
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#070913] text-slate-100 overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col bg-[#0B0716] text-slate-100 overflow-x-hidden">
       <BackgroundParticles />
       <Navbar />
       <main className="flex-1 w-full relative z-10">
