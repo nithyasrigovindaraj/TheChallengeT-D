@@ -36,3 +36,4 @@ export function generateWordHint(word: string, revealedIndices: number[] = []): 
     })
     .join(' ');
 }
+

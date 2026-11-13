@@ -140,6 +140,38 @@ export interface ChallengeSubmission {
   submittedAt: number;
 }
 
+export interface DrawGuessGuess {
+  id: string;
+  playerId: string;
+  playerName: string;
+  text: string;
+  isCorrect: boolean;
+  timestamp: number;
+}
+
+export interface DrawGuessState {
+  drawerId: string;
+  drawerName: string;
+  phase: 'word_select' | 'drawing' | 'round_end';
+  wordChoices: string[];
+  selectedWord: string;
+  hintText: string;
+  currentStrokes: string | null;
+  roundDuration: number;
+  roundStartedAt: number;
+  guessedPlayerIds: string[];
+  guesses: DrawGuessGuess[];
+}
+
+export interface ChallengeSubmission {
+  playerId: string;
+  playerName: string;
+  type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion';
+  content: string; // answer text, photo url/base64, audio url, or drawing dataUrl
+  note?: string;
+  submittedAt: number;
+}
+
 export interface GameRoom {
   id: string;
   code: string;

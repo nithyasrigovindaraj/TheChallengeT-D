@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useGame } from './context/GameContext';
 import { BackgroundParticles } from './components/BackgroundParticles';
+import { BackgroundVideo } from './components/BackgroundVideo';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 
@@ -102,6 +103,7 @@ export const AppContent: React.FC = () => {
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#0B0716] text-slate-100 overflow-x-hidden">
+      <BackgroundVideo />
       <BackgroundParticles />
       <Navbar />
       <main className="flex-1 w-full relative z-10">

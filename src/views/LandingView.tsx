@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useGame, ViewType } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
+import { PartyPostersGallery } from '../components/PartyPostersGallery';
 
 export const LandingView: React.FC = () => {
   const { setCurrentView } = useGame();
@@ -72,17 +73,6 @@ export const LandingView: React.FC = () => {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20 select-none">
       
-      {/* 1. Background Video of Players with Controlled Opacity & Dark Gradient Overlay (Requirement #4) */}
-      <video
-        src="/intro.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="fixed inset-0 w-full h-full object-cover pointer-events-none opacity-20 transition-opacity"
-      />
-      <div className="fixed inset-0 bg-gradient-to-b from-[#07040D]/90 via-[#0B0716]/85 to-[#07040D]/95 backdrop-blur-[2px] pointer-events-none" />
-
       {/* Ambient Iridescent Fluid Mesh Orbs */}
       <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-cyan-500/15 to-purple-600/15 rounded-full blur-[140px] pointer-events-none animate-float" />
       <div className="absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-gradient-to-br from-pink-500/15 to-violet-600/15 rounded-full blur-[140px] pointer-events-none animate-float" style={{ animationDelay: '2s' }} />
@@ -189,6 +179,9 @@ export const LandingView: React.FC = () => {
         </div>
 
       </section>
+
+      {/* Decorative Showcase of Random Truth & Funny Dare Posters */}
+      <PartyPostersGallery />
     </div>
   );
 };

@@ -25,6 +25,7 @@ import { ReportModal } from '../components/ReportModal';
 import { PlayerSpinWheel } from '../components/PlayerSpinWheel';
 import { DrawAndGuessArena } from '../components/DrawAndGuessArena';
 import { getCardForLevel } from '../data/levelQuestions';
+import { RANDOM_PARTY_POSTERS } from '../data/partyPosters';
 import { sound } from '../services/soundEngine';
 import { SubmissionType } from '../types/game';
 
@@ -438,9 +439,32 @@ export const GameRoomView: React.FC = () => {
                   </div>
                 ) : (
                   /* Custom Input Option */
-                  <div className="space-y-4">
+                  <div className="space-y-3">
+                    {/* Quick Poster Idea Chips */}
+                    <div className="text-left space-y-1.5">
+                      <span className="text-[10px] font-mono text-purple-300 uppercase tracking-wider flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-cyan-300" />
+                        <span>Quick Ideas From Trending Posters:</span>
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {RANDOM_PARTY_POSTERS.slice(0, 5).map((poster) => (
+                          <button
+                            key={poster.id}
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              setCustomQuestion(poster.content);
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-cyan-400/40 text-[11px] text-slate-300 hover:text-white transition-all text-left"
+                          >
+                            {poster.badge.split(' ')[0]} {poster.title}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     <textarea
-                      rows={4}
+                      rows={3}
                       value={customQuestion}
                       onChange={(e) => setCustomQuestion(e.target.value)}
                       placeholder={`Type your custom Truth or Dare for ${targetPlayer.username}...`}

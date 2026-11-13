@@ -133,3 +133,4 @@ function testChallengeSubmission() {
 testDailyRewardCapping();
 testChallengeSubmission();
 console.log("\nALL VERIFICATION TESTS PASSED SUCCESSFULLY! 🚀");
+

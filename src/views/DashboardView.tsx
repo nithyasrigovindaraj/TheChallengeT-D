@@ -25,6 +25,7 @@ import { useGame, ViewType } from '../context/GameContext';
 import { ChaosWheelModal } from '../components/ChaosWheelModal';
 import { MysteryBoxModal } from '../components/MysteryBoxModal';
 import { ConsentModal } from '../components/ConsentModal';
+import { PartyPostersGallery } from '../components/PartyPostersGallery';
 import { sound } from '../services/soundEngine';
 import { LEVELS } from '../data/levels';
 
@@ -485,7 +486,14 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 5. Bottom Previews: 100 Levels, Leaderboard & Achievements */}
+      {/* 5. Squad Favorite Posters Showcase */}
+      <PartyPostersGallery 
+        title="TODAY'S TOP SQUAD POSTERS & DARES" 
+        subtitle="Hilarious cards trending in party rooms. Pick one to challenge your friends!" 
+        limit={4} 
+      />
+
+      {/* 6. Bottom Previews: 100 Levels, Leaderboard & Achievements */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* Level Progression Preview */}

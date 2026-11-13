@@ -589,3 +589,4 @@ export const DrawAndGuessArena: React.FC = () => {
     </div>
   );
 };
+
