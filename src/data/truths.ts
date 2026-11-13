@@ -889,11 +889,11 @@ export const TRUTH_CARDS: CardItem[] = [
     minLevel: 69
   },
 
-  // 81-100: Couple Special Truths (Romantic, Memories, Appreciation, Deep Bonds)
+  // 81-100: Couples & Romance Truths (Romantic, Memories, Appreciation, Deep Bonds)
   {
     id: 'truth-81',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What was running through your mind during our very first conversation together?',
     difficulty: 'Medium',
     suitableModes: ['couple', 'classic'],
@@ -904,7 +904,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-82',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Describe the exact moment you realized you had developed genuine romantic feelings for your partner.',
     difficulty: 'Hard',
     suitableModes: ['couple', 'classic'],
@@ -915,7 +915,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-83',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What was your favourite memory from our very first kiss or our first real date?',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -926,7 +926,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-84',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What little thing does your partner do daily that makes you secretly fall in love all over again?',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -937,7 +937,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-85',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What outfit or hairstyle on your partner makes your jaw drop without fail?',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -948,7 +948,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-86',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is one dream adventure or getaway you want to experience just the two of us?',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -959,7 +959,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-87',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is something your partner taught you about patience, love, or life that changed you?',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -970,7 +970,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-88',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'If you had to choose a signature song that represents our entire relationship soundtrack, what is it?',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -981,7 +981,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-89',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is the most vulnerable or touching moment we have ever weathered side-by-side?',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -992,7 +992,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-90',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is one endearing quirk your partner has that nobody else notices or appreciates like you do?',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1003,7 +1003,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-91',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What romantic gesture or surprise would you love to receive out of the blue this month?',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1014,7 +1014,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-92',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'How have we grown together since the first week we started this journey?',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -1025,7 +1025,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-93',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is your favourite physical touch: holding hands, warm forehead kisses, long hugs, or back rubs?',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -1036,7 +1036,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-94',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is one funny inside joke or silly pet name that only the two of us understand?',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -1047,7 +1047,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-95',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'When you picture our future 10 years from now, what cozy picture comes to mind first?',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -1058,7 +1058,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-96',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is one thing your partner does that instantly dissolves your stress after a grueling day?',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1069,7 +1069,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-97',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'If you could relive any single day of our relationship again in high definition, which day is it?',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -1080,7 +1080,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-98',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is the most honest truth you have wanted to express about how much you appreciate your partner?',
     difficulty: 'Extreme',
     suitableModes: ['couple'],
@@ -1091,7 +1091,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-99',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'What is your ultimate definition of what makes our bond unbreakable against anything the world throws at us?',
     difficulty: 'Extreme',
     suitableModes: ['couple'],
@@ -1102,7 +1102,7 @@ export const TRUTH_CARDS: CardItem[] = [
   {
     id: 'truth-100',
     type: 'truth',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'FINAL BOSS TRUTH: Look your partner directly in the eyes for 30 seconds and deliver your most heartfelt, unfiltered declaration of why they mean the universe to you.',
     difficulty: 'Legendary',
     suitableModes: ['couple', 'classic', 'mystery'],
@@ -1112,3 +1112,4 @@ export const TRUTH_CARDS: CardItem[] = [
     isBoss: true
   }
 ];
+

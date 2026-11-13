@@ -254,3 +254,4 @@ CREATE POLICY "Players can post submissions" ON public.challenge_submissions FOR
 -- Reports policies
 CREATE POLICY "Users can create reports" ON public.reports FOR INSERT WITH CHECK (true);
 CREATE POLICY "Admins can view and resolve reports" ON public.reports FOR ALL USING (true);
+

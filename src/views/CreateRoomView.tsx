@@ -9,20 +9,22 @@ import {
   Check, 
   Sparkles, 
   Clock, 
+  Layers,
   ArrowRight,
   ShieldCheck 
 } from 'lucide-react';
-import { useGame, ViewType } from '../context/GameContext';
+import { useGame } from '../context/GameContext';
 import { GameMode, CardCategory } from '../types/game';
+import { LEVELS } from '../data/levels';
 import { sound } from '../services/soundEngine';
 
 export const CreateRoomView: React.FC = () => {
-  const { user, createRoom, setCurrentView } = useGame();
+  const { user, createRoom } = useGame();
 
   const [roomName, setRoomName] = useState(`${user.username}'s Arena`);
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
+  const [selectedLevel, setSelectedLevel] = useState<number>(user.level || 1);
   const [maxPlayers, setMaxPlayers] = useState(6);
-  const [rounds, setRounds] = useState(10);
   const [turnDuration, setTurnDuration] = useState(60);
   const [selectedCategories, setSelectedCategories] = useState<CardCategory[]>([
     'Funny',
@@ -30,14 +32,13 @@ export const CreateRoomView: React.FC = () => {
     'Performance',
     'Creative'
   ]);
-  const [coupleConsent, setCoupleConsent] = useState(true);
 
   const allCategories: CardCategory[] = [
     'Funny',
     'Friendship',
     'Love',
     'Deep and Personal',
-    'Couple Special',
+    'Couples & Romance',
     'Creative',
     'Social Media',
     'Performance'
@@ -59,47 +60,43 @@ export const CreateRoomView: React.FC = () => {
     setSelectedMode(mode);
     if (mode === 'couple') {
       setMaxPlayers(2);
-      setSelectedCategories(['Couple Special', 'Love', 'Deep and Personal']);
+      setSelectedCategories(['Couples & Romance', 'Love', 'Deep and Personal']);
     } else if (mode === '1v1') {
       setMaxPlayers(2);
     } else if (mode === 'quick') {
-      setRounds(5);
       setTurnDuration(30);
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedMode === 'couple' && !coupleConsent) {
-      alert("Both participants must be 18+ and consent to Couple Mode.");
-      return;
-    }
-
     createRoom({
       name: roomName.trim() || `${user.username}'s Arena`,
       mode: selectedMode,
+      selectedLevel,
       categories: selectedCategories,
       maxPlayers,
-      rounds,
       turnDuration
     });
   };
 
+  const levelInfo = LEVELS[selectedLevel - 1] || LEVELS[0];
+
   return (
     <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8">
-      <div className="p-8 rounded-3xl bg-slate-900/80 border border-purple-500/30 backdrop-blur-2xl shadow-2xl">
+      <div className="p-8 rounded-3xl bg-slate-900/80 border border-purple-500/30 backdrop-blur-2xl shadow-2xl space-y-6">
         
         {/* Header */}
-        <div className="text-center mb-8">
+        <div className="text-center">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold uppercase mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>ROOM CREATION ENGINE</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black font-['Orbitron'] text-white">
-            CONFIGURE PRIVATE ROOM
+            CONFIGURE MULTIPLAYER MATCH
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Customize room mode, player capacity, categories, and timers.
+            Choose your level (5 distinct questions per level), mode, and room options.
           </p>
         </div>
 
@@ -119,6 +116,83 @@ export const CreateRoomView: React.FC = () => {
             />
           </div>
 
+          {/* LEVEL SELECTOR (Key feature requested by user!) */}
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-purple-950/40 via-slate-950 to-cyan-950/40 border border-purple-500/40 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Layers className="w-5 h-5 text-cyan-400" />
+                <div>
+                  <span className="block text-xs font-bold font-['Orbitron'] text-white">
+                    SELECT LEVEL TO CONQUER
+                  </span>
+                  <span className="text-[11px] text-purple-300">
+                    Each level delivers <strong>5 distinct questions</strong> (Truth or Dare per round).
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-400 font-mono">Jump to:</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={selectedLevel}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value);
+                    if (!isNaN(val)) setSelectedLevel(Math.max(1, Math.min(100, val)));
+                  }}
+                  className="w-16 px-2 py-1 rounded-xl bg-slate-950 border border-purple-500/50 text-center font-['Orbitron'] font-black text-white text-sm focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            </div>
+
+            {/* Slider & Quick Buttons */}
+            <div className="space-y-3">
+              <div className="flex justify-between text-[11px] text-slate-400 font-mono">
+                <span className="text-cyan-300 font-semibold">{levelInfo.name}</span>
+                <span>Zone {levelInfo.zoneId}: {levelInfo.zoneName} ({levelInfo.difficulty})</span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={100}
+                value={selectedLevel}
+                onChange={(e) => {
+                  sound.playClick();
+                  setSelectedLevel(parseInt(e.target.value));
+                }}
+                className="w-full accent-cyan-400 cursor-pointer h-2.5 bg-slate-800 rounded-lg"
+              />
+              <div className="flex flex-wrap gap-2 pt-1">
+                {[
+                  { lvl: 1, label: 'Lvl 1 (Start)' },
+                  { lvl: 5, label: 'Lvl 5 (Party)' },
+                  { lvl: 10, label: 'Lvl 10' },
+                  { lvl: 25, label: 'Lvl 25' },
+                  { lvl: 50, label: 'Lvl 50' },
+                  { lvl: 100, label: 'Lvl 100 (Final Boss)' },
+                ].map((preset) => (
+                  <button
+                    key={preset.lvl}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setSelectedLevel(preset.lvl);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-mono transition-all ${
+                      selectedLevel === preset.lvl
+                        ? 'bg-cyan-500 text-slate-950 font-bold shadow-[0_0_10px_#22d3ee]'
+                        : 'bg-slate-900 border border-white/10 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Mode Selector */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-2">
@@ -127,11 +201,11 @@ export const CreateRoomView: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {[
                 { id: 'classic', name: 'Classic', icon: <Flame className="w-4 h-4 text-amber-400" /> },
-                { id: 'couple', name: 'Couple (18+)', icon: <Heart className="w-4 h-4 text-pink-400 fill-pink-500" /> },
+                { id: 'couple', name: 'Couple Mode', icon: <Heart className="w-4 h-4 text-pink-400 fill-pink-500" /> },
                 { id: 'squad', name: 'Squad Mode', icon: <Users className="w-4 h-4 text-cyan-400" /> },
                 { id: '1v1', name: '1 vs 1 Battle', icon: <Swords className="w-4 h-4 text-purple-400" /> },
                 { id: 'mystery', name: 'Mystery Mode', icon: <Dice5 className="w-4 h-4 text-fuchsia-400" /> },
-                { id: 'quick', name: 'Quick Play (5 Rnds)', icon: <Timer className="w-4 h-4 text-emerald-400" /> },
+                { id: 'quick', name: 'Quick Play', icon: <Timer className="w-4 h-4 text-emerald-400" /> },
               ].map((m) => {
                 const isSelected = selectedMode === m.id;
                 return (
@@ -153,31 +227,10 @@ export const CreateRoomView: React.FC = () => {
             </div>
           </div>
 
-          {/* Couple Mode Consent Notice */}
-          {selectedMode === 'couple' && (
-            <div className="p-4 rounded-2xl bg-pink-950/40 border border-pink-500/30 text-xs space-y-2">
-              <div className="flex items-center gap-2 text-pink-300 font-bold font-['Orbitron']">
-                <Heart className="w-4 h-4 fill-pink-500" />
-                <span>18+ Adult Consent Required</span>
-              </div>
-              <label className="flex items-start gap-2 text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={coupleConsent}
-                  onChange={(e) => setCoupleConsent(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-pink-500 rounded"
-                />
-                <span>
-                  Both participants are 18+ and voluntarily consent to couple romance challenges.
-                </span>
-              </label>
-            </div>
-          )}
-
           {/* Categories Filter */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-2">
-              Active Card Categories
+              Theme Categories
             </label>
             <div className="flex flex-wrap gap-2">
               {allCategories.map((cat) => {
@@ -201,13 +254,12 @@ export const CreateRoomView: React.FC = () => {
             </div>
           </div>
 
-          {/* Sliders: Max Players & Total Rounds */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            
+          {/* Sliders: Max Players & Turn Timer */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Max Players */}
             <div className="p-4 rounded-2xl bg-slate-950 border border-white/10">
               <div className="flex justify-between items-center mb-2">
-                <span className="text-xs text-slate-400 font-mono">Max Capacity</span>
+                <span className="text-xs text-slate-400 font-mono">Max Players</span>
                 <span className="text-xs font-black font-['Orbitron'] text-cyan-400">
                   {maxPlayers} Players
                 </span>
@@ -220,25 +272,6 @@ export const CreateRoomView: React.FC = () => {
                 disabled={selectedMode === 'couple' || selectedMode === '1v1'}
                 onChange={(e) => setMaxPlayers(parseInt(e.target.value))}
                 className="w-full accent-cyan-400 cursor-pointer"
-              />
-            </div>
-
-            {/* Rounds */}
-            <div className="p-4 rounded-2xl bg-slate-950 border border-white/10">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-xs text-slate-400 font-mono">Rounds</span>
-                <span className="text-xs font-black font-['Orbitron'] text-purple-400">
-                  {rounds} Rounds
-                </span>
-              </div>
-              <input
-                type="range"
-                min={5}
-                max={25}
-                step={5}
-                value={rounds}
-                onChange={(e) => setRounds(parseInt(e.target.value))}
-                className="w-full accent-purple-400 cursor-pointer"
               />
             </div>
 

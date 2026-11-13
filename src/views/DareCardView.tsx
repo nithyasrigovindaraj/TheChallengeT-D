@@ -72,3 +72,4 @@ export const DareCardView: React.FC = () => {
     </div>
   );
 };
+

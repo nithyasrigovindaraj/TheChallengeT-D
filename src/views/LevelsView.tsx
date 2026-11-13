@@ -15,7 +15,7 @@ import { LEVELS, ZONES } from '../data/levels';
 import { sound } from '../services/soundEngine';
 
 export const LevelsView: React.FC = () => {
-  const { user } = useGame();
+  const { user, createRoom } = useGame();
   const [selectedZone, setSelectedZone] = useState<number>(1);
   const [activeLevelModal, setActiveLevelModal] = useState<typeof LEVELS[0] | null>(null);
 
@@ -185,15 +185,35 @@ export const LevelsView: React.FC = () => {
               </div>
             </div>
 
-            <button
-              onClick={() => setActiveLevelModal(null)}
-              className="w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold font-['Orbitron'] text-xs uppercase"
-            >
-              CLOSE CODEX
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setActiveLevelModal(null)}
+                className="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold font-['Orbitron'] text-xs uppercase"
+              >
+                CLOSE
+              </button>
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  createRoom({
+                    name: `${user.username}'s Level ${activeLevelModal.level} Match`,
+                    mode: 'classic',
+                    selectedLevel: activeLevelModal.level,
+                    categories: ['Funny', 'Friendship', 'Performance', 'Creative'],
+                    maxPlayers: 6,
+                    turnDuration: 60
+                  });
+                }}
+                className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black font-['Orbitron'] text-xs uppercase flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(6,182,212,0.4)]"
+              >
+                <span>PLAY LEVEL {activeLevelModal.level}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}
     </div>
   );
 };
+

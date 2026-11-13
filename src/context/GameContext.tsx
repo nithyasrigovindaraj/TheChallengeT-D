@@ -18,13 +18,13 @@ import {
   INITIAL_USER, 
   INITIAL_DAILY_CHALLENGE, 
   loadStoredReports, 
-  saveStoredReports 
+  saveStoredReports,
+  getRoomFromCatalog
 } from '../services/storage';
-import { TRUTH_CARDS } from '../data/truths';
-import { DARE_CARDS } from '../data/dares';
 import { LEVELS } from '../data/levels';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { SHOP_ITEMS } from '../data/shopItems';
+import { getCardForLevel } from '../data/levelQuestions';
 import { sound } from '../services/soundEngine';
 import { realtimeSync } from '../services/supabase';
 import { livekitService, VideoParticipant } from '../services/livekit';
@@ -68,8 +68,15 @@ interface GameContextType {
   claimAchievement: (achievementId: string) => void;
   buyShopItem: (itemId: string) => boolean;
   equipShopItem: (itemId: string) => void;
-  createRoom: (config: { name: string; mode: GameMode; categories: CardCategory[]; maxPlayers: number; rounds: number; turnDuration: number }) => string;
-  joinRoom: (code: string) => boolean;
+  createRoom: (config: { 
+    name: string; 
+    mode: GameMode; 
+    selectedLevel: number; 
+    categories: CardCategory[]; 
+    maxPlayers: number; 
+    turnDuration: number 
+  }) => string;
+  joinRoom: (codeOrUrl: string, playerName?: string) => boolean;
   leaveRoom: () => void;
   startGame: () => void;
   selectCardType: (type: CardType) => void;
@@ -77,6 +84,7 @@ interface GameContextType {
   castVote: (vote: VoteType) => void;
   skipTurn: () => boolean;
   nextTurn: () => void;
+  advanceToNextLevel: () => void;
   kickPlayer: (playerId: string) => void;
   submitReport: (reportedUserId: string, reportedName: string, reason: string, cardText?: string) => void;
   resolveReport: (reportId: string, action: 'resolve' | 'dismiss') => void;
@@ -129,6 +137,10 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const unsubscribe = realtimeSync.subscribeToRoom(activeRoom.code, (syncedRoom) => {
       setActiveRoom(syncedRoom);
+      // Auto-navigate other players if room status transitioned to playing
+      if (syncedRoom.status === 'choosing' || syncedRoom.status === 'card_reveal' || syncedRoom.status === 'submission' || syncedRoom.status === 'voting' || syncedRoom.status === 'results' || syncedRoom.status === 'level_completed') {
+        setCurrentView('game_room');
+      }
     });
 
     return () => {
@@ -173,9 +185,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       let newLevel = prev.level;
       let leveledUp = false;
 
-      // Check level requirements from LEVELS
       while (newLevel < 100) {
-        const nextLevelInfo = LEVELS[newLevel]; // index newLevel represents level (newLevel + 1)
+        const nextLevelInfo = LEVELS[newLevel];
         if (nextLevelInfo && newXp >= nextLevelInfo.xpRequired) {
           newLevel++;
           leveledUp = true;
@@ -201,7 +212,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         level: newLevel,
         xp: newXp,
         xpToNextLevel: xpToNext,
-        coins: prev.coins + (leveledUp ? newLevel * 20 : 0)
+        coins: prev.coins + (leveledUp ? newLevel * 25 : 0)
       };
     });
   };
@@ -224,7 +235,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       createdAt: new Date().toISOString()
     };
     setUser(newUser);
-    setCurrentView(newUser.ageConfirmed ? 'dashboard' : 'onboarding');
+    setCurrentView('dashboard');
   };
 
   const logout = () => {
@@ -288,13 +299,14 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const createRoom = (config: {
     name: string;
     mode: GameMode;
+    selectedLevel: number;
     categories: CardCategory[];
     maxPlayers: number;
-    rounds: number;
     turnDuration: number;
   }): string => {
     sound.playClick();
     const code = 'TV-' + Math.floor(1000 + Math.random() * 9000);
+    const chosenLevel = Math.max(1, Math.min(100, config.selectedLevel || 1));
 
     const newRoom: GameRoom = {
       id: 'room_' + Date.now(),
@@ -302,10 +314,11 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       name: config.name || `${user.username}'s Arena`,
       hostId: user.id,
       mode: config.mode,
+      selectedLevel: chosenLevel,
       categories: config.categories.length > 0 ? config.categories : ['Funny', 'Friendship', 'Performance', 'Creative'],
       maxPlayers: Math.max(2, Math.min(10, config.maxPlayers)),
-      totalRounds: config.rounds || 10,
-      currentRound: 1,
+      totalRounds: 5, // Exactly 5 questions per level!
+      currentRound: 1, // Question 1 of 5
       turnDuration: config.turnDuration || 60,
       status: 'waiting',
       currentTurnPlayerId: user.id,
@@ -323,7 +336,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           isReady: true,
           connected: true,
           score: 0,
-          skipsRemaining: 2, // 2 free skips per player per game
+          skipsRemaining: 2,
           hasAudio: isMicOn,
           hasVideo: isCameraOn,
         }
@@ -339,35 +352,65 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return code;
   };
 
-  const joinRoom = (code: string): boolean => {
-    sound.playClick();
-    const cleanCode = code.trim().toUpperCase();
-
-    // Check if room exists in active sync or storage
-    let roomToJoin: GameRoom | null = activeRoom;
-    try {
-      const stored = localStorage.getItem('truthverse_active_room_sync');
-      if (stored) {
-        const parsed: GameRoom = JSON.parse(stored);
-        if (parsed.code === cleanCode) {
-          roomToJoin = parsed;
-        }
+  // Extracts clean room code from either raw "TV-1234", "1234", or full URL "http://site.com/?room=TV-1234"
+  const extractRoomCode = (input: string): string => {
+    let raw = input.trim();
+    if (raw.includes('room=') || raw.includes('join=')) {
+      try {
+        const urlObj = new URL(raw.startsWith('http') ? raw : `http://dummy.io/${raw}`);
+        const found = urlObj.searchParams.get('room') || urlObj.searchParams.get('join');
+        if (found) raw = found;
+      } catch {
+        const match = raw.match(/[?&](?:room|join)=([^&]+)/i);
+        if (match && match[1]) raw = match[1];
       }
-    } catch {
-      // fallback
     }
 
-    if (!roomToJoin || roomToJoin.code !== cleanCode) {
-      // Create a dynamic simulated lobby with fellow bots/guests for instant testing if code not found
-      const dynamicRoom: GameRoom = {
+    const tvMatch = raw.match(/TV-([A-Z0-9]+)/i);
+    if (tvMatch) {
+      return `TV-${tvMatch[1].toUpperCase()}`;
+    }
+
+    const cleaned = raw.replace(/[^A-Za-z0-9-]/g, '').toUpperCase();
+    if (/^\d{4}$/.test(cleaned)) {
+      return `TV-${cleaned}`;
+    }
+    return cleaned;
+  };
+
+  const joinRoom = (codeOrUrl: string, playerName?: string): boolean => {
+    sound.playClick();
+    const cleanCode = extractRoomCode(codeOrUrl);
+
+    if (!cleanCode) {
+      alert("Invalid room code or URL. Please verify the room invitation.");
+      return false;
+    }
+
+    // Determine joining username
+    let joiningUsername = user.username;
+    if (playerName && playerName.trim()) {
+      joiningUsername = playerName.trim();
+    }
+
+    // Search room in storage catalog or active sync
+    let roomToJoin: GameRoom | null = getRoomFromCatalog(cleanCode);
+    if (!roomToJoin && activeRoom?.code === cleanCode) {
+      roomToJoin = activeRoom;
+    }
+
+    if (!roomToJoin) {
+      // Dynamic simulated party room for testing if host is elsewhere
+      roomToJoin = {
         id: 'room_' + Date.now(),
         code: cleanCode,
-        name: `Cyber Lounge ${cleanCode}`,
-        hostId: 'host_guest_101',
+        name: `Cyber Arena ${cleanCode}`,
+        hostId: 'host_player_alpha',
         mode: 'classic',
+        selectedLevel: 1,
         categories: ['Funny', 'Friendship', 'Performance', 'Creative'],
         maxPlayers: 6,
-        totalRounds: 10,
+        totalRounds: 5,
         currentRound: 1,
         turnDuration: 60,
         status: 'waiting',
@@ -377,56 +420,62 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         usedCardIds: [],
         players: [
           {
-            id: 'host_guest_101',
-            username: 'NeonShadow',
+            id: 'host_player_alpha',
+            username: 'NeonViper',
             avatar: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80',
-            level: 15,
+            level: 12,
             isHost: true,
-            isReady: true,
-            connected: true,
-            score: 40,
-            skipsRemaining: 2,
-            hasAudio: true,
-            hasVideo: false
-          },
-          {
-            id: user.id,
-            username: user.username,
-            avatar: user.avatar,
-            frame: user.frame,
-            level: user.level,
-            isHost: false,
             isReady: true,
             connected: true,
             score: 0,
             skipsRemaining: 2,
-            hasAudio: isMicOn,
-            hasVideo: isCameraOn
+            hasAudio: true,
+            hasVideo: false
           }
         ],
         activeSubmission: null,
         votes: {},
         createdAt: new Date().toISOString()
       };
-      setActiveRoom(dynamicRoom);
-      realtimeSync.broadcastRoomUpdate(dynamicRoom);
-      setCurrentView('waiting_room');
-      return true;
     }
 
-    // If room found, check player limits
-    if (roomToJoin.players.length >= roomToJoin.maxPlayers) {
+    // Check player capacity
+    if (roomToJoin.players.length >= roomToJoin.maxPlayers && !roomToJoin.players.some(p => p.id === user.id)) {
       alert("This room is already at full capacity!");
       return false;
     }
 
-    // Add current player if not present
-    const existingPlayer = roomToJoin.players.find(p => p.id === user.id);
+    // Support multi-client testing in separate tabs:
+    // If user has the same ID as the host but entered a distinct name (or requested join),
+    // allocate a distinct session player ID so host and player coexist cleanly.
+    let currentPlayerId = user.id;
+    if (roomToJoin.hostId === user.id && (roomToJoin.players[0]?.username !== joiningUsername || playerName)) {
+      currentPlayerId = 'player_' + Math.random().toString(36).substring(2, 9);
+      const updatedUser: UserProfile = {
+        ...user,
+        id: currentPlayerId,
+        username: joiningUsername
+      };
+      setUser(updatedUser);
+    } else if (playerName && playerName.trim()) {
+      updateProfile({ username: joiningUsername });
+    }
+
+    // Add or update current player in room roster
+    const existingIndex = roomToJoin.players.findIndex(p => p.id === currentPlayerId);
     let updatedPlayers = [...roomToJoin.players];
-    if (!existingPlayer) {
+
+    if (existingIndex >= 0) {
+      updatedPlayers[existingIndex] = {
+        ...updatedPlayers[existingIndex],
+        username: joiningUsername,
+        avatar: user.avatar,
+        connected: true
+      };
+    } else {
       updatedPlayers.push({
-        id: user.id,
-        username: user.username,
+        id: currentPlayerId,
+        username: joiningUsername,
         avatar: user.avatar,
         frame: user.frame,
         level: user.level,
@@ -447,7 +496,13 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     setActiveRoom(updatedRoom);
     realtimeSync.broadcastRoomUpdate(updatedRoom);
-    setCurrentView('waiting_room');
+
+    if (updatedRoom.status === 'waiting') {
+      setCurrentView('waiting_room');
+    } else {
+      setCurrentView('game_room');
+    }
+
     return true;
   };
 
@@ -456,7 +511,6 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (activeRoom) {
       const remainingPlayers = activeRoom.players.filter(p => p.id !== user.id);
       if (remainingPlayers.length > 0) {
-        // Transfer host if current user was host
         if (activeRoom.hostId === user.id) {
           remainingPlayers[0].isHost = true;
         }
@@ -478,6 +532,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const updatedRoom: GameRoom = {
       ...activeRoom,
       status: 'choosing',
+      currentRound: 1, // Question 1 of 5
       currentTurnPlayerId: activeRoom.players[0].id,
       currentCard: null,
       turnStartTime: Date.now(),
@@ -489,32 +544,18 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setCurrentView('game_room');
   };
 
+  // Draws distinct card for Level & Question
   const selectCardType = (type: CardType) => {
     if (!activeRoom) return;
     sound.playCardFlip();
 
-    const pool = type === 'truth' ? TRUTH_CARDS : DARE_CARDS;
-    
-    // Filter pool by room categories, mode and level
-    let eligible = pool.filter(card => {
-      const matchesCategory = activeRoom.categories.length === 0 || activeRoom.categories.includes(card.category);
-      const notUsedYet = !activeRoom.usedCardIds.includes(card.id);
-      return matchesCategory && notUsedYet;
-    });
-
-    // If deck exhausted, reset pool
-    if (eligible.length === 0) {
-      eligible = pool;
-    }
-
-    // Pick random card
-    const selectedCard = eligible[Math.floor(Math.random() * eligible.length)];
+    const card = getCardForLevel(activeRoom.selectedLevel, activeRoom.currentRound, type);
 
     const updatedRoom: GameRoom = {
       ...activeRoom,
       status: 'card_reveal',
-      currentCard: selectedCard,
-      usedCardIds: [...activeRoom.usedCardIds, selectedCard.id],
+      currentCard: card,
+      usedCardIds: [...activeRoom.usedCardIds, card.id],
       turnStartTime: Date.now()
     };
 
@@ -555,7 +596,6 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       [user.id]: vote
     };
 
-    // Calculate whether voting threshold is met (majority of other players)
     const otherPlayers = activeRoom.players.filter(p => p.id !== activeRoom.currentTurnPlayerId);
     const voteCount = Object.keys(updatedVotes).length;
 
@@ -564,9 +604,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       votes: updatedVotes
     };
 
-    // If all other players have voted or at least 1 vote in small group
     if (voteCount >= Math.max(1, otherPlayers.length)) {
-      // Tally results
       const passVotes = Object.values(updatedVotes).filter(v => v === 'pass' || v === 'epic').length;
       const epicVotes = Object.values(updatedVotes).filter(v => v === 'epic').length;
       const isPassed = passVotes >= Math.ceil(voteCount / 2);
@@ -575,7 +613,6 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const bonusXP = isPassed ? (epicVotes > 0 ? 25 : 0) : 0;
       const totalEarnedXP = isPassed ? (baseXP + bonusXP) : 0;
 
-      // Update current player's score
       const updatedPlayers = activeRoom.players.map(p => {
         if (p.id === activeRoom.currentTurnPlayerId) {
           return {
@@ -586,7 +623,6 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return p;
       });
 
-      // If local user was the performer, award XP & stats
       if (activeRoom.currentTurnPlayerId === user.id && isPassed) {
         addXP(totalEarnedXP);
         addCoins(15 + (epicVotes * 5));
@@ -623,7 +659,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!activeRoom) return false;
     const player = activeRoom.players.find(p => p.id === activeRoom.currentTurnPlayerId);
     if (!player || player.skipsRemaining <= 0) {
-      alert("No free skips remaining! Players are granted 2 free skips per game.");
+      alert("No free skips remaining! Players get 2 free skips per game.");
       return false;
     }
 
@@ -639,6 +675,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return true;
   };
 
+  // Advances to next question (1 to 5) or triggers Level Complete
   const nextTurn = (roomOverride?: GameRoom) => {
     const room = roomOverride || activeRoom;
     if (!room) return;
@@ -646,26 +683,61 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const currentPlayerIndex = room.players.findIndex(p => p.id === room.currentTurnPlayerId);
     const nextPlayerIndex = (currentPlayerIndex + 1) % room.players.length;
-    const isNewRound = nextPlayerIndex === 0;
-    const nextRound = isNewRound ? room.currentRound + 1 : room.currentRound;
 
-    // Check game conclusion
-    if (nextRound > room.totalRounds) {
+    // Check if 5 questions of this level are completed
+    if (room.currentRound >= 5) {
       sound.playLevelUp();
-      confetti({ particleCount: 150, spread: 100 });
-      const endedRoom: GameRoom = {
+      confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+
+      // Record level completion for player
+      setUser(prev => {
+        const completed = prev.completedLevels.includes(room.selectedLevel)
+          ? prev.completedLevels
+          : [...prev.completedLevels, room.selectedLevel];
+        return {
+          ...prev,
+          completedLevels: completed,
+          coins: prev.coins + (room.selectedLevel * 20),
+          xp: prev.xp + 150
+        };
+      });
+
+      const completedRoom: GameRoom = {
         ...room,
-        status: 'ended'
+        status: 'level_completed'
       };
-      setActiveRoom(endedRoom);
-      realtimeSync.broadcastRoomUpdate(endedRoom);
+      setActiveRoom(completedRoom);
+      realtimeSync.broadcastRoomUpdate(completedRoom);
       return;
     }
+
+    const nextRound = room.currentRound + 1;
 
     const updatedRoom: GameRoom = {
       ...room,
       currentRound: nextRound,
       currentTurnPlayerId: room.players[nextPlayerIndex].id,
+      status: 'choosing',
+      currentCard: null,
+      activeSubmission: null,
+      votes: {},
+      turnStartTime: Date.now()
+    };
+
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  // Host advances match to next Level (e.g. Level 5 -> Level 6)
+  const advanceToNextLevel = () => {
+    if (!activeRoom) return;
+    sound.playSuccess();
+    const nextLvl = Math.min(100, activeRoom.selectedLevel + 1);
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      selectedLevel: nextLvl,
+      currentRound: 1, // Reset to Question 1 of 5
       status: 'choosing',
       currentCard: null,
       activeSubmission: null,
@@ -779,6 +851,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         castVote,
         skipTurn,
         nextTurn,
+        advanceToNextLevel,
         kickPlayer,
         submitReport,
         resolveReport,

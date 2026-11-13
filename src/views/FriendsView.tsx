@@ -34,9 +34,9 @@ export const FriendsView: React.FC = () => {
     createRoom({
       name: `${user.username} & ${friendName}'s Room`,
       mode: 'classic',
+      selectedLevel: user.level || 1,
       categories: ['Funny', 'Friendship', 'Performance', 'Creative'],
       maxPlayers: 4,
-      rounds: 10,
       turnDuration: 60
     });
   };
@@ -156,3 +156,4 @@ export const FriendsView: React.FC = () => {
     </div>
   );
 };
+

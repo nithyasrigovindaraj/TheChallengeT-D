@@ -227,3 +227,4 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({ onSaveDrawing }) =
     </div>
   );
 };
+

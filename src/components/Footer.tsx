@@ -12,7 +12,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="mt-20 border-t border-white/10 bg-[#070913]/90 backdrop-blur-md text-slate-400 text-xs py-10 px-4 sm:px-6 lg:px-8">
+    <footer className="mt-20 border-t border-white/10 bg-[#070913]/95 backdrop-blur-md text-slate-400 text-xs py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         
         {/* Brand & Safety */}
@@ -24,7 +24,7 @@ export const Footer: React.FC = () => {
             </span>
           </div>
           <p className="text-slate-500 max-w-sm">
-            "100 Levels. 100 Truths. 100 Dares. Unlimited Memories." Built with privacy-first architecture and real-time player consent controls.
+            "100 Levels. 100 Truths. 100 Dares. Unlimited Memories." Built for unforgettable social moments, partner bonding, and squad parties.
           </p>
         </div>
 
@@ -36,11 +36,11 @@ export const Footer: React.FC = () => {
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-white/5 text-[11px] text-slate-300">
             <Heart className="w-3.5 h-3.5 text-pink-400" />
-            <span>18+ Consent Verified</span>
+            <span>Mutual Consent Protocol</span>
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-white/5 text-[11px] text-slate-300">
             <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Encrypted Submissions</span>
+            <span>Real-time Multiplayer</span>
           </div>
         </div>
 
@@ -53,23 +53,17 @@ export const Footer: React.FC = () => {
             Settings
           </button>
           <button 
-            onClick={() => handleNav('admin')} 
-            className="hover:text-rose-400 transition-colors"
-          >
-            Admin Desk
-          </button>
-          <button 
             onClick={() => handleNav('levels')} 
             className="hover:text-purple-400 transition-colors"
           >
-            100 Levels Map
+            100 Levels
           </button>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto mt-6 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-slate-600 text-[10px]">
-        <span>© 2026 TRUTHVERSE. Engineered for unforgettable multiplayer moments.</span>
-        <span>Version 2.4-Production • Supabase Realtime & LiveKit Core</span>
+        <span>© 2026 TRUTHVERSE. Engineered for genuine multiplayer connections.</span>
+        <span>Version 2.5-Production • Supabase Realtime & LiveKit Core</span>
       </div>
     </footer>
   );

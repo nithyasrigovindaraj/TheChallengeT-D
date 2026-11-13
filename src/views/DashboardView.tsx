@@ -39,6 +39,7 @@ export const DashboardView: React.FC = () => {
   const [isWheelOpen, setIsWheelOpen] = useState(false);
   const [isMysteryBoxOpen, setIsMysteryBoxOpen] = useState(false);
   const [isConsentOpen, setIsConsentOpen] = useState(false);
+  const [dashboardLevel, setDashboardLevel] = useState<number>(user.level || 1);
 
   const handleNav = (view: ViewType) => {
     sound.playClick();
@@ -54,9 +55,9 @@ export const DashboardView: React.FC = () => {
     createRoom({
       name: `${user.username}'s ${mode.toUpperCase()} Arena`,
       mode,
-      categories: mode === 'couple' ? ['Couple Special', 'Love'] : ['Funny', 'Friendship', 'Performance', 'Creative'],
+      selectedLevel: user.level || 1,
+      categories: mode === 'couple' ? ['Couples & Romance', 'Love'] : ['Funny', 'Friendship', 'Performance', 'Creative'],
       maxPlayers: mode === 'couple' ? 2 : mode === '1v1' ? 2 : 6,
-      rounds: 10,
       turnDuration: 60
     });
   };
@@ -257,6 +258,77 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
+      {/* Level Selection Match Launcher (5 Questions Per Level) */}
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-purple-950/80 via-slate-900 to-cyan-950/80 border border-cyan-500/30 backdrop-blur-xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="space-y-1 text-center md:text-left">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold uppercase">
+            <Layers className="w-3.5 h-3.5" />
+            <span>PROGRESSIVE LEVEL SYSTEM • 5 QUESTIONS PER LEVEL</span>
+          </div>
+          <h2 className="text-xl font-black font-['Orbitron'] text-white">
+            SELECT LEVEL TO PLAY (1 TO 100)
+          </h2>
+          <p className="text-xs text-slate-300 max-w-xl">
+            Select your level (e.g. Level 5). Each level delivers exactly <strong>5 distinct questions</strong> where players choose Truth or Dare with distinct challenges.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-2xl border border-white/10">
+            <span className="text-xs text-slate-400 font-mono">Level:</span>
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={dashboardLevel}
+              onChange={(e) => {
+                const val = parseInt(e.target.value);
+                if (!isNaN(val)) setDashboardLevel(Math.max(1, Math.min(100, val)));
+              }}
+              className="w-16 text-center font-['Orbitron'] font-black text-cyan-300 bg-transparent border-b border-cyan-400 focus:outline-none text-base"
+            />
+          </div>
+
+          <div className="flex gap-1.5">
+            {[1, 5, 10, 25, 50, 100].map(lvl => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setDashboardLevel(lvl);
+                }}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all ${
+                  dashboardLevel === lvl
+                    ? 'bg-cyan-500 text-slate-950 shadow-[0_0_10px_#22d3ee]'
+                    : 'bg-slate-950 border border-white/10 text-slate-400 hover:text-white'
+                }`}
+              >
+                Lvl {lvl}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => {
+              sound.playClick();
+              createRoom({
+                name: `${user.username}'s Level ${dashboardLevel} Arena`,
+                mode: 'classic',
+                selectedLevel: dashboardLevel,
+                categories: ['Funny', 'Friendship', 'Performance', 'Creative'],
+                maxPlayers: 6,
+                turnDuration: 60
+              });
+            }}
+            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black font-['Orbitron'] text-xs tracking-wider uppercase flex items-center gap-2 shadow-lg shadow-cyan-500/25 active:scale-95 transition-all"
+          >
+            <span>START LEVEL {dashboardLevel}</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
       {/* 3. Multiplayer Action Bar */}
       <div className="p-6 rounded-3xl bg-slate-900/80 border border-white/10 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -342,7 +414,7 @@ export const DashboardView: React.FC = () => {
                 <h3 className="text-base font-bold text-white font-['Orbitron'] group-hover:text-pink-400 transition-colors">
                   COUPLE MODE
                 </h3>
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-pink-500/20 text-pink-300 font-mono font-bold">18+</span>
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-pink-500/20 text-pink-300 font-mono font-bold">Romance</span>
               </div>
               <p className="text-xs text-slate-300 mt-1">
                 Intimate romantic memories, appreciation challenges, and couple bonding.
@@ -500,9 +572,9 @@ export const DashboardView: React.FC = () => {
           createRoom({
             name: `${user.username}'s Couple Suite`,
             mode: 'couple',
-            categories: ['Couple Special', 'Love'],
+            selectedLevel: user.level || 1,
+            categories: ['Couples & Romance', 'Love'],
             maxPlayers: 2,
-            rounds: 10,
             turnDuration: 90
           });
         }}
@@ -511,3 +583,4 @@ export const DashboardView: React.FC = () => {
     </div>
   );
 };
+

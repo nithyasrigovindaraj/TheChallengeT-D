@@ -147,7 +147,7 @@ export const SettingsView: React.FC = () => {
             />
             <div>
               <span className="block text-xs font-semibold text-white">
-                18+ Adult Romantic Content Enabled
+                Romantic Couple Mode Content Enabled
               </span>
               <span className="text-[11px] text-slate-400">
                 Allows participation in intimate Couple Mode challenges and questions.
@@ -211,3 +211,4 @@ export const SettingsView: React.FC = () => {
     </div>
   );
 };
+

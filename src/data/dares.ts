@@ -889,11 +889,11 @@ export const DARE_CARDS: CardItem[] = [
     minLevel: 72
   },
 
-  // 81-100: Couple Special Dares (Romantic, Appreciation, Fun Couples Challenges)
+  // 81-100: Couples & Romance Dares (Romantic, Appreciation, Fun Couples Challenges)
   {
     id: 'dare-81',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Give your partner a slow, uninterrupted 30-second shoulder massage or hand massage on camera.',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -904,7 +904,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-82',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Whisper 3 things you find irresistible about your partner directly into their ear or on the call.',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -915,7 +915,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-83',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Draw a cute heart with your initials and a little romantic doodle on the drawing canvas and send it to them.',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -926,7 +926,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-84',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Re-enact your very first date together in a 45-second cute roleplay right now.',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -937,7 +937,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-85',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Put on a slow romantic song and slow-dance together with your partner for 45 continuous seconds.',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -948,7 +948,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-86',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Record a private 30-second audio love letter in the submission recorder that only your partner gets to play.',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -959,7 +959,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-87',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Feed your partner a delicious bite of fruit or chocolate with gentle romantic style.',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -970,7 +970,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-88',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Maintain uninterrupted loving eye contact with your partner for 45 seconds without speaking a word.',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -981,7 +981,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-89',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Write a coupon voucher for your partner (e.g. "Free 30-min back rub" or "Breakfast in bed") and show it.',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -992,7 +992,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-90',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Give your partner 5 gentle kisses in 5 different places (forehead, cheek, hand, nose, lips).',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1003,7 +1003,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-91',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Serenade your partner with 30 seconds of an acoustic or acapella love ballad.',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -1014,7 +1014,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-92',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Promise to cook your partner their dream dinner this coming week and specify the 3-course menu.',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -1025,7 +1025,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-93',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Compliment your partner using only poetry or high-class romantic vocabulary for 40 seconds.',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1036,7 +1036,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-94',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Take a cozy couple selfie right now and upload it to celebrate completing Level 94.',
     difficulty: 'Easy',
     suitableModes: ['couple'],
@@ -1047,7 +1047,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-95',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Let your partner style your hair however they want for the remaining rounds of this game session.',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1058,7 +1058,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-96',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Write "I adore you" in a secret language, code, or cute drawing on the neon canvas and unveil it.',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1069,7 +1069,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-97',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Give a passionate 1-minute acceptance speech honoring your partner as the greatest blessing in your universe.',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -1080,7 +1080,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-98',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Recreate your partner’s favorite photo of you both using whatever you have nearby right now.',
     difficulty: 'Hard',
     suitableModes: ['couple'],
@@ -1091,7 +1091,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-99',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'Share a 60-second deep hug where neither of you lets go until the cyber timer hits zero.',
     difficulty: 'Medium',
     suitableModes: ['couple'],
@@ -1102,7 +1102,7 @@ export const DARE_CARDS: CardItem[] = [
   {
     id: 'dare-100',
     type: 'dare',
-    category: 'Couple Special',
+    category: 'Couples & Romance',
     description: 'FINAL BOSS DARE: Take both of your partner’s hands, pledge your eternal loyalty and love, and conclude with a cinematic 10-second kiss to claim the Ultimate Truthverse Champion Crown.',
     difficulty: 'Legendary',
     suitableModes: ['couple', 'classic', 'mystery'],
@@ -1112,3 +1112,4 @@ export const DARE_CARDS: CardItem[] = [
     isBoss: true
   }
 ];
+

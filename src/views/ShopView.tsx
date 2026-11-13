@@ -164,3 +164,4 @@ export const ShopView: React.FC = () => {
     </div>
   );
 };
+

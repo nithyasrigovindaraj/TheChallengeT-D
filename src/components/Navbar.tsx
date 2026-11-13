@@ -8,10 +8,8 @@ import {
   ShoppingBag, 
   Volume2, 
   VolumeX, 
-  ShieldCheck, 
   Menu, 
   X,
-  Compass,
   Sparkles,
   Gamepad2
 } from 'lucide-react';
@@ -30,6 +28,7 @@ export const Navbar: React.FC = () => {
   
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Clean navigation for regular players without spoiler admin previews
   const navItems: { label: string; view: ViewType; icon: React.ReactNode; badge?: string }[] = [
     { label: 'Command Deck', view: 'dashboard', icon: <Gamepad2 className="w-4 h-4" /> },
     { label: '100 Levels', view: 'levels', icon: <Layers className="w-4 h-4" />, badge: '100' },
@@ -39,15 +38,6 @@ export const Navbar: React.FC = () => {
     { label: 'Cyber Shop', view: 'shop', icon: <ShoppingBag className="w-4 h-4" /> },
   ];
 
-  if (user.role === 'admin') {
-    navItems.push({
-      label: 'Admin Desk',
-      view: 'admin',
-      icon: <ShieldCheck className="w-4 h-4 text-rose-400" />,
-      badge: 'PRO'
-    });
-  }
-
   const handleNav = (view: ViewType) => {
     sound.playClick();
     setCurrentView(view);
@@ -55,7 +45,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-40 w-full glass-panel border-b border-white/10 bg-[#070913]/85 backdrop-blur-xl">
+    <nav className="sticky top-0 z-40 w-full glass-panel border-b border-white/10 bg-[#070913]/90 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         
         {/* Brand Logo */}

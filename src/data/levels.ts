@@ -181,3 +181,4 @@ export const LEVELS: LevelData[] = Array.from({ length: 100 }, (_, i) => {
     rewardCoins: level === 100 ? 5000 : level * 15
   };
 });
+

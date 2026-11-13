@@ -7,13 +7,10 @@ import {
   Play, 
   Share2, 
   LogOut, 
-  ShieldAlert, 
   Video, 
-  Mic, 
   Signal, 
   X,
-  Flame,
-  Heart
+  Layers
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { VideoGrid } from '../components/VideoGrid';
@@ -78,9 +75,15 @@ export const WaitingRoomView: React.FC = () => {
           <h1 className="text-2xl font-black font-['Orbitron'] text-white mt-1">
             {activeRoom.name}
           </h1>
-          <p className="text-xs text-purple-300 font-mono mt-0.5">
-            Mode: <strong className="text-white uppercase">{activeRoom.mode}</strong> • {activeRoom.totalRounds} Rounds • {activeRoom.turnDuration}s Limit
-          </p>
+          <div className="flex items-center gap-3 mt-1 text-xs text-purple-300 font-mono">
+            <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold flex items-center gap-1">
+              <Layers className="w-3.5 h-3.5" />
+              LEVEL {activeRoom.selectedLevel || 1}
+            </span>
+            <span>Mode: <strong className="text-white uppercase">{activeRoom.mode}</strong></span>
+            <span>• 5 Questions Match</span>
+            <span>• {activeRoom.turnDuration}s Limit</span>
+          </div>
         </div>
 
         {/* Code & Share */}
@@ -118,7 +121,7 @@ export const WaitingRoomView: React.FC = () => {
       {/* Main Waiting Area: Player Cards & Host Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Players List (2 columns on lg) */}
+        {/* Players List */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold font-['Orbitron'] text-white flex items-center gap-2">
@@ -158,7 +161,7 @@ export const WaitingRoomView: React.FC = () => {
 
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-white font-['Orbitron']">
+                        <span className="text-xs font-bold font-['Orbitron'] text-white">
                           {p.username}
                         </span>
                         {isCurrent && (
@@ -168,7 +171,7 @@ export const WaitingRoomView: React.FC = () => {
                         )}
                       </div>
                       <span className="text-[10px] text-slate-400 font-mono">
-                        Level {p.level} • {p.skipsRemaining} Skips Left
+                        Level {p.level} • {p.skipsRemaining} Skips
                       </span>
                     </div>
                   </div>
@@ -200,17 +203,17 @@ export const WaitingRoomView: React.FC = () => {
           <div className="p-6 rounded-3xl bg-slate-900/80 border border-white/10 flex flex-col justify-between">
             <div>
               <h3 className="text-xs font-bold font-['Orbitron'] text-slate-400 uppercase tracking-wider mb-4">
-                SESSION PARAMETERS
+                SESSION DETAILS
               </h3>
 
               <div className="space-y-3 text-xs">
                 <div className="flex justify-between py-2 border-b border-white/5">
-                  <span className="text-slate-400">Selected Deck</span>
-                  <span className="text-white font-semibold">{activeRoom.categories.join(', ')}</span>
+                  <span className="text-slate-400">Target Level</span>
+                  <span className="text-cyan-400 font-bold font-['Orbitron']">Level {activeRoom.selectedLevel || 1}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-white/5">
-                  <span className="text-slate-400">Total Rounds</span>
-                  <span className="text-white font-semibold">{activeRoom.totalRounds}</span>
+                  <span className="text-slate-400">Questions in Level</span>
+                  <span className="text-white font-semibold">5 Questions</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-white/5">
                   <span className="text-slate-400">Turn Timer</span>
@@ -231,11 +234,11 @@ export const WaitingRoomView: React.FC = () => {
                   className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-black font-['Orbitron'] text-xs tracking-wider uppercase shadow-glow-neon flex items-center justify-center gap-2 active:scale-95 transition-all"
                 >
                   <Play className="w-4 h-4 fill-white" />
-                  <span>START MULTIPLAYER MATCH</span>
+                  <span>START LEVEL {activeRoom.selectedLevel || 1} MATCH</span>
                 </button>
               ) : (
                 <div className="p-3 rounded-2xl bg-slate-950 border border-white/10 text-center text-xs text-purple-300 font-mono">
-                  Waiting for host ({activeRoom.players.find(p => p.isHost)?.username || 'Host'}) to start...
+                  Waiting for host to start Level {activeRoom.selectedLevel || 1}...
                 </div>
               )}
             </div>
@@ -248,7 +251,7 @@ export const WaitingRoomView: React.FC = () => {
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-xs font-bold font-['Orbitron'] text-slate-300 flex items-center gap-2">
             <Video className="w-4 h-4 text-cyan-400" />
-            <span>VIDEO CALL LOUNGE (OPTIONAL)</span>
+            <span>LIVE VIDEO CALL (OPTIONAL)</span>
           </h3>
           <button
             onClick={() => setShowVideoGrid(!showVideoGrid)}

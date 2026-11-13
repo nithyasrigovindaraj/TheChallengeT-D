@@ -33,7 +33,7 @@ export const LandingView: React.FC = () => {
       color: 'from-amber-500/20 to-orange-500/20 border-amber-500/30'
     },
     {
-      title: 'Couple Mode (18+)',
+      title: 'Couple Mode',
       desc: 'Deep romantic questions, first kiss memories, and mutual appreciation.',
       icon: <Heart className="w-6 h-6 text-pink-400" />,
       color: 'from-pink-500/20 to-rose-500/20 border-pink-500/30'
@@ -199,3 +199,4 @@ export const LandingView: React.FC = () => {
     </div>
   );
 };
+

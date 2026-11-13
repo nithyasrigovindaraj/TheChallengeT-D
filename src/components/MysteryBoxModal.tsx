@@ -110,3 +110,4 @@ export const MysteryBoxModal: React.FC<MysteryBoxModalProps> = ({ isOpen, onClos
     </div>
   );
 };
+

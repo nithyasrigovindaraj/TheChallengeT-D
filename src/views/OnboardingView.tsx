@@ -131,12 +131,12 @@ export const OnboardingView: React.FC = () => {
             </div>
           </div>
 
-          {/* 18+ Age verification for romantic Couple Mode */}
+          {/* Age & Consent verification for romantic Couple Mode */}
           <div className="p-4 rounded-2xl bg-slate-950/80 border border-white/10 space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />
               <span className="text-xs font-bold text-white font-['Orbitron']">
-                CONTENT & AGE VERIFICATION
+                MUTUAL CONSENT & ELIGIBILITY
               </span>
             </div>
             <label className="flex items-start gap-3 cursor-pointer">
@@ -147,7 +147,7 @@ export const OnboardingView: React.FC = () => {
                 className="mt-0.5 w-4 h-4 accent-cyan-400 rounded cursor-pointer"
               />
               <span className="text-xs text-slate-300">
-                I confirm that I am at least <strong>18 years old</strong> and eligible to unlock romantic Couple Mode challenges.
+                I agree to the Community Safety Guidelines and consent to participating in social party and romantic mode challenges.
               </span>
             </label>
           </div>
@@ -164,3 +164,4 @@ export const OnboardingView: React.FC = () => {
     </div>
   );
 };
+

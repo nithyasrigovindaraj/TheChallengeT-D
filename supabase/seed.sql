@@ -44,3 +44,4 @@ VALUES
 ('friendly_face', 'Network Architect', 'Add 3 friends to your companion circle.', 'social', '🤝', 150, 200, 3),
 ('video_pioneer', 'Face to Face', 'Play a game with Live Video or Webcam enabled.', 'special', '📹', 100, 150, 1)
 ON CONFLICT (id) DO NOTHING;
+

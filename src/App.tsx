@@ -28,17 +28,16 @@ import { SettingsView } from './views/SettingsView';
 import { AdminView } from './views/AdminView';
 
 export const AppContent: React.FC = () => {
-  const { currentView, joinRoom } = useGame();
+  const { currentView, setCurrentView, user } = useGame();
 
-  // Handle URL shareable link `?room=XXXX`
+  // Handle URL shareable link `?room=XXXX` or `?join=XXXX`
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const roomParam = params.get('room');
+    const roomParam = params.get('room') || params.get('join');
     if (roomParam) {
-      joinRoom(roomParam);
-      window.history.replaceState({}, document.title, window.location.pathname);
+      setCurrentView('join_room');
     }
-  }, [joinRoom]);
+  }, [setCurrentView]);
 
   const renderCurrentView = () => {
     switch (currentView) {
@@ -83,7 +82,7 @@ export const AppContent: React.FC = () => {
       case 'settings':
         return <SettingsView />;
       case 'admin':
-        return <AdminView />;
+        return user.role === 'admin' ? <AdminView /> : <DashboardView />;
       default:
         return <DashboardView />;
     }

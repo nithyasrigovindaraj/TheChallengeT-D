@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient, RealtimeChannel } from '@supabase/supabase-js';
 import { GameRoom } from '../types/game';
+import { saveRoomToCatalog } from './storage';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -80,10 +81,13 @@ class RealtimeRoomSync {
   }
 
   public broadcastRoomUpdate(room: GameRoom) {
-    // 1. Notify local subscribers
+    // 1. Save to local storage catalog
+    saveRoomToCatalog(room);
+
+    // 2. Notify local subscribers
     this.notify(room);
 
-    // 2. Broadcast to other tabs / windows on this device
+    // 3. Broadcast to other tabs / windows on this device
     if (this.broadcastChannel) {
       try {
         this.broadcastChannel.postMessage({ type: 'ROOM_SYNC', room });
@@ -97,7 +101,7 @@ class RealtimeRoomSync {
       // ignore
     }
 
-    // 3. Broadcast to Supabase Realtime cloud if connected
+    // 4. Broadcast to Supabase Realtime cloud if connected
     if (supabase && this.supabaseChannel) {
       this.supabaseChannel.send({
         type: 'broadcast',
@@ -119,3 +123,4 @@ class RealtimeRoomSync {
 }
 
 export const realtimeSync = new RealtimeRoomSync();
+

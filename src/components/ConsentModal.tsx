@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, ShieldAlert, Check, X } from 'lucide-react';
+import { Heart, ShieldCheck, Check, X } from 'lucide-react';
 import { sound } from '../services/soundEngine';
 
 interface ConsentModalProps {
@@ -9,12 +9,12 @@ interface ConsentModalProps {
 }
 
 export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, onCancel }) => {
-  const [agreed18, setAgreed18] = useState(false);
   const [agreedMutual, setAgreedMutual] = useState(false);
+  const [agreedComfort, setAgreedComfort] = useState(false);
 
   if (!isOpen) return null;
 
-  const canProceed = agreed18 && agreedMutual;
+  const canProceed = agreedMutual && agreedComfort;
 
   const handleProceed = () => {
     if (!canProceed) return;
@@ -41,41 +41,29 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, o
           </div>
           <div>
             <h3 className="text-lg font-black text-white font-['Orbitron']">
-              COUPLE MODE CONSENT
+              COUPLE ROMANCE CONSENT
             </h3>
-            <p className="text-xs text-pink-300">Adult Romantic Experience (18+)</p>
+            <p className="text-xs text-pink-300">Romantic Memories & Heartfelt Bonding</p>
           </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-pink-950/30 border border-pink-500/20 text-xs text-slate-300 space-y-2 mb-4 leading-relaxed">
           <p className="flex items-start gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <span>
-              Couple Mode is designed exclusively for two consenting adult partners (18+). It features intimate questions, first kiss memories, deep romance, and affectionate physical appreciation.
+              Couple Mode is designed for consenting partners. It features romantic memories, first kiss reflections, sweet compliments, and affectionate challenges.
             </span>
           </p>
           <p className="text-slate-400">
-            • All challenges are entirely voluntary. Either partner can pass or skip at any point without penalty.
+            • All challenges are entirely voluntary. You can pass or skip at any point with 2 free skips.
           </p>
           <p className="text-slate-400">
-            • Zero forced intimacy, harassment, or uncomfortable pressure is tolerated.
+            • Designed to bring warmth, laughter, and deeper connection.
           </p>
         </div>
 
         {/* Checkboxes */}
         <div className="space-y-3 mb-6">
-          <label className="flex items-start gap-3 p-3 rounded-xl bg-slate-800/60 border border-white/5 cursor-pointer hover:border-pink-500/30 transition-colors">
-            <input
-              type="checkbox"
-              checked={agreed18}
-              onChange={(e) => setAgreed18(e.target.checked)}
-              className="mt-0.5 w-4 h-4 accent-pink-500 rounded cursor-pointer"
-            />
-            <span className="text-xs text-slate-200">
-              I confirm that both participants are at least <strong>18 years of age</strong>.
-            </span>
-          </label>
-
           <label className="flex items-start gap-3 p-3 rounded-xl bg-slate-800/60 border border-white/5 cursor-pointer hover:border-pink-500/30 transition-colors">
             <input
               type="checkbox"
@@ -85,6 +73,18 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, o
             />
             <span className="text-xs text-slate-200">
               We mutually consent to romantic and heartfelt couple challenges.
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 p-3 rounded-xl bg-slate-800/60 border border-white/5 cursor-pointer hover:border-pink-500/30 transition-colors">
+            <input
+              type="checkbox"
+              checked={agreedComfort}
+              onChange={(e) => setAgreedComfort(e.target.checked)}
+              className="mt-0.5 w-4 h-4 accent-pink-500 rounded cursor-pointer"
+            />
+            <span className="text-xs text-slate-200">
+              We agree that both partners can skip or pass any challenge if uncomfortable.
             </span>
           </label>
         </div>

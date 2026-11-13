@@ -72,3 +72,4 @@ export const TruthCardView: React.FC = () => {
     </div>
   );
 };
+

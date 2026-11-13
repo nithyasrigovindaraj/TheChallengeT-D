@@ -65,3 +65,4 @@ export const ResultsView: React.FC = () => {
     </div>
   );
 };
+

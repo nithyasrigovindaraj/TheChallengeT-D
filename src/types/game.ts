@@ -5,14 +5,14 @@ export type TruthCategory =
   | 'Friendship' 
   | 'Love' 
   | 'Deep and Personal' 
-  | 'Couple Special';
+  | 'Couples & Romance';
 
 export type DareCategory = 
   | 'Creative' 
   | 'Social Media' 
   | 'Performance' 
   | 'Friendship' 
-  | 'Couple Special';
+  | 'Couples & Romance';
 
 export type CardCategory = TruthCategory | DareCategory;
 
@@ -36,6 +36,8 @@ export interface CardItem {
   estimatedTime: number; // in seconds
   xpReward: number;
   minLevel: number;
+  levelNumber?: number;
+  questionNumber?: number;
   isBoss?: boolean;
 }
 
@@ -61,13 +63,15 @@ export interface UserProfile {
   xpToNextLevel: number;
   coins: number;
   stats: PlayerStats;
-  ageConfirmed: boolean;
-  is18Plus: boolean;
+  completedLevels: number[];
   unlockedAchievements: string[];
   claimedAchievements: string[];
   inventory: string[];
   friends: string[];
   role: 'user' | 'admin';
+  consentEnabled?: boolean;
+  is18Plus?: boolean;
+  ageConfirmed?: boolean;
   createdAt: string;
   lastDailySpin?: string;
   lastDailyChallenge?: string;
@@ -80,6 +84,7 @@ export type RoomStatus =
   | 'submission' 
   | 'voting' 
   | 'results' 
+  | 'level_completed'
   | 'ended';
 
 export interface RoomPlayer {
@@ -103,10 +108,11 @@ export interface GameRoom {
   name: string;
   hostId: string;
   mode: GameMode;
+  selectedLevel: number; // 1 to 100
   categories: CardCategory[];
   maxPlayers: number;
-  totalRounds: number;
-  currentRound: number;
+  totalRounds: number; // 5 questions per level
+  currentRound: number; // 1 to 5
   turnDuration: number; // seconds
   status: RoomStatus;
   currentTurnPlayerId: string;
@@ -154,6 +160,7 @@ export interface LevelData {
   difficulty: DifficultyLevel;
   icon: string;
   rewardCoins: number;
+  questionsCount?: number;
 }
 
 export interface AchievementItem {

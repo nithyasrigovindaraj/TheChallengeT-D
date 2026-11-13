@@ -1,9 +1,9 @@
 import { UserProfile, DailyChallenge, LeaderboardEntry, ReportItem, GameRoom } from '../types/game';
-import { ACHIEVEMENTS } from '../data/achievements';
 
 const USER_STORAGE_KEY = 'truthverse_current_user_profile';
-const ROOMS_STORAGE_KEY = 'truthverse_saved_rooms';
 const REPORTS_STORAGE_KEY = 'truthverse_admin_reports';
+const ROOM_PREFIX = 'truthverse_room_';
+const ROOMS_LIST_KEY = 'truthverse_rooms_catalog';
 
 export const INITIAL_USER: UserProfile = {
   id: 'user_' + Math.random().toString(36).substring(2, 9),
@@ -25,13 +25,12 @@ export const INITIAL_USER: UserProfile = {
     currentStreak: 2,
     highestStreak: 4,
   },
-  ageConfirmed: true,
-  is18Plus: true,
+  completedLevels: [1],
   unlockedAchievements: ['first_step'],
   claimedAchievements: [],
   inventory: ['avatar_neon_cyber', 'frame_neon_pulse'],
   friends: ['friend_1', 'friend_2', 'friend_3'],
-  role: 'admin', // Admin access enabled out of the box so user can test admin dashboard!
+  role: 'user', // Default is regular player - no admin preview
   createdAt: new Date().toISOString(),
 };
 
@@ -50,7 +49,7 @@ export const MOCK_FRIENDS = [
     avatar: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=80',
     level: 42,
     status: 'playing',
-    currentActivity: 'Couple Mode - Round 7'
+    currentActivity: 'Level 5 - Question 3/5'
   },
   {
     id: 'friend_3',
@@ -85,36 +84,15 @@ export const INITIAL_DAILY_CHALLENGE: DailyChallenge = {
   expiresAt: new Date(Date.now() + 86400000).toISOString()
 };
 
-export const INITIAL_REPORTS: ReportItem[] = [
-  {
-    id: 'rep_1',
-    reporterId: 'u_102',
-    reporterName: 'QuantumGhost',
-    reportedId: 'bad_user_9',
-    reportedName: 'TrollMaster99',
-    reason: 'Refused to respect skip rules and spamming loud audio noises.',
-    cardContent: 'dare-12 (Stare-down contest)',
-    timestamp: '2026-11-13T10:15:00Z',
-    status: 'pending'
-  },
-  {
-    id: 'rep_2',
-    reporterId: 'friend_2',
-    reporterName: 'LunaValkyrie',
-    reportedId: 'card_flag_1',
-    reportedName: 'Card Feedback',
-    reason: 'Question phrasing in custom deck needs grammar check.',
-    cardContent: 'truth-4 (Embarrassing text question)',
-    timestamp: '2026-11-12T18:40:00Z',
-    status: 'resolved'
-  }
-];
+export const INITIAL_REPORTS: ReportItem[] = [];
 
 export function loadStoredUser(): UserProfile {
   try {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      // Ensure user role is 'user'
+      return { ...parsed, role: 'user', completedLevels: parsed.completedLevels || [1] };
     }
   } catch (e) {
     console.error('Failed to load user profile from storage', e);
@@ -146,4 +124,31 @@ export function saveStoredReports(reports: ReportItem[]) {
   } catch {
     // fallback
   }
+}
+
+// Global cross-tab Room storage helpers
+export function saveRoomToCatalog(room: GameRoom) {
+  try {
+    localStorage.setItem(`${ROOM_PREFIX}${room.code}`, JSON.stringify(room));
+    const listRaw = localStorage.getItem(ROOMS_LIST_KEY);
+    const list: string[] = listRaw ? JSON.parse(listRaw) : [];
+    if (!list.includes(room.code)) {
+      list.push(room.code);
+      localStorage.setItem(ROOMS_LIST_KEY, JSON.stringify(list));
+    }
+  } catch (e) {
+    console.error('Error saving room to catalog', e);
+  }
+}
+
+export function getRoomFromCatalog(code: string): GameRoom | null {
+  try {
+    const raw = localStorage.getItem(`${ROOM_PREFIX}${code.trim().toUpperCase()}`);
+    if (raw) {
+      return JSON.parse(raw);
+    }
+  } catch (e) {
+    console.error('Error fetching room from catalog', e);
+  }
+  return null;
 }
