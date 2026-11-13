@@ -102,7 +102,7 @@ export const CreateRoomView: React.FC = () => {
 
   return (
     <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8 animate-fadeIn">
-      <div className="p-6 sm:p-8 rounded-[32px] bg-[#160d2e] border-4 border-amber-400 shadow-[0_12px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] space-y-6">
+      <div className="p-6 sm:p-8 rounded-[32px] bg-[#160d2e]/80 backdrop-blur-xl border-4 border-amber-400 shadow-[0_12px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] space-y-6">
         
         {/* Cartoon Header */}
         <div className="text-center space-y-1">

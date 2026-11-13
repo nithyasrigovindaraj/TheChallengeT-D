@@ -45,7 +45,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full pt-3 px-3 sm:px-6 pointer-events-none">
-      <nav className="max-w-5xl mx-auto rounded-3xl backdrop-blur-2xl bg-[#140b2b]/90 border-3 border-amber-400/40 shadow-[0_8px_0_rgba(0,0,0,0.4),0_15px_30px_rgba(0,0,0,0.6)] px-4 sm:px-6 h-16 flex items-center justify-between gap-3 pointer-events-auto transition-all">
+      <nav className="max-w-5xl mx-auto rounded-3xl backdrop-blur-xl bg-[#140b2b]/80 border-3 border-amber-400/50 shadow-[0_8px_0_rgba(0,0,0,0.4),0_15px_30px_rgba(0,0,0,0.6)] px-4 sm:px-6 h-16 flex items-center justify-between gap-3 pointer-events-auto transition-all">
         
         {/* Socrates Cartoon Mascot & Logo */}
         <div 

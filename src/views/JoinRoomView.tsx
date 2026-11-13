@@ -53,7 +53,7 @@ export const JoinRoomView: React.FC = () => {
 
   return (
     <div className="relative z-10 min-h-[75vh] flex items-center justify-center px-4 py-8 animate-fadeIn">
-      <div className="w-full max-w-md p-6 sm:p-8 rounded-[32px] bg-[#160d2e] border-4 border-amber-400 shadow-[0_12px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] text-center space-y-6">
+      <div className="w-full max-w-md p-6 sm:p-8 rounded-[32px] bg-[#160d2e]/80 backdrop-blur-xl border-4 border-amber-400 shadow-[0_12px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] text-center space-y-6">
         
         {/* Cartoon Header */}
         <div>

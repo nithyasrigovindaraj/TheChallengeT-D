@@ -409,7 +409,7 @@ export const DashboardView: React.FC = () => {
       </div>
 
       {/* 1. Cartoon Hero Player HUD (Brawl Stars / Fall Guys Mascot Card) */}
-      <div className="relative rounded-[32px] p-6 sm:p-7 bg-gradient-to-r from-[#1e1038] via-[#160d2e] to-[#1a1236] border-4 border-amber-400 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] overflow-hidden">
+      <div className="relative rounded-[32px] p-6 sm:p-7 bg-[#1c0e35]/80 backdrop-blur-xl border-4 border-amber-400 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] overflow-hidden">
         
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
           
@@ -513,7 +513,7 @@ export const DashboardView: React.FC = () => {
       </div>
 
       {/* 2. ★ THE HOT SEAT VERIFIER MACHINE (CARTOON STYLE WITH REAL VERIFICATION) ★ */}
-      <div className="relative rounded-[32px] p-6 sm:p-7 bg-[#170e30] border-4 border-amber-400 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)]">
+      <div className="relative rounded-[32px] p-6 sm:p-7 bg-[#170e30]/80 backdrop-blur-xl border-4 border-amber-400 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)]">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
           
           {/* Machine Header & Draw Controls */}
@@ -564,7 +564,7 @@ export const DashboardView: React.FC = () => {
 
           {/* Active Card with Real Verification Interface */}
           <div className="w-full lg:max-w-xl">
-            <div className={`relative rounded-[28px] p-5 sm:p-6 bg-slate-950 border-4 ${
+            <div className={`relative rounded-[28px] p-5 sm:p-6 bg-slate-950/80 backdrop-blur-md border-4 ${
               hotSeatCard.type === 'truth' 
                 ? 'border-amber-400 shadow-[0_8px_0_#92400e]' 
                 : 'border-pink-500 shadow-[0_8px_0_#9f1239]'
@@ -810,7 +810,7 @@ export const DashboardView: React.FC = () => {
                   
                   {/* FRONT: CARTOON TILE */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden toon-card p-5 bg-gradient-to-br from-[#1a1033] to-[#120a22] border-4 ${mode.border} flex flex-col justify-between cursor-pointer`}
+                    className={`absolute inset-0 w-full h-full backface-hidden toon-card p-5 bg-[#180e32]/80 backdrop-blur-xl border-4 ${mode.border} flex flex-col justify-between cursor-pointer`}
                     onClick={() => handleQuickCreateMode(mode.id)}
                   >
                     {/* Top Row: Icon + Badge + Rules Toggle */}
@@ -871,7 +871,7 @@ export const DashboardView: React.FC = () => {
 
                   {/* BACK: RULES QUICK PEEK */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 toon-card p-5 bg-[#120a22] border-4 ${mode.border} flex flex-col justify-between`}
+                    className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 toon-card p-5 bg-[#140b28]/85 backdrop-blur-xl border-4 ${mode.border} flex flex-col justify-between`}
                   >
                     <div>
                       <div className="flex items-center justify-between pb-2 border-b-2 border-white/10">
@@ -916,7 +916,7 @@ export const DashboardView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         
         {/* Daily Quest */}
-        <div className="p-4 rounded-3xl bg-[#170e30] border-3 border-amber-400 shadow-[0_6px_0_#92400e] flex items-center justify-between gap-3">
+        <div className="p-4 rounded-3xl bg-[#170e30]/80 backdrop-blur-xl border-3 border-amber-400 shadow-[0_6px_0_#92400e] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 text-2xl shadow-md font-black">
               🎯
@@ -941,7 +941,7 @@ export const DashboardView: React.FC = () => {
             sound.playClick();
             setIsWheelOpen(true);
           }}
-          className="p-4 rounded-3xl bg-[#170e30] border-3 border-purple-400 shadow-[0_6px_0_#581c87] flex items-center justify-between gap-3 cursor-pointer hover:scale-102 transition-all group"
+          className="p-4 rounded-3xl bg-[#170e30]/80 backdrop-blur-xl border-3 border-purple-400 shadow-[0_6px_0_#581c87] flex items-center justify-between gap-3 cursor-pointer hover:scale-102 transition-all group"
         >
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-purple-500 text-white flex items-center justify-center shrink-0 text-2xl shadow-md group-hover:rotate-45 transition-transform">
@@ -961,7 +961,7 @@ export const DashboardView: React.FC = () => {
             sound.playClick();
             setIsMysteryBoxOpen(true);
           }}
-          className="p-4 rounded-3xl bg-[#170e30] border-3 border-cyan-400 shadow-[0_6px_0_#0e7490] flex items-center justify-between gap-3 cursor-pointer hover:scale-102 transition-all group"
+          className="p-4 rounded-3xl bg-[#170e30]/80 backdrop-blur-xl border-3 border-cyan-400 shadow-[0_6px_0_#0e7490] flex items-center justify-between gap-3 cursor-pointer hover:scale-102 transition-all group"
         >
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-cyan-400 text-slate-950 flex items-center justify-center shrink-0 text-2xl shadow-md group-hover:scale-110 transition-transform">
