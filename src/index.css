@@ -250,6 +250,144 @@
   box-shadow: 0 0 15px rgba(245, 158, 11, 0.4), 0 1px 0 #b45309;
 }
 
+/* ================= CARTOON 3D GAME STYLES (BRAWL STARS / FALL GUYS) ================= */
+.font-toon {
+  font-family: 'Fredoka', 'Bungee', 'Luckiest Guy', cursive, sans-serif;
+}
+
+.text-stroke-sm {
+  -webkit-text-stroke: 1.5px #0f0728;
+}
+
+.text-stroke-md {
+  -webkit-text-stroke: 2.5px #0f0728;
+}
+
+.btn-toon-yellow {
+  background: linear-gradient(180deg, #FDE047 0%, #FBBF24 50%, #F59E0B 100%);
+  border: 3px solid #FEF08A;
+  border-bottom: 5px solid #B45309;
+  color: #1E1B4B;
+  font-family: 'Fredoka', 'Bungee', sans-serif;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #92400E, 0 10px 20px rgba(245, 158, 11, 0.4);
+  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-toon-yellow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #92400E, 0 14px 25px rgba(245, 158, 11, 0.6);
+}
+.btn-toon-yellow:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #92400E, 0 4px 10px rgba(245, 158, 11, 0.4);
+}
+
+.btn-toon-pink {
+  background: linear-gradient(180deg, #F472B6 0%, #EC4899 50%, #DB2777 100%);
+  border: 3px solid #FBCFE8;
+  border-bottom: 5px solid #9D174D;
+  color: #FFFFFF;
+  font-family: 'Fredoka', 'Bungee', sans-serif;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #831843, 0 10px 20px rgba(236, 72, 153, 0.4);
+  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-toon-pink:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #831843, 0 14px 25px rgba(236, 72, 153, 0.6);
+}
+.btn-toon-pink:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #831843, 0 4px 10px rgba(236, 72, 153, 0.4);
+}
+
+.btn-toon-cyan {
+  background: linear-gradient(180deg, #67E8F9 0%, #06B6D4 50%, #0891B2 100%);
+  border: 3px solid #A5F3FC;
+  border-bottom: 5px solid #0E7490;
+  color: #082F49;
+  font-family: 'Fredoka', 'Bungee', sans-serif;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #155E75, 0 10px 20px rgba(6, 182, 212, 0.4);
+  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-toon-cyan:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #155E75, 0 14px 25px rgba(6, 182, 212, 0.6);
+}
+.btn-toon-cyan:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #155E75, 0 4px 10px rgba(6, 182, 212, 0.4);
+}
+
+.btn-toon-purple {
+  background: linear-gradient(180deg, #C084FC 0%, #A855F7 50%, #9333EA 100%);
+  border: 3px solid #E9D5FF;
+  border-bottom: 5px solid #6B21A8;
+  color: #FFFFFF;
+  font-family: 'Fredoka', 'Bungee', sans-serif;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #581C87, 0 10px 20px rgba(168, 85, 247, 0.4);
+  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-toon-purple:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #581C87, 0 14px 25px rgba(168, 85, 247, 0.6);
+}
+.btn-toon-purple:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #581C87, 0 4px 10px rgba(168, 85, 247, 0.4);
+}
+
+.btn-toon-green {
+  background: linear-gradient(180deg, #6EE7B7 0%, #10B981 50%, #059669 100%);
+  border: 3px solid #A7F3D0;
+  border-bottom: 5px solid #065F46;
+  color: #064E3B;
+  font-family: 'Fredoka', 'Bungee', sans-serif;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #064E3B, 0 10px 20px rgba(16, 185, 129, 0.4);
+  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-toon-green:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #064E3B, 0 14px 25px rgba(16, 185, 129, 0.6);
+}
+.btn-toon-green:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #064E3B, 0 4px 10px rgba(16, 185, 129, 0.4);
+}
+
+.toon-card {
+  border-radius: 28px;
+  border: 3.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35), 0 15px 35px rgba(0, 0, 0, 0.5);
+  transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.toon-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 0 rgba(0, 0, 0, 0.35), 0 20px 45px rgba(0, 0, 0, 0.6);
+}
+
+.speech-bubble {
+  position: relative;
+  background: #1e1438;
+  border-radius: 18px;
+  border: 2.5px solid #f59e0b;
+}
+.speech-bubble:after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  bottom: -10px;
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: #f59e0b transparent;
+  display: block;
+  width: 0;
+}
+
+
 .game-tile-card {
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }

@@ -71,155 +71,152 @@ export const IntroView: React.FC = () => {
   return (
     <div 
       onClick={handleSkip}
-      className="fixed inset-0 w-full h-full min-h-screen bg-[#07050d] text-slate-100 overflow-y-auto z-50 flex flex-col items-center justify-between p-4 sm:p-8 cursor-pointer select-none scrollbar-thin scrollbar-thumb-amber-500/20"
+      className="fixed inset-0 w-full h-full min-h-screen bg-[#0e0922] text-slate-100 overflow-y-auto z-50 flex flex-col items-center justify-between p-4 sm:p-8 cursor-pointer select-none"
     >
-      {/* Background Classical Marble / Agora Atmosphere */}
-      <div 
-        className="fixed inset-0 bg-cover bg-center opacity-30 mix-blend-screen scale-105 pointer-events-none filter blur-[0.5px]"
-        style={{ backgroundImage: `url('/socrates/socrates_painting.jpg')` }}
-      />
-      
-      {/* Golden Vignette & Radial Light */}
-      <div className="fixed inset-0 bg-radial-gradient from-amber-500/15 via-amber-950/25 to-[#07050d] pointer-events-none" />
+      {/* Playful Floating Glowing Orbs & Confetti Particles in BG */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-[15%] left-[20%] w-80 h-80 rounded-full bg-amber-400/20 blur-[90px] animate-pulse" />
+        <div className="absolute bottom-[20%] right-[15%] w-96 h-96 rounded-full bg-pink-500/20 blur-[110px] animate-pulse" style={{ animationDuration: '6s' }} />
+        <div className="absolute top-[50%] right-[30%] w-72 h-72 rounded-full bg-cyan-400/20 blur-[90px] animate-pulse" style={{ animationDuration: '8s' }} />
 
-      {/* Top Header: Greek Laurel & Apple-style Controls */}
-      <div className="relative z-30 w-full max-w-5xl flex items-center justify-between gap-3 shrink-0 py-2">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
-            🏛️
-          </div>
+        {/* Floating Cartoon Emojis */}
+        <span className="absolute top-[15%] left-[10%] text-4xl animate-float" style={{ animationDuration: '6s' }}>🎉</span>
+        <span className="absolute top-[25%] right-[12%] text-4xl animate-float" style={{ animationDuration: '8s', animationDelay: '1s' }}>🔥</span>
+        <span className="absolute bottom-[25%] left-[15%] text-4xl animate-float" style={{ animationDuration: '7s', animationDelay: '2s' }}>🤪</span>
+        <span className="absolute bottom-[20%] right-[18%] text-4xl animate-float" style={{ animationDuration: '9s', animationDelay: '0.5s' }}>💘</span>
+      </div>
+
+      {/* Top Header: Cute Controls */}
+      <div className="relative z-30 w-full max-w-4xl flex items-center justify-between gap-3 shrink-0 py-2">
+        <div className="flex items-center gap-2.5">
+          <span className="text-3xl animate-bounce">🏛️</span>
           <div>
-            <span className="text-[11px] font-mono tracking-widest text-amber-400 uppercase font-bold">
-              ATHENIAN AGORA • SOCRATES SYMPOSIUM
+            <span className="font-['Luckiest_Guy',cursive] text-lg text-amber-300 tracking-wide">
+              SOCRATES' PARTY!
             </span>
-            <p className="text-xs text-slate-400 font-serif italic">
-              Classical Philosophy & The Trials of Dialectic
+            <p className="text-xs text-pink-300 font-bold -mt-1">
+              Truth or Dare with Friends! 🚀
             </p>
           </div>
         </div>
 
-        {/* Top-Right Pill Controls */}
+        {/* Sound & Skip Controls */}
         <div className="flex items-center gap-2.5">
-          {/* Sound Toggle */}
           <button
             onClick={toggleSound}
-            className="px-3.5 py-1.5 rounded-full backdrop-blur-2xl bg-black/60 hover:bg-black/80 border border-amber-400/30 text-white text-xs font-medium flex items-center gap-2 transition-all shadow-lg active:scale-95"
+            className="px-3.5 py-1.5 rounded-2xl bg-slate-800/80 border-2 border-white/20 text-white text-xs font-black flex items-center gap-1.5 shadow-md active:scale-95"
             title="Toggle Sound"
           >
             {isMuted ? (
               <>
                 <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-                <span className="text-[11px] font-mono text-slate-300">Muted</span>
+                <span>Muted</span>
               </>
             ) : (
               <>
                 <Volume2 className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-[11px] font-mono text-amber-300">Sound On</span>
+                <span className="text-amber-300">Sound On</span>
               </>
             )}
           </button>
 
-          {/* Skip Button */}
           <button
             onClick={(e) => {
               e.stopPropagation();
               handleSkip();
             }}
-            className="px-4 py-1.5 rounded-full backdrop-blur-2xl bg-gradient-to-r from-amber-500/40 to-amber-600/40 hover:from-amber-500/60 hover:to-amber-600/60 border border-amber-400/50 text-amber-200 font-bold text-xs tracking-wider uppercase flex items-center gap-1.5 shadow-[0_4px_24px_rgba(245,158,11,0.3)] hover:scale-105 active:scale-95 transition-all"
+            className="btn-toon-yellow px-4 py-1.5 text-xs tracking-wider uppercase flex items-center gap-1.5"
           >
             <span>Skip ({secondsRemaining}s)</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </div>
       </div>
 
-      {/* Center Showcase: Socrates Hero Bust & Inscription */}
-      <div className="relative z-30 flex flex-col items-center text-center max-w-3xl my-6 sm:my-8 animate-fade-in shrink-0">
+      {/* Center Showcase: Cute 3D Cartoon Socrates Mascot */}
+      <div className="relative z-30 flex flex-col items-center text-center max-w-2xl my-6 animate-fade-in shrink-0">
         
-        {/* Glowing Laureled Portrait */}
-        <div className="relative mb-4 group">
-          <div className="absolute -inset-3 rounded-full bg-gradient-to-r from-amber-500/35 via-yellow-500/25 to-amber-500/35 blur-xl animate-pulse pointer-events-none" />
+        {/* Animated Cartoon Socrates Mascot */}
+        <div className="relative mb-3 group animate-float">
+          <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 blur-2xl opacity-70 animate-pulse pointer-events-none" />
           
-          <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full p-1 bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-500 shadow-[0_0_45px_rgba(245,158,11,0.45)]">
+          <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-[36px] p-2 bg-gradient-to-b from-yellow-300 to-amber-500 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] border-4 border-white overflow-hidden">
             <img
-              src="/socrates/socrates_hero.png"
-              alt="Socrates"
-              className="w-full h-full object-cover rounded-full filter contrast-110"
+              src="/socrates/socrates_cartoon.png"
+              alt="Cartoon Socrates"
+              className="w-full h-full object-cover rounded-[28px]"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
               }}
             />
           </div>
 
-          {/* Laurel Wreath Badge */}
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full bg-slate-950/95 border border-amber-400/60 shadow-lg flex items-center gap-1.5 text-amber-300 text-[10px] font-mono font-bold tracking-wider uppercase whitespace-nowrap">
-            <span>🌿</span>
-            <span>ATHENS • 399 BC</span>
-            <span>🌿</span>
+          {/* Bubbly Comic Badge */}
+          <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-pink-500 text-white font-black text-xs shadow-[0_4px_0_#9f1239] border-2 border-white flex items-center gap-1 whitespace-nowrap">
+            <span>✨</span>
+            <span>CHIEF MASTER OF FUN</span>
+            <span>✨</span>
           </div>
         </div>
 
-        {/* Title */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-mono tracking-widest uppercase mb-2">
-          <Sparkles className="w-3 h-3 text-amber-400" />
-          <span>ENTERING THE PHILOSOPHICAL ARENA</span>
+        {/* Cartoon Title */}
+        <div className="mt-4">
+          <h1 className="font-['Luckiest_Guy',cursive] text-4xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_4px_0_#78350f] tracking-wide">
+            SOCRATES' PARTY!
+          </h1>
+          <p className="text-sm sm:text-base font-black text-pink-300 mt-1">
+            "The unexamined life is no fun at all!" 🤪
+          </p>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-black font-['Cinzel',serif] tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-500 drop-shadow-[0_2px_15px_rgba(245,158,11,0.4)]">
-          SOCRATES' AGORA
-        </h1>
-
-        {/* Famous Philosophical Dictum */}
-        <div className="mt-3 p-4 sm:p-5 rounded-2xl bg-slate-950/75 border border-amber-500/40 backdrop-blur-md max-w-xl shadow-xl">
-          <p className="text-sm sm:text-base font-serif italic text-amber-100 leading-relaxed">
-            "The unexamined life is not worth living."
+        {/* Comic Speech Bubble */}
+        <div className="mt-4 p-4 rounded-3xl bg-slate-900/90 border-3 border-amber-400 shadow-[0_8px_0_rgba(0,0,0,0.4)] max-w-md">
+          <p className="text-sm font-black text-amber-200">
+            "Welcome to the wildest multiplayer party game! Spin the wheel, dare your friends, and spill the funniest truths!"
           </p>
-          <span className="block text-[10px] font-mono text-amber-400/80 mt-1.5 tracking-widest uppercase">
-            — SOCRATES • APOLOGY OF PLATO
+          <span className="block text-[11px] font-bold text-amber-400 mt-1 uppercase">
+            — CARTOON SOCRATES 🏛️
           </span>
         </div>
-
-        <p className="text-xs sm:text-sm text-slate-300 mt-3 max-w-md font-sans">
-          Convene with fellows, examine your deepest truths, and dare to test your courage in the supreme multiplayer symposium.
-        </p>
       </div>
 
-      {/* Bottom Footer: 5-Second Automatic Progress Bar & Action (Scrollable & Always Visible) */}
-      <div className="relative z-30 w-full max-w-md flex flex-col items-center gap-3 pt-2 pb-8 shrink-0">
-        {/* Countdown & Progress bar */}
+      {/* Bottom Footer: 5-Second Progress & Chunky 3D Cartoon Button */}
+      <div className="relative z-30 w-full max-w-md flex flex-col items-center gap-3 pt-2 pb-6 shrink-0">
+        
+        {/* Progress Bar */}
         <div className="w-full space-y-1.5 text-center">
-          <div className="flex items-center justify-between text-xs font-mono text-amber-300/90">
-            <span>Entering Agora automatically...</span>
-            <span className="font-bold">{secondsRemaining}s</span>
+          <div className="flex items-center justify-between text-xs font-black text-amber-300">
+            <span>Joining the party automatically...</span>
+            <span className="font-mono text-sm">{secondsRemaining}s</span>
           </div>
           
-          <div className="w-full h-2 rounded-full bg-slate-900 border border-amber-500/20 overflow-hidden shadow-inner p-0.5">
+          <div className="w-full h-3.5 rounded-full bg-slate-950 border-2 border-amber-400/60 overflow-hidden p-0.5 shadow-inner">
             <div 
-              className="h-full bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-400 rounded-full transition-all duration-1000 ease-linear shadow-[0_0_12px_rgba(245,158,11,0.6)]"
+              className="h-full bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 rounded-full transition-all duration-1000 ease-linear shadow-[0_0_12px_rgba(245,158,11,0.8)]"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
 
-        {/* Enter Agora Action Button */}
+        {/* Big Juicy 3D Extruded Cartoon Button */}
         <button
           onClick={(e) => {
             e.stopPropagation();
             handleSkip();
           }}
-          className="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-sm tracking-wider uppercase shadow-[0_0_30px_rgba(245,158,11,0.5)] hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
+          className="btn-toon-yellow w-full py-4 text-base tracking-wide flex items-center justify-center gap-2"
         >
-          <span>ENTER THE AGORA NOW (SKIP)</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>ENTER THE PARTY NOW (SKIP)</span>
+          <ArrowRight className="w-5 h-5 stroke-[3]" />
         </button>
 
-        {/* Bottom Shortcut Captions */}
-        <div className="text-[11px] text-amber-200/70 font-mono text-center flex items-center gap-1.5 justify-center flex-wrap">
+        {/* Bottom Shortcut */}
+        <div className="text-xs text-amber-200/80 font-bold text-center flex items-center gap-1.5 justify-center">
           <span>Press</span>
-          <kbd className="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-amber-500/30 text-[10px]">Esc</kbd>
+          <kbd className="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-300 border border-amber-400/40 text-[11px] font-mono">Esc</kbd>
           <span>or</span>
-          <kbd className="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-amber-500/30 text-[10px]">Space</kbd>
-          <span>or click anywhere to skip</span>
+          <kbd className="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-300 border border-amber-400/40 text-[11px] font-mono">Space</kbd>
+          <span>to jump right in! 🚀</span>
         </div>
       </div>
     </div>

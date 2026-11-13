@@ -102,19 +102,19 @@ export const CreateRoomView: React.FC = () => {
 
   return (
     <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8 animate-fadeIn">
-      <div className="p-6 sm:p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-6">
+      <div className="p-6 sm:p-8 rounded-[32px] bg-[#160d2e] border-4 border-amber-400 shadow-[0_12px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] space-y-6">
         
-        {/* Header */}
+        {/* Cartoon Header */}
         <div className="text-center space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-mono font-medium tracking-wide mb-2">
-            <span>🏛️</span>
-            <span>ATHENIAN AGORA ASSEMBLY</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider mb-2 shadow-[0_2px_0_#92400e]">
+            <span>🎮</span>
+            <span>PARTY HOST CONSOLE</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black font-['Cinzel',serif] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-400 tracking-tight">
-            CONVENE A PRIVATE AGORA
+          <h1 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-white tracking-wide">
+            CREATE A PARTY ROOM!
           </h1>
-          <p className="text-xs text-slate-300 max-w-md mx-auto font-sans">
-            Name your assembly, select an inquiry level with 5 progressive questions, and invite fellow philosophers.
+          <p className="text-xs text-amber-200 max-w-md mx-auto font-bold">
+            Pick a room name, choose your game mode, and invite your squad to play! 🎉
           </p>
         </div>
 
@@ -308,13 +308,13 @@ export const CreateRoomView: React.FC = () => {
             </div>
           </div>
 
-          {/* Submit Button */}
+          {/* Submit Button (Juicy 3D Cartoon) */}
           <button
             type="submit"
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs uppercase tracking-wider shadow-[0_4px_24px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2 active:scale-95 transition-all"
+            className="btn-toon-yellow w-full py-4 text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-95 transition-all mt-4"
           >
-            <span>CONVENE AGORA & GENERATE ROOM CODE</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>CREATE PARTY ROOM & GET CODE! 🚀</span>
+            <ArrowRight className="w-5 h-5 stroke-[4]" />
           </button>
         </form>
       </div>

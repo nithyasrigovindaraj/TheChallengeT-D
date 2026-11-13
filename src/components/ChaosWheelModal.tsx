@@ -87,15 +87,15 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClos
         </button>
 
         {/* Title */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-2">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Daily Luck Engine</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider mb-2 shadow-[0_2px_0_#92400e]">
+          <span>🎡</span>
+          <span>DAILY PARTY WHEEL</span>
         </div>
-        <h2 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 mb-1 font-['Orbitron']">
-          SPIN THE CHAOS WHEEL
+        <h2 className="text-3xl font-['Luckiest_Guy',cursive] text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 mb-1 drop-shadow-[0_2px_0_#78350f]">
+          SPIN THE CRAZY WHEEL!
         </h2>
-        <p className="text-xs text-slate-400 mb-6">
-          Spin every day to claim bonus Cyber Coins, XP boosts, and exclusive perks!
+        <p className="text-xs text-amber-200 font-bold mb-6">
+          Spin every day to claim bonus Party Coins 🪙, XP boosts, and funny perks!
         </p>
 
         {/* Wheel Container */}
@@ -158,9 +158,9 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClos
 
         {/* Won Prize Display */}
         {wonPrize && (
-          <div className="mt-4 p-3 rounded-2xl bg-gradient-to-r from-purple-900/60 to-pink-900/60 border border-purple-400/40 animate-bounce">
-            <p className="text-xs text-purple-200">YOU UNLOCKED</p>
-            <p className="text-lg font-black text-amber-300 font-['Orbitron']">
+          <div className="mt-4 p-3 rounded-2xl bg-amber-400 text-slate-950 border-2 border-white shadow-[0_4px_0_#92400e] animate-bounce">
+            <p className="text-xs font-black uppercase">🎉 YOU UNLOCKED 🎉</p>
+            <p className="text-xl font-['Luckiest_Guy',cursive] tracking-wide">
               {wonPrize.label}
             </p>
           </div>
@@ -168,12 +168,12 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClos
 
         {/* Daily Limit Badge */}
         <div className="mt-4 flex items-center justify-center gap-2">
-          <span className={`px-3 py-1 rounded-full text-xs font-mono font-medium border ${
+          <span className={`px-3 py-1 rounded-full text-xs font-black border-2 ${
             dailyRewardsRemaining > 0
-              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-              : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+              ? 'bg-emerald-400 text-slate-950 border-white shadow-[0_2px_0_#065f46]'
+              : 'bg-rose-500 text-white border-white shadow-[0_2px_0_#9f1239]'
           }`}>
-            Daily Claims Left: {dailyRewardsRemaining}/{maxDailyRewards}
+            Daily Spins Left: {dailyRewardsRemaining}/{maxDailyRewards}
           </span>
         </div>
 
@@ -181,17 +181,17 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClos
         <button
           onClick={handleSpin}
           disabled={isSpinning || dailyRewardsRemaining <= 0}
-          className={`mt-4 w-full py-3.5 rounded-2xl font-bold font-['Orbitron'] text-sm tracking-wider uppercase transition-all shadow-lg ${
+          className={`mt-4 w-full py-4 text-sm tracking-wider uppercase transition-all ${
             isSpinning || dailyRewardsRemaining <= 0
-              ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-              : 'bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white shadow-purple-500/30 hover:scale-[1.02] active:scale-[0.98]'
+              ? 'bg-slate-800 text-slate-500 cursor-not-allowed rounded-2xl border-2 border-white/10'
+              : 'btn-toon-yellow'
           }`}
         >
           {isSpinning 
-            ? 'SPINNING THE COSMOS...' 
+            ? 'SPINNING THE CRAZY WHEEL! 🎡' 
             : dailyRewardsRemaining <= 0 
               ? 'DAILY LIMIT REACHED (2/2 CLAIMED)' 
-              : 'SPIN THE WHEEL'}
+              : 'SPIN THE WHEEL NOW! 🚀'}
         </button>
       </div>
     </div>

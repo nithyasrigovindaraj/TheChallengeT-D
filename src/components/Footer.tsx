@@ -12,53 +12,53 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="mt-20 border-t border-amber-500/25 bg-[#090818]/95 backdrop-blur-md text-slate-400 text-xs py-10 px-4 sm:px-6 lg:px-8">
+    <footer className="mt-20 border-t-4 border-amber-400 bg-[#120a28] text-amber-200 text-xs py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         
-        {/* Brand & Socratic Motto */}
+        {/* Brand & Cartoon Socrates Motto */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left gap-1">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-500 p-0.5 shadow-[0_0_12px_rgba(251,191,36,0.5)] overflow-hidden">
-              <img src="/socrates/socrates_avatar.png" alt="Socrates" className="w-full h-full object-cover" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-2xl bg-amber-400 p-0.5 shadow-[0_3px_0_#92400e] border-2 border-white overflow-hidden">
+              <img src="/socrates/socrates_cartoon.png" alt="Socrates" className="w-full h-full object-cover" />
             </div>
-            <span className="font-['Cinzel',serif] font-black text-white tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-yellow-200 to-amber-400">
-              SOCRATES: THE SYMPOSIUM
+            <span className="font-['Luckiest_Guy',cursive] text-xl text-yellow-300 tracking-wide drop-shadow-[0_2px_0_#78350f]">
+              SOCRATES' PARTY! 🎉
             </span>
           </div>
-          <p className="text-slate-400 max-w-sm">
-            "An unexamined life is not worth living." — The Socratic multiplayer party platform designed for genuine bonds, dialectic inquiry, and memorable trials.
+          <p className="text-amber-200/80 max-w-sm font-bold text-[11px]">
+            "The unexamined life is no fun at all!" — The wildest multiplayer cartoon Truth or Dare game for you and your squad!
           </p>
         </div>
 
-        {/* Safety & Socratic Badges */}
+        {/* Playful Badges */}
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#12092B] border border-amber-500/30 text-[11px] text-slate-300">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>2 Free Skips Per Debate</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-amber-400 text-xs font-black text-amber-300 shadow-[0_2px_0_#92400e]">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span>2 Free Skips Per Match</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#12092B] border border-amber-500/30 text-[11px] text-slate-300">
-            <Heart className="w-3.5 h-3.5 text-amber-400" />
-            <span>Socratic Virtue or Refutation</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-pink-500 text-xs font-black text-pink-300 shadow-[0_2px_0_#9f1239]">
+            <Heart className="w-4 h-4 text-pink-400" />
+            <span>Accept (+Pts) or Disagree (-Pts)</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#12092B] border border-amber-500/30 text-[11px] text-slate-300">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Athenian Realtime Agora</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-cyan-400 text-xs font-black text-cyan-300 shadow-[0_2px_0_#0e7490]">
+            <Sparkles className="w-4 h-4 text-cyan-400" />
+            <span>Live Multiplayer Party</span>
           </div>
         </div>
 
         {/* Quick Links */}
-        <div className="flex items-center gap-5 text-slate-400 text-xs">
+        <div className="flex items-center gap-4 text-amber-300 text-xs font-black">
           <button 
             onClick={() => handleNav('settings')} 
-            className="hover:text-cyan-400 transition-colors"
+            className="hover:text-yellow-300 transition-colors"
           >
-            Settings
+            ⚙️ Settings
           </button>
           <button 
             onClick={() => handleNav('levels')} 
-            className="hover:text-purple-400 transition-colors"
+            className="hover:text-yellow-300 transition-colors"
           >
-            100 Levels
+            🎯 100 Levels
           </button>
         </div>
       </div>

@@ -61,7 +61,7 @@ export const DashboardView: React.FC = () => {
   // 3D Flip Card state for Game Modes
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
 
-  // ==================== INTERACTIVE HOT SEAT WITH REAL VERIFICATION ====================
+  // ==================== THE HOT SEAT MACHINE (WITH CARTOON LIE DETECTOR) ====================
   const [hotSeatCard, setHotSeatCard] = useState<{
     id: string;
     type: 'truth' | 'dare';
@@ -83,7 +83,6 @@ export const DashboardView: React.FC = () => {
   // Truth verification states
   const [truthAnswer, setTruthAnswer] = useState('');
   const [truthSworn, setTruthSworn] = useState(false);
-  const [isRecordingAudio, setIsRecordingAudio] = useState(false);
   
   // Dare verification states
   const [proofType, setProofType] = useState<'photo' | 'audio' | 'witness'>('photo');
@@ -97,12 +96,10 @@ export const DashboardView: React.FC = () => {
   const drawRandomCard = (type: 'truth' | 'dare') => {
     sound.playCardFlip();
     setCardFlipAnim(true);
-    setTimeout(() => setCardFlipAnim(false), 400);
+    setTimeout(() => setCardFlipAnim(false), 300);
 
-    // Reset input and verification states
     setTruthAnswer('');
     setTruthSworn(false);
-    setIsRecordingAudio(false);
     setDareProofUploaded(false);
     setWitnessName('');
     setIsVerifying(false);
@@ -121,14 +118,13 @@ export const DashboardView: React.FC = () => {
     });
   };
 
-  // Submit Truth with Lie Detector / Candor Verification
+  // Submit Truth with Lie Detector Verification
   const handleVerifyTruth = () => {
     if (!truthAnswer.trim() || truthAnswer.trim().length < 4 || !truthSworn) return;
     
     sound.playClick();
     setIsVerifying(true);
 
-    // Simulate playful Socratic Truth-O-Meter Scanner
     setTimeout(() => {
       setIsVerifying(false);
       sound.playSuccess();
@@ -142,8 +138,8 @@ export const DashboardView: React.FC = () => {
       addXP(hotSeatCard.xp);
       addCoins(hotSeatCard.coins);
 
-      setVerificationSuccess(`🎉 TRUTH VERIFIED! 100% Candor Approved! +${hotSeatCard.xp} XP • +${hotSeatCard.coins} 🪙`);
-    }, 1300);
+      setVerificationSuccess(`🎉 100% TRUTH APPROVED! +${hotSeatCard.xp} XP • +${hotSeatCard.coins} 🪙`);
+    }, 1200);
   };
 
   // Submit Dare with Proof Verification
@@ -154,7 +150,6 @@ export const DashboardView: React.FC = () => {
     sound.playClick();
     setIsVerifying(true);
 
-    // Simulate Squad Council Proof Verification
     setTimeout(() => {
       setIsVerifying(false);
       sound.playSuccess();
@@ -168,14 +163,14 @@ export const DashboardView: React.FC = () => {
       addXP(hotSeatCard.xp);
       addCoins(hotSeatCard.coins);
 
-      setVerificationSuccess(`🏆 DARE APPROVED! Squad Witness Verified! +${hotSeatCard.xp} XP • +${hotSeatCard.coins} 🪙`);
-    }, 1300);
+      setVerificationSuccess(`🏆 SQUAD APPROVED DARE! +${hotSeatCard.xp} XP • +${hotSeatCard.coins} 🪙`);
+    }, 1200);
   };
 
   const handleSkipPenalty = () => {
     sound.playClick();
     setTruthAnswer('');
-    setVerificationSuccess('Passed challenge. No points awarded!');
+    setVerificationSuccess('Passed! No points given!');
     setTimeout(() => {
       drawRandomCard(hotSeatCard.type === 'truth' ? 'dare' : 'truth');
     }, 1000);
@@ -190,12 +185,12 @@ export const DashboardView: React.FC = () => {
     }));
   };
 
-  // Playful Friendly Quotes for Header
+  // Playful Cartoon Phrases
   const playfulPhrases = [
     `Hey ${user.username.toUpperCase()}! Ready to party? Spin the wheel or draw a dare! 🚀`,
     `Truth or Dare time! Spilled secrets & hilarious dares only! 😜`,
-    `Dare your squad, climb the leaderboards, and collect Drachmas! 👑`,
-    `Will you speak the unfiltered truth, or face a wild dare? 🔥`
+    `Dare your squad, climb the leaderboards, and collect coins! 👑`,
+    `Will you speak the truth, or face a wild dare? 🔥`
   ];
 
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -259,7 +254,7 @@ export const DashboardView: React.FC = () => {
     Math.max(5, (user.xp / (user.xp + user.xpToNextLevel)) * 100)
   );
 
-  // 6 Playful Game Modes (Playful, Colorful, Cuppid Mode included, no 18+ or intimate word)
+  // 6 Cartoon Game Mode Tiles
   const gameModesList = [
     {
       id: 'classic',
@@ -271,11 +266,10 @@ export const DashboardView: React.FC = () => {
       difficulty: 'Party Mild',
       playerCount: '2–10 Players',
       theme: 'amber',
-      border: 'border-amber-400 hover:border-amber-300',
-      glow: 'shadow-[0_8px_30px_rgba(245,158,11,0.3)]',
-      accentGradient: 'from-amber-500/25 via-yellow-950/30 to-slate-900',
-      badgeBg: 'bg-amber-400 text-slate-950 font-black',
-      icon: <Flame className="w-7 h-7 text-amber-400 fill-amber-400" />,
+      border: 'border-amber-400',
+      btnClass: 'btn-toon-yellow',
+      badgeBg: 'bg-amber-400 text-slate-950',
+      icon: '🔥',
       rules: [
         '5 Truth or Dare cards per level chosen by player',
         '2 Free Skips per game if a challenge is too wild',
@@ -293,11 +287,10 @@ export const DashboardView: React.FC = () => {
       difficulty: 'Sweet & Romantic',
       playerCount: '2 Players',
       theme: 'pink',
-      border: 'border-pink-500 hover:border-pink-400',
-      glow: 'shadow-[0_8px_30px_rgba(255,0,128,0.3)]',
-      accentGradient: 'from-pink-500/25 via-rose-950/30 to-slate-900',
-      badgeBg: 'bg-pink-500 text-white font-black',
-      icon: <Heart className="w-7 h-7 text-pink-400 fill-pink-500" />,
+      border: 'border-pink-500',
+      btnClass: 'btn-toon-pink',
+      badgeBg: 'bg-pink-500 text-white',
+      icon: '💘',
       rules: [
         'Cute romantic memories, first impression giggles & compliments',
         'Both players agree to playful romantic fun',
@@ -315,11 +308,10 @@ export const DashboardView: React.FC = () => {
       difficulty: 'Squad Fun',
       playerCount: '3–10 Players',
       theme: 'cyan',
-      border: 'border-cyan-400 hover:border-cyan-300',
-      glow: 'shadow-[0_8px_30px_rgba(0,245,212,0.3)]',
-      accentGradient: 'from-cyan-500/25 via-blue-950/30 to-slate-900',
-      badgeBg: 'bg-cyan-400 text-slate-950 font-black',
-      icon: <Users className="w-7 h-7 text-cyan-400" />,
+      border: 'border-cyan-400',
+      btnClass: 'btn-toon-cyan',
+      badgeBg: 'bg-cyan-400 text-slate-950',
+      icon: '🤪',
       rules: [
         'Entire squad votes live on challenge completion',
         'High-energy comedy, group raps, and funny impressions',
@@ -337,11 +329,10 @@ export const DashboardView: React.FC = () => {
       difficulty: 'High Stakes',
       playerCount: '2 Combatants',
       theme: 'purple',
-      border: 'border-purple-400 hover:border-purple-300',
-      glow: 'shadow-[0_8px_30px_rgba(168,85,247,0.3)]',
-      accentGradient: 'from-purple-500/25 via-indigo-950/30 to-slate-900',
-      badgeBg: 'bg-purple-500 text-white font-black',
-      icon: <Swords className="w-7 h-7 text-purple-400" />,
+      border: 'border-purple-400',
+      btnClass: 'btn-toon-purple',
+      badgeBg: 'bg-purple-500 text-white',
+      icon: '⚔️',
       rules: [
         'Both combatants tackle the identical truth or dare',
         '45-second lightning response timer',
@@ -359,11 +350,10 @@ export const DashboardView: React.FC = () => {
       difficulty: 'Wildcard',
       playerCount: '2–10 Players',
       theme: 'fuchsia',
-      border: 'border-fuchsia-400 hover:border-fuchsia-300',
-      glow: 'shadow-[0_8px_30px_rgba(217,70,239,0.3)]',
-      accentGradient: 'from-fuchsia-500/25 via-pink-950/30 to-slate-900',
-      badgeBg: 'bg-fuchsia-500 text-white font-black',
-      icon: <Dice5 className="w-7 h-7 text-fuchsia-400" />,
+      border: 'border-fuchsia-400',
+      btnClass: 'btn-toon-pink',
+      badgeBg: 'bg-fuchsia-500 text-white',
+      icon: '🎁',
       rules: [
         'Unexpected chaos cards and secret operative assignments',
         'Surprise double-XP multipliers and coin showers',
@@ -381,11 +371,10 @@ export const DashboardView: React.FC = () => {
       difficulty: 'Creative & Fun',
       playerCount: '2–10 Players',
       theme: 'emerald',
-      border: 'border-emerald-400 hover:border-emerald-300',
-      glow: 'shadow-[0_8px_30px_rgba(16,185,129,0.3)]',
-      accentGradient: 'from-emerald-500/25 via-teal-950/30 to-slate-900',
-      badgeBg: 'bg-emerald-400 text-slate-950 font-black',
-      icon: <Palette className="w-7 h-7 text-emerald-400" />,
+      border: 'border-emerald-400',
+      btnClass: 'btn-toon-green',
+      badgeBg: 'bg-emerald-400 text-slate-950',
+      icon: '🎨',
       rules: [
         'Synced live drawing canvas with vibrant neon colors',
         'Fastest correct guessers win maximum speed bonus coins',
@@ -396,50 +385,51 @@ export const DashboardView: React.FC = () => {
   ];
 
   return (
-    <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-7">
       
-      {/* 0. Playful Online Party Ticker */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/80 border border-amber-400/30 backdrop-blur-md shadow-md text-xs font-mono">
+      {/* 0. Cartoon Party Ticker */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5 rounded-2xl bg-[#140b2b]/90 border-3 border-amber-400/50 shadow-[0_4px_0_rgba(0,0,0,0.3)] text-xs font-black">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-2 text-emerald-400 font-bold">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+          <span className="flex items-center gap-2 text-emerald-400">
+            <span className="w-3 h-3 rounded-full bg-emerald-400 animate-ping" />
             <span>2,490 PLAYERS ONLINE NOW 🎉</span>
           </span>
           <span className="text-slate-600">|</span>
-          <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
+          <span className="flex items-center gap-1.5 text-amber-300">
             <span>🏛️</span>
             <span>184 PARTY ROOMS ACTIVE</span>
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold uppercase text-[10px]">
+          <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black uppercase text-[11px] shadow-[0_2px_0_#92400e]">
             ⚡ INSTANT PLAY READY
           </span>
         </div>
       </div>
 
-      {/* 1. Playful Hero Player HUD (Fun, Bouncy, Not Academic) */}
-      <div className="relative rounded-3xl p-6 sm:p-7 bg-gradient-to-r from-[#1c1032]/95 via-slate-900/95 to-[#15122e]/95 border-2 border-amber-400/40 shadow-[0_10px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl overflow-hidden">
+      {/* 1. Cartoon Hero Player HUD (Brawl Stars / Fall Guys Mascot Card) */}
+      <div className="relative rounded-[32px] p-6 sm:p-7 bg-gradient-to-r from-[#1e1038] via-[#160d2e] to-[#1a1236] border-4 border-amber-400 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] overflow-hidden">
         
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
           
-          {/* Avatar & Fun Greeting */}
+          {/* Avatar & Cartoon Socrates Mascot */}
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left flex-1">
             <div 
               onClick={() => handleNav('profile')}
               className="relative cursor-pointer group shrink-0"
             >
-              <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 blur-md opacity-80 group-hover:opacity-100 transition-opacity animate-pulse-glow" />
-              <img
-                src={user.avatar || '/socrates/socrates_avatar.png'}
-                alt={user.username}
-                className="relative w-22 h-22 rounded-2xl object-cover border-2 border-amber-400 shadow-xl group-hover:scale-105 transition-transform"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
-                }}
-              />
-              <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono text-[10px] font-black shadow-md uppercase">
+              <div className="relative w-24 h-24 rounded-3xl bg-gradient-to-b from-yellow-300 to-amber-500 p-1 shadow-[0_6px_0_#92400e] border-3 border-white group-hover:scale-105 transition-transform overflow-hidden">
+                <img
+                  src="/socrates/socrates_cartoon.png"
+                  alt="Cartoon Socrates"
+                  className="w-full h-full object-cover rounded-2xl"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
+                  }}
+                />
+              </div>
+              <span className="absolute -bottom-2 -right-2 px-3 py-1 rounded-full bg-pink-500 text-white font-black text-[11px] shadow-[0_3px_0_#9f1239] border-2 border-white uppercase">
                 LVL {user.level}
               </span>
             </div>
@@ -447,32 +437,32 @@ export const DashboardView: React.FC = () => {
             <div className="space-y-2 max-w-xl">
               <div>
                 <div className="flex items-center gap-2 justify-center sm:justify-start">
-                  <span className="text-2xl">👋</span>
-                  <h1 className="text-2xl sm:text-3xl font-black text-white tracking-wide">
-                    HEY {user.username.toUpperCase()}! READY TO PLAY? 🎉
+                  <span className="text-3xl animate-bounce">👋</span>
+                  <h1 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_2px_0_#78350f] tracking-wide">
+                    HEY {user.username.toUpperCase()}!
                   </h1>
                 </div>
 
-                <p className="text-xs text-amber-300 font-mono font-semibold mt-0.5">
+                <p className="text-xs text-amber-300 font-black mt-0.5">
                   Party Rank: <strong className="text-white">{currentLevelData.name}</strong> • Zone {currentLevelData.zoneId}
                 </p>
               </div>
 
-              {/* Playful Ticker Quote Bubble */}
-              <div className="p-2.5 rounded-2xl bg-slate-950/80 border border-amber-400/30 flex items-center gap-2 text-xs text-amber-200 font-medium">
-                <span className="text-amber-400 text-sm">💬</span>
+              {/* Cartoon Speech Bubble */}
+              <div className="speech-bubble px-4 py-2.5 text-xs text-amber-200 font-bold flex items-center gap-2 shadow-md">
+                <span className="text-amber-400 text-base">💬</span>
                 <span>"{typedText}"</span>
               </div>
 
               {/* XP Progress Bar */}
-              <div className="w-full sm:w-80">
-                <div className="flex justify-between text-[11px] text-slate-300 mb-1 font-mono">
+              <div className="w-full sm:w-80 pt-1">
+                <div className="flex justify-between text-xs text-slate-200 mb-1 font-black">
                   <span>{user.xp.toLocaleString()} XP</span>
                   <span>+{user.xpToNextLevel} XP to Level {user.level + 1}</span>
                 </div>
-                <div className="w-full h-3 rounded-full bg-slate-950 border border-amber-500/30 overflow-hidden p-0.5">
+                <div className="w-full h-4 rounded-full bg-slate-950 border-2 border-amber-400 overflow-hidden p-0.5 shadow-inner">
                   <div
-                    className="h-full bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 transition-all duration-500 rounded-full"
+                    className="h-full bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 transition-all duration-500 rounded-full shadow-[0_0_10px_rgba(245,158,11,0.6)]"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -480,40 +470,40 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Coins & Action Bar */}
+          {/* Coins & Chunky Action Buttons */}
           <div className="flex flex-col sm:flex-row lg:flex-col items-center lg:items-end gap-3 shrink-0">
             {/* Coins & Fire Streak */}
             <div className="flex items-center gap-3">
-              <div className="px-4 py-2 rounded-2xl bg-slate-900/90 border border-amber-400/40 flex items-center gap-2 shadow-md">
-                <Coins className="w-5 h-5 text-amber-400 animate-bounce" />
+              <div className="px-4 py-2 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-yellow-200 text-slate-950 font-black flex items-center gap-2 shadow-[0_4px_0_#92400e]">
+                <span className="text-lg">🪙</span>
                 <div>
-                  <span className="block text-[9px] text-slate-400 uppercase font-mono">Drachmas</span>
-                  <span className="text-sm font-black text-amber-300">{user.coins.toLocaleString()} 🪙</span>
+                  <span className="block text-[9px] uppercase leading-tight">Coins</span>
+                  <span className="text-base font-black">{user.coins.toLocaleString()}</span>
                 </div>
               </div>
 
-              <div className="px-4 py-2 rounded-2xl bg-slate-900/90 border border-pink-400/40 flex items-center gap-2 shadow-md">
-                <Flame className="w-5 h-5 text-pink-400 animate-flame" />
+              <div className="px-4 py-2 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-500 border-2 border-pink-300 text-white font-black flex items-center gap-2 shadow-[0_4px_0_#9f1239]">
+                <span className="text-lg animate-flame">🔥</span>
                 <div>
-                  <span className="block text-[9px] text-slate-400 uppercase font-mono">Streak</span>
-                  <span className="text-sm font-black text-pink-300">{user.stats.currentStreak} 🔥</span>
+                  <span className="block text-[9px] uppercase leading-tight">Streak</span>
+                  <span className="text-base font-black">{user.stats.currentStreak} WINS</span>
                 </div>
               </div>
             </div>
 
             {/* Playful Multiplayer Buttons */}
-            <div className="flex items-center gap-2.5 mt-1">
+            <div className="flex items-center gap-2.5 mt-2">
               <button
                 onClick={() => handleNav('create_room')}
-                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(245,158,11,0.5)] flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
+                className="btn-toon-yellow px-5 py-3 text-xs tracking-wider uppercase flex items-center gap-2"
               >
-                <Plus className="w-4 h-4 stroke-[3]" />
+                <Plus className="w-5 h-5 stroke-[4]" />
                 <span>CREATE PARTY ROOM</span>
               </button>
 
               <button
                 onClick={() => handleNav('join_room')}
-                className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-400/40 font-bold text-xs uppercase tracking-wider transition-all hover:scale-105 active:scale-95"
+                className="btn-toon-cyan px-4 py-3 text-xs tracking-wider uppercase"
               >
                 <span>JOIN ROOM</span>
               </button>
@@ -522,22 +512,22 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. ★ THE PLAYFUL HOT SEAT MACHINE WITH REAL VERIFICATION ★ */}
-      <div className="relative rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-[#1d0e3a]/95 via-slate-900/95 to-[#120a22]/95 border-2 border-amber-400 shadow-[0_0_40px_rgba(245,158,11,0.25)] backdrop-blur-2xl">
+      {/* 2. ★ THE HOT SEAT VERIFIER MACHINE (CARTOON STYLE WITH REAL VERIFICATION) ★ */}
+      <div className="relative rounded-[32px] p-6 sm:p-7 bg-[#170e30] border-4 border-amber-400 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)]">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
           
           {/* Machine Header & Draw Controls */}
           <div className="space-y-4 max-w-sm text-center lg:text-left">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] font-mono uppercase font-bold tracking-wider mb-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-                <span>HOT SEAT VERIFIER MACHINE 🤖</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider mb-2 shadow-[0_2px_0_#92400e]">
+                <span>🚨</span>
+                <span>HOT SEAT LIE DETECTOR</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-wide">
-                THE HOT SEAT
+              <h2 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-white tracking-wide">
+                THE HOT SEAT!
               </h2>
-              <p className="text-xs text-slate-300 mt-1 font-sans">
-                Draw a Truth or Dare! Submit your honest answer or proof to get verified and win points!
+              <p className="text-xs text-slate-200 mt-1 font-bold">
+                Draw a Truth or Dare! Submit your honest answer or proof to pass the lie detector and win coins! 🪙
               </p>
             </div>
 
@@ -545,17 +535,17 @@ export const DashboardView: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5 justify-center lg:justify-start">
               <button
                 onClick={() => drawRandomCard('truth')}
-                className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+                className="btn-toon-yellow px-4 py-2.5 text-xs tracking-wider uppercase flex items-center gap-1.5"
               >
-                <Flame className="w-4 h-4 fill-slate-950" />
+                <span>🔥</span>
                 <span>DRAW TRUTH</span>
               </button>
 
               <button
                 onClick={() => drawRandomCard('dare')}
-                className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-black text-xs uppercase tracking-wider shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+                className="btn-toon-pink px-4 py-2.5 text-xs tracking-wider uppercase flex items-center gap-1.5"
               >
-                <Zap className="w-4 h-4 fill-white" />
+                <span>⚡</span>
                 <span>DRAW DARE</span>
               </button>
 
@@ -564,9 +554,9 @@ export const DashboardView: React.FC = () => {
                   sound.playClick();
                   setIsWheelOpen(true);
                 }}
-                className="px-3.5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
+                className="btn-toon-purple px-4 py-2.5 text-xs tracking-wider uppercase flex items-center gap-1.5"
               >
-                <Dice5 className="w-4 h-4" />
+                <span>🎡</span>
                 <span>SPIN WHEEL</span>
               </button>
             </div>
@@ -574,58 +564,58 @@ export const DashboardView: React.FC = () => {
 
           {/* Active Card with Real Verification Interface */}
           <div className="w-full lg:max-w-xl">
-            <div className={`relative rounded-3xl p-5 sm:p-6 backdrop-blur-xl bg-slate-950/90 border-2 ${
+            <div className={`relative rounded-[28px] p-5 sm:p-6 bg-slate-950 border-4 ${
               hotSeatCard.type === 'truth' 
-                ? 'border-amber-400 shadow-[0_0_35px_rgba(245,158,11,0.35)]' 
-                : 'border-pink-500 shadow-[0_0_35px_rgba(255,0,128,0.35)]'
+                ? 'border-amber-400 shadow-[0_8px_0_#92400e]' 
+                : 'border-pink-500 shadow-[0_8px_0_#9f1239]'
             } transition-all duration-300 ${cardFlipAnim ? 'scale-95 opacity-50' : 'scale-100 opacity-100'}`}>
               
               {/* Card Header Stamp */}
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className={`px-3 py-1 rounded-full text-[10px] font-mono font-black uppercase tracking-wider ${
+                <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
                   hotSeatCard.type === 'truth'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-pink-500 text-white'
+                    ? 'bg-amber-400 text-slate-950 shadow-[0_2px_0_#92400e]'
+                    : 'bg-pink-500 text-white shadow-[0_2px_0_#9f1239]'
                 }`}>
                   {hotSeatCard.type === 'truth' ? '🔥 HOT SEAT TRUTH' : '⚡ WILD HOT SEAT DARE'}
                 </span>
 
-                <span className="text-xs font-mono font-bold text-amber-300">
-                  Reward: +{hotSeatCard.xp} XP • +{hotSeatCard.coins} 🪙
+                <span className="text-xs font-black text-amber-300">
+                  REWARD: +{hotSeatCard.xp} XP • +{hotSeatCard.coins} 🪙
                 </span>
               </div>
 
               {/* Challenge Description */}
-              <p className="text-base sm:text-lg font-bold text-white leading-relaxed min-h-[50px]">
+              <p className="text-base sm:text-lg font-black text-white leading-relaxed min-h-[50px]">
                 "{hotSeatCard.description}"
               </p>
 
               {/* VERIFICATION FORM: TRUTH OR DARE */}
-              <div className="mt-4 pt-3 border-t border-white/10 space-y-3">
+              <div className="mt-4 pt-3 border-t-2 border-white/10 space-y-3">
                 {hotSeatCard.type === 'truth' ? (
                   /* ================= TRUTH VERIFICATION ================= */
                   <div className="space-y-2.5">
-                    <label className="block text-xs font-bold text-amber-300">
-                      ✍️ Your Truth Confession (Required for Points):
+                    <label className="block text-xs font-black text-amber-300">
+                      ✍️ Type Your Truth Confession (Required for Points):
                     </label>
                     <textarea
                       rows={2}
                       value={truthAnswer}
                       onChange={(e) => setTruthAnswer(e.target.value)}
                       placeholder="Type your honest answer here... (No lying allowed! 🤥)"
-                      className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-amber-400/40 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-amber-300 transition-colors resize-none"
+                      className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-amber-400 text-white text-xs font-bold placeholder:text-slate-500 focus:outline-none focus:border-yellow-300 transition-colors resize-none"
                     />
 
                     {/* Honesty Sworn Checkbox */}
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none bg-slate-900/60 p-2 rounded-xl border border-white/10">
                       <input
                         type="checkbox"
                         checked={truthSworn}
                         onChange={(e) => setTruthSworn(e.target.checked)}
                         className="w-4 h-4 accent-amber-400 rounded cursor-pointer"
                       />
-                      <span className="text-[11px] text-slate-300 font-medium">
-                        ✋ I solemnly swear this is 100% genuine and honest!
+                      <span className="text-xs text-slate-200 font-bold">
+                        ✋ I swear on my gaming honor this is 100% true!
                       </span>
                     </label>
 
@@ -634,29 +624,28 @@ export const DashboardView: React.FC = () => {
                       <button
                         onClick={handleVerifyTruth}
                         disabled={isVerifying || !truthAnswer.trim() || truthAnswer.trim().length < 4 || !truthSworn}
-                        className={`flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+                        className={`flex-1 py-3 text-xs tracking-wider uppercase flex items-center justify-center gap-2 ${
                           !truthAnswer.trim() || truthAnswer.trim().length < 4 || !truthSworn
-                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-white/5'
-                            : 'bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 shadow-lg shadow-amber-400/30 hover:scale-102 active:scale-95'
+                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border-2 border-white/10 rounded-2xl'
+                            : 'btn-toon-yellow'
                         }`}
                       >
                         {isVerifying ? (
                           <>
                             <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
-                            <span>SCANNING TRUTH CANDOR...</span>
+                            <span>TESTING CANDOR ON LIE DETECTOR...</span>
                           </>
                         ) : (
                           <>
-                            <Check className="w-4 h-4 stroke-[3]" />
-                            <span>VERIFY TRUTH & CLAIM +{hotSeatCard.xp} XP</span>
+                            <Check className="w-5 h-5 stroke-[4]" />
+                            <span>VERIFY TRUTH & CLAIM +{hotSeatCard.xp} XP!</span>
                           </>
                         )}
                       </button>
 
                       <button
                         onClick={handleSkipPenalty}
-                        className="px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs font-bold transition-all"
-                        title="Skip / Pass"
+                        className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black transition-all"
                       >
                         Pass
                       </button>
@@ -665,26 +654,26 @@ export const DashboardView: React.FC = () => {
                 ) : (
                   /* ================= DARE VERIFICATION ================= */
                   <div className="space-y-2.5">
-                    <span className="block text-xs font-bold text-pink-300">
+                    <span className="block text-xs font-black text-pink-300">
                       📸 Dare Proof Verification (Required to Score):
                     </span>
 
                     {/* Proof Type Tabs */}
-                    <div className="grid grid-cols-3 gap-2 text-xs font-bold">
+                    <div className="grid grid-cols-3 gap-2 text-xs font-black">
                       <button
                         onClick={() => {
                           setProofType('photo');
                           setDareProofUploaded(true);
                           sound.playClick();
                         }}
-                        className={`py-2 px-2.5 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2.5 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all ${
                           proofType === 'photo' && dareProofUploaded
-                            ? 'bg-pink-500 text-white border-pink-400 shadow-md'
-                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500/40'
+                            ? 'bg-pink-500 text-white border-pink-300 shadow-md'
+                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500'
                         }`}
                       >
                         <Camera className="w-3.5 h-3.5" />
-                        <span>{dareProofUploaded && proofType === 'photo' ? 'Photo Attached ✓' : 'Add Photo'}</span>
+                        <span>{dareProofUploaded && proofType === 'photo' ? 'Photo Ready ✓' : 'Add Photo'}</span>
                       </button>
 
                       <button
@@ -693,14 +682,14 @@ export const DashboardView: React.FC = () => {
                           setDareProofUploaded(true);
                           sound.playClick();
                         }}
-                        className={`py-2 px-2.5 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2.5 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all ${
                           proofType === 'audio' && dareProofUploaded
-                            ? 'bg-pink-500 text-white border-pink-400 shadow-md'
-                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500/40'
+                            ? 'bg-pink-500 text-white border-pink-300 shadow-md'
+                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500'
                         }`}
                       >
                         <Mic className="w-3.5 h-3.5" />
-                        <span>{dareProofUploaded && proofType === 'audio' ? 'Voice Memo ✓' : 'Audio Note'}</span>
+                        <span>{dareProofUploaded && proofType === 'audio' ? 'Audio Ready ✓' : 'Voice Memo'}</span>
                       </button>
 
                       <button
@@ -708,10 +697,10 @@ export const DashboardView: React.FC = () => {
                           setProofType('witness');
                           sound.playClick();
                         }}
-                        className={`py-2 px-2.5 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2.5 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all ${
                           proofType === 'witness'
-                            ? 'bg-pink-500 text-white border-pink-400 shadow-md'
-                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500/40'
+                            ? 'bg-pink-500 text-white border-pink-300 shadow-md'
+                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500'
                         }`}
                       >
                         <Users className="w-3.5 h-3.5" />
@@ -726,7 +715,7 @@ export const DashboardView: React.FC = () => {
                         value={witnessName}
                         onChange={(e) => setWitnessName(e.target.value)}
                         placeholder="Enter friend's name who saw you do it..."
-                        className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-pink-500/40 text-white text-xs placeholder:text-slate-500 focus:outline-none"
+                        className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border-2 border-pink-500 text-white text-xs font-bold placeholder:text-slate-500 focus:outline-none"
                       />
                     )}
 
@@ -735,10 +724,10 @@ export const DashboardView: React.FC = () => {
                       <button
                         onClick={handleVerifyDare}
                         disabled={isVerifying || (!dareProofUploaded && !(proofType === 'witness' && witnessName.trim().length > 0))}
-                        className={`flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+                        className={`flex-1 py-3 text-xs tracking-wider uppercase flex items-center justify-center gap-2 ${
                           !dareProofUploaded && !(proofType === 'witness' && witnessName.trim().length > 0)
-                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-white/5'
-                            : 'bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 hover:from-pink-400 hover:to-rose-400 text-white shadow-lg shadow-pink-500/30 hover:scale-102 active:scale-95'
+                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border-2 border-white/10 rounded-2xl'
+                            : 'btn-toon-pink'
                         }`}
                       >
                         {isVerifying ? (
@@ -748,16 +737,15 @@ export const DashboardView: React.FC = () => {
                           </>
                         ) : (
                           <>
-                            <Check className="w-4 h-4 stroke-[3]" />
-                            <span>VERIFY DARE & CLAIM +{hotSeatCard.xp} XP</span>
+                            <Check className="w-5 h-5 stroke-[4]" />
+                            <span>VERIFY DARE & CLAIM +{hotSeatCard.xp} XP!</span>
                           </>
                         )}
                       </button>
 
                       <button
                         onClick={handleSkipPenalty}
-                        className="px-3.5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs font-bold transition-all"
-                        title="Skip / Pass"
+                        className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black transition-all"
                       >
                         Pass
                       </button>
@@ -768,11 +756,11 @@ export const DashboardView: React.FC = () => {
 
               {/* Verified Result Banner */}
               {verificationSuccess && (
-                <div className="mt-3 p-3 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 font-bold text-xs text-center animate-bounce flex items-center justify-between">
+                <div className="mt-3 p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-black text-xs text-center shadow-lg animate-bounce flex items-center justify-between">
                   <span>{verificationSuccess}</span>
                   <button
                     onClick={() => drawRandomCard(hotSeatCard.type === 'truth' ? 'dare' : 'truth')}
-                    className="px-3 py-1 rounded-xl bg-emerald-400 text-slate-950 font-black text-[10px] uppercase hover:bg-emerald-300"
+                    className="px-3 py-1 rounded-xl bg-slate-950 text-white font-black text-[11px] uppercase"
                   >
                     Next Card →
                   </button>
@@ -784,27 +772,27 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. SELECT GAME MODE: PLAYFUL ARCADE CARDS (PLAY NOW FORMAT) */}
+      {/* 3. SELECT GAME MODE: CARTOON ARCADE TILES */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="text-3xl">🎮</span>
+            <span className="text-3xl animate-bounce">🎮</span>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-wide">
+              <h2 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-white tracking-wide">
                 SELECT GAME MODE
               </h2>
-              <p className="text-xs text-slate-400 font-sans">
-                Jump right in or check the rules!
+              <p className="text-xs text-amber-300 font-bold">
+                Jump right in or check the rules! 🚀
               </p>
             </div>
           </div>
 
-          <span className="text-xs text-amber-300 font-mono font-bold px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30">
+          <span className="text-xs text-slate-950 font-black px-3 py-1 rounded-xl bg-amber-400 shadow-[0_2px_0_#92400e]">
             6 Fun Game Modes
           </span>
         </div>
 
-        {/* 6 Playful Arcade Tiles Grid */}
+        {/* 6 Playful Cartoon Arcade Tiles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {gameModesList.map((mode) => {
             const isFlipped = !!flippedCards[mode.id];
@@ -820,51 +808,51 @@ export const DashboardView: React.FC = () => {
                   }`}
                 >
                   
-                  {/* FRONT: ARCADE TILE FORMAT (PLAYFUL, PUNCHY) */}
+                  {/* FRONT: CARTOON TILE */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden rounded-3xl p-5 backdrop-blur-xl bg-gradient-to-br ${mode.accentGradient} border-2 ${mode.border} ${mode.glow} flex flex-col justify-between game-tile-card cursor-pointer`}
+                    className={`absolute inset-0 w-full h-full backface-hidden toon-card p-5 bg-gradient-to-br from-[#1a1033] to-[#120a22] border-4 ${mode.border} flex flex-col justify-between cursor-pointer`}
                     onClick={() => handleQuickCreateMode(mode.id)}
                   >
                     {/* Top Row: Icon + Badge + Rules Toggle */}
                     <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-slate-950/80 border border-white/15 flex items-center justify-center shadow-lg animate-float">
+                      <div className="w-13 h-13 rounded-2xl bg-slate-900 border-2 border-white/20 flex items-center justify-center text-3xl shadow-[0_4px_0_rgba(0,0,0,0.4)] animate-float">
                         {mode.icon}
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider ${mode.badgeBg}`}>
+                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm ${mode.badgeBg}`}>
                           {mode.badge}
                         </span>
 
                         <button
                           onClick={(e) => toggleFlip(mode.id, e)}
-                          className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 text-xs transition-colors"
+                          className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-xs transition-colors"
                           title="Rules"
                         >
-                          <RotateCw className="w-3.5 h-3.5" />
+                          <RotateCw className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Middle: Title & Punchy Description */}
+                    {/* Middle: Title & Highlight */}
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xl">{mode.emoji}</span>
-                        <h3 className="text-xl font-black text-white tracking-wide">
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl">{mode.emoji}</span>
+                        <h3 className="font-['Luckiest_Guy',cursive] text-2xl text-white tracking-wide">
                           {mode.title}
                         </h3>
                       </div>
-                      <p className="text-xs text-amber-300 font-mono font-semibold mt-0.5">
+                      <p className="text-xs text-amber-300 font-black mt-0.5">
                         {mode.playerCount} • {mode.difficulty}
                       </p>
-                      <p className="text-xs text-slate-200 mt-1 line-clamp-1 font-sans">
+                      <p className="text-xs text-slate-200 mt-1 line-clamp-1 font-bold">
                         {mode.tagline}
                       </p>
                     </div>
 
                     {/* Bottom: Play Button */}
-                    <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                      <span className="text-xs font-mono text-amber-300 font-bold">
+                    <div className="pt-2 border-t-2 border-white/10 flex items-center justify-between">
+                      <span className="text-xs font-black text-amber-300">
                         {mode.xpReward}
                       </span>
 
@@ -873,9 +861,9 @@ export const DashboardView: React.FC = () => {
                           e.stopPropagation();
                           handleQuickCreateMode(mode.id);
                         }}
-                        className="px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+                        className={`${mode.btnClass} px-5 py-2 text-xs tracking-wider uppercase flex items-center gap-1.5`}
                       >
-                        <Play className="w-3.5 h-3.5 fill-slate-950" />
+                        <Play className="w-4 h-4 fill-current" />
                         <span>PLAY NOW</span>
                       </button>
                     </div>
@@ -883,25 +871,25 @@ export const DashboardView: React.FC = () => {
 
                   {/* BACK: RULES QUICK PEEK */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl p-5 backdrop-blur-2xl bg-[#0f0b24]/98 border-2 ${mode.border} flex flex-col justify-between`}
+                    className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 toon-card p-5 bg-[#120a22] border-4 ${mode.border} flex flex-col justify-between`}
                   >
                     <div>
-                      <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                      <div className="flex items-center justify-between pb-2 border-b-2 border-white/10">
                         <span className="text-xs font-black text-amber-300 uppercase">
                           {mode.title} RULES
                         </span>
                         <button
                           onClick={(e) => toggleFlip(mode.id, e)}
-                          className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-slate-300"
+                          className="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-black text-white"
                         >
                           Flip Back
                         </button>
                       </div>
 
-                      <div className="mt-3 space-y-1.5 text-xs text-slate-200">
+                      <div className="mt-3 space-y-2 text-xs text-slate-200 font-bold">
                         {mode.rules.map((r, rIdx) => (
                           <div key={rIdx} className="flex items-start gap-1.5">
-                            <span className="text-amber-400 font-bold">✓</span>
+                            <span className="text-amber-400 font-black">✓</span>
                             <span>{r}</span>
                           </div>
                         ))}
@@ -910,9 +898,9 @@ export const DashboardView: React.FC = () => {
 
                     <button
                       onClick={() => handleQuickCreateMode(mode.id)}
-                      className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md hover:scale-102 active:scale-95 transition-all"
+                      className={`${mode.btnClass} w-full py-2.5 text-xs tracking-wider uppercase flex items-center justify-center gap-1.5`}
                     >
-                      <Play className="w-3.5 h-3.5 fill-slate-950" />
+                      <Play className="w-4 h-4 fill-current" />
                       <span>START THIS MODE</span>
                     </button>
                   </div>
@@ -924,24 +912,24 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Playful Daily Reward Boxes */}
+      {/* 4. Cartoon Daily Reward Boxes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         
         {/* Daily Quest */}
-        <div className="p-4 rounded-3xl bg-slate-900/80 border border-amber-400/30 flex items-center justify-between gap-3 shadow-md">
+        <div className="p-4 rounded-3xl bg-[#170e30] border-3 border-amber-400 shadow-[0_6px_0_#92400e] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-400/20 text-amber-400 flex items-center justify-center shrink-0 text-xl">
+            <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 text-2xl shadow-md font-black">
               🎯
             </div>
             <div>
-              <span className="block text-[10px] font-mono text-amber-400 uppercase font-black">Daily Challenge</span>
-              <h4 className="text-xs font-bold text-white line-clamp-1">{dailyChallenge.title}</h4>
+              <span className="block text-[10px] font-black text-amber-400 uppercase">Daily Quest</span>
+              <h4 className="text-xs font-black text-white line-clamp-1">{dailyChallenge.title}</h4>
             </div>
           </div>
           <button
             onClick={claimDailyChallenge}
             disabled={dailyChallenge.claimed || dailyRewardsRemaining <= 0}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 shrink-0 disabled:opacity-40 hover:bg-amber-300 transition-all active:scale-95"
+            className="btn-toon-yellow px-4 py-2 text-xs uppercase disabled:opacity-40"
           >
             {dailyChallenge.claimed ? 'CLAIMED' : 'CLAIM'}
           </button>
@@ -953,18 +941,18 @@ export const DashboardView: React.FC = () => {
             sound.playClick();
             setIsWheelOpen(true);
           }}
-          className="p-4 rounded-3xl bg-gradient-to-r from-purple-950/70 to-slate-900 border border-purple-400/40 flex items-center justify-between gap-3 cursor-pointer hover:border-purple-300 transition-all hover:scale-102 group shadow-md"
+          className="p-4 rounded-3xl bg-[#170e30] border-3 border-purple-400 shadow-[0_6px_0_#581c87] flex items-center justify-between gap-3 cursor-pointer hover:scale-102 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0 text-xl group-hover:rotate-45 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-purple-500 text-white flex items-center justify-center shrink-0 text-2xl shadow-md group-hover:rotate-45 transition-transform">
               🎡
             </div>
             <div>
-              <span className="block text-[10px] font-mono text-purple-300 uppercase font-black">Luck Wheel</span>
-              <h4 className="text-xs font-bold text-white">Spin Chaos Wheel</h4>
+              <span className="block text-[10px] font-black text-purple-300 uppercase">Luck Wheel</span>
+              <h4 className="text-xs font-black text-white">Spin Chaos Wheel</h4>
             </div>
           </div>
-          <ArrowRight className="w-4 h-4 text-purple-400 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="w-5 h-5 text-purple-400 group-hover:translate-x-1 transition-transform" />
         </div>
 
         {/* Mystery Box */}
@@ -973,18 +961,18 @@ export const DashboardView: React.FC = () => {
             sound.playClick();
             setIsMysteryBoxOpen(true);
           }}
-          className="p-4 rounded-3xl bg-gradient-to-r from-cyan-950/70 to-slate-900 border border-cyan-400/40 flex items-center justify-between gap-3 cursor-pointer hover:border-cyan-300 transition-all hover:scale-102 group shadow-md"
+          className="p-4 rounded-3xl bg-[#170e30] border-3 border-cyan-400 shadow-[0_6px_0_#0e7490] flex items-center justify-between gap-3 cursor-pointer hover:scale-102 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0 text-xl group-hover:scale-110 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-cyan-400 text-slate-950 flex items-center justify-center shrink-0 text-2xl shadow-md group-hover:scale-110 transition-transform">
               🎁
             </div>
             <div>
-              <span className="block text-[10px] font-mono text-cyan-300 uppercase font-black">Surprise Drop</span>
-              <h4 className="text-xs font-bold text-white">Open Mystery Box</h4>
+              <span className="block text-[10px] font-black text-cyan-300 uppercase">Surprise Drop</span>
+              <h4 className="text-xs font-black text-white">Open Mystery Box</h4>
             </div>
           </div>
-          <ArrowRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="w-5 h-5 text-cyan-400 group-hover:translate-x-1 transition-transform" />
         </div>
 
       </div>

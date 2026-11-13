@@ -24,18 +24,18 @@ export const JoinRoomView: React.FC = () => {
     setError('');
 
     if (!playerName.trim()) {
-      setError('Please enter your philosopher name');
+      setError('Please enter your player nickname!');
       return;
     }
 
     if (!roomCodeOrUrl.trim()) {
-      setError('Please enter an Agora code or paste the symposium invite link');
+      setError('Please enter a room code or paste the link!');
       return;
     }
 
     const success = joinRoom(roomCodeOrUrl.trim(), playerName.trim());
     if (!success) {
-      setError('Could not connect to the Agora room. Please check the code or invite link.');
+      setError('Could not find that room. Check the code and try again!');
     }
   };
 
@@ -53,23 +53,23 @@ export const JoinRoomView: React.FC = () => {
 
   return (
     <div className="relative z-10 min-h-[75vh] flex items-center justify-center px-4 py-8 animate-fadeIn">
-      <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/85 border border-amber-500/35 shadow-[0_20px_60px_rgba(0,0,0,0.7)] text-center space-y-6">
+      <div className="w-full max-w-md p-6 sm:p-8 rounded-[32px] bg-[#160d2e] border-4 border-amber-400 shadow-[0_12px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] text-center space-y-6">
         
-        {/* Socratic Header */}
+        {/* Cartoon Header */}
         <div>
-          <div className="w-14 h-14 mx-auto rounded-3xl bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center mb-3 shadow-[0_0_25px_rgba(245,158,11,0.3)]">
-            🏛️
+          <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-400 p-1 shadow-[0_4px_0_#92400e] border-2 border-white flex items-center justify-center mb-3">
+            <span className="text-3xl">🎉</span>
           </div>
-          <h1 className="text-2xl font-black font-['Cinzel',serif] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-400 tracking-tight">
-            ENTER THE AGORA
+          <h1 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-white tracking-wide">
+            JOIN THE PARTY!
           </h1>
-          <p className="text-xs text-slate-300 mt-1 max-w-xs mx-auto font-sans">
-            Type your philosopher name and enter the Agora room code to join the symposium.
+          <p className="text-xs text-amber-200 mt-1 font-bold">
+            Enter your nickname and the room code to play with friends! 🚀
           </p>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2 text-left">
+          <div className="p-3.5 rounded-2xl bg-rose-500/20 border-2 border-rose-500 text-rose-200 text-xs font-bold flex items-center gap-2 text-left">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -79,31 +79,31 @@ export const JoinRoomView: React.FC = () => {
           
           {/* 1. Player Name */}
           <div>
-            <label className="block text-xs font-medium text-amber-200/90 mb-1.5 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-amber-400" />
-              <span>Your Philosopher Name</span>
+            <label className="block text-xs font-black text-amber-300 mb-1.5 flex items-center gap-1.5">
+              <User className="w-4 h-4 text-amber-400" />
+              <span>Your Player Nickname</span>
             </label>
             <input
               type="text"
               required
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
-              placeholder="Enter your name (e.g. Socrates, Plato)..."
-              className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-amber-500/25 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+              placeholder="Enter cool nickname (e.g. Alex, Sam)..."
+              className="w-full px-4 py-3 rounded-2xl bg-slate-900 border-2 border-amber-400 text-white text-xs font-bold placeholder:text-slate-500 focus:outline-none focus:border-yellow-300 transition-colors"
             />
           </div>
 
           {/* 2. Room Code or Paste Link */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="text-xs font-medium text-amber-200/90 flex items-center gap-1.5">
-                <LinkIcon className="w-3.5 h-3.5 text-amber-400" />
-                <span>Agora Room Code or Invite Link</span>
+              <label className="text-xs font-black text-amber-300 flex items-center gap-1.5">
+                <LinkIcon className="w-4 h-4 text-cyan-400" />
+                <span>Room Code or Invite Link</span>
               </label>
               <button
                 type="button"
                 onClick={handlePasteClipboard}
-                className="text-[11px] font-mono text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                className="text-xs font-black text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
               >
                 <span>Paste</span>
               </button>
@@ -114,17 +114,17 @@ export const JoinRoomView: React.FC = () => {
               value={roomCodeOrUrl}
               onChange={(e) => setRoomCodeOrUrl(e.target.value.toUpperCase())}
               placeholder="e.g. SOC-8492 or paste invite link..."
-              className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-amber-500/25 text-white text-xs font-mono placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+              className="w-full px-4 py-3 rounded-2xl bg-slate-900 border-2 border-amber-400 text-white text-xs font-mono font-bold placeholder:text-slate-500 focus:outline-none focus:border-yellow-300 transition-colors"
             />
           </div>
 
-          {/* Join Button */}
+          {/* Join Button (Juicy 3D Cartoon) */}
           <button
             type="submit"
-            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs uppercase tracking-wider shadow-[0_4px_24px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2 active:scale-95 transition-all mt-2"
+            className="btn-toon-yellow w-full py-4 text-sm tracking-wider uppercase flex items-center justify-center gap-2 mt-2"
           >
-            <span>ENTER SYMPOSIUM & JOIN AGORA</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>JOIN ROOM & START PLAYING! 🚀</span>
+            <ArrowRight className="w-5 h-5 stroke-[3]" />
           </button>
         </form>
       </div>

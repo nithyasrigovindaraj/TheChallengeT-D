@@ -33,34 +33,34 @@ export const LevelsView: React.FC = () => {
   return (
     <div className="relative z-10 w-full max-w-6xl mx-auto px-4 py-8 space-y-8">
       
-      {/* 1. Header & Endless Socratic Progression Banner */}
-      <div className="p-8 rounded-3xl bg-gradient-to-r from-[#160c2b]/90 via-slate-950/90 to-[#0e172a]/90 border border-amber-500/30 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+      {/* 1. Header & Endless Cartoon Party Progression Banner */}
+      <div className="p-8 rounded-[32px] bg-[#160d2e] border-4 border-amber-400 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-mono font-semibold uppercase mb-2">
-              <Layers className="w-3.5 h-3.5" />
-              <span>ENDLESS SOCRATIC CODEX • ITERATIVE PROGRESSION</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase mb-2 shadow-[0_2px_0_#92400e]">
+              <span>🎯</span>
+              <span>100+ CARTOON LEVELS • NEVER-ENDING FUN!</span>
             </div>
-            <h1 className="text-3xl font-black font-['Cinzel',serif] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-amber-400">
-              100+ LEVELS & ASCENSION TIERS
+            <h1 className="text-3xl sm:text-4xl font-['Luckiest_Guy',cursive] text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_2px_0_#78350f] tracking-wide">
+              100+ WILD PARTY LEVELS!
             </h1>
-            <p className="text-xs text-slate-300 mt-1 max-w-xl font-sans leading-relaxed">
-              Ascend through 10 classical zones and endless Prestige Tiers. Each level delivers <strong>5 distinct questions</strong> that evolve daily with fresh Socratic nuances. The journey never stops at 100!
+            <p className="text-xs sm:text-sm text-amber-200 mt-1 max-w-xl font-bold leading-relaxed">
+              Climb through 10 hilarious cartoon zones! Each level delivers <strong>5 fresh questions</strong> that change daily for endless multiplayer laughs!
             </p>
 
-            <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-mono text-cyan-300">
+            <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500 text-white text-xs font-black shadow-[0_2px_0_#9f1239]">
               <Calendar className="w-3.5 h-3.5" />
-              <span>Daily Question Cycle Active: {dailySeed.dateString}</span>
+              <span>Today's Daily Quest Cycle: {dailySeed.dateString}</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-950/80 border border-amber-500/40 text-center shrink-0 shadow-lg">
-            <span className="text-[10px] text-amber-300 font-mono uppercase font-bold">Your Status</span>
-            <div className="text-2xl font-black font-['Orbitron'] text-white mt-0.5">
+          <div className="p-4 rounded-3xl bg-amber-400 text-slate-950 border-3 border-white text-center shrink-0 shadow-[0_6px_0_#92400e]">
+            <span className="text-[11px] font-black uppercase">Your Rank</span>
+            <div className="text-3xl font-['Luckiest_Guy',cursive] tracking-wide mt-0.5">
               LEVEL {user.level}
             </div>
-            <span className="text-xs text-purple-300 font-mono">
-              Zone {Math.min(12, Math.floor((user.level - 1) / 10) + 1)} Active
+            <span className="text-xs font-bold text-slate-900 block mt-0.5">
+              Zone {Math.min(12, Math.floor((user.level - 1) / 10) + 1)} Party Zone
             </span>
           </div>
         </div>

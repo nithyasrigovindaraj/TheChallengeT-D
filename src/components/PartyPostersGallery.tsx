@@ -20,8 +20,8 @@ interface PartyPostersGalleryProps {
 }
 
 export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
-  title = "THE ATHENIAN AGORA: SOCRATIC TRUTHS & WILD TRIALS",
-  subtitle = "Classical inquiries and hilarious trials. Evolving daily with fresh philosophical twists!",
+  title = "🎉 CARTOON PARTY POSTERS: TRUTHS & WILD DARES!",
+  subtitle = "Hilarious party cards & crazy dares, updated daily for non-stop laughs!",
   limit
 }) => {
   const [filter, setFilter] = useState<'all' | 'truth' | 'dare'>('all');
@@ -100,7 +100,7 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
             <Sparkles className="w-3.5 h-3.5" />
             <span>FEATURED PARTY POSTERS</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black font-['Orbitron'] text-white tracking-wide">
+          <h2 className="text-2xl sm:text-3xl font-['Luckiest_Guy',cursive] text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_2px_0_#78350f] tracking-wide">
             {title}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-slate-300/80 max-w-xl">
