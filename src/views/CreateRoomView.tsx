@@ -106,15 +106,15 @@ export const CreateRoomView: React.FC = () => {
         
         {/* Header */}
         <div className="text-center space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-cyan-300 text-xs font-mono font-medium tracking-wide mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-            <span>ROOM CREATION ENGINE</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-mono font-medium tracking-wide mb-2">
+            <span>🏛️</span>
+            <span>ATHENIAN AGORA ASSEMBLY</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Create a Private Room
+          <h1 className="text-2xl sm:text-3xl font-black font-['Cinzel',serif] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-400 tracking-tight">
+            CONVENE A PRIVATE AGORA
           </h1>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
-            Set your room name, choose a level with 5 progressive questions, and invite friends to join.
+          <p className="text-xs text-slate-300 max-w-md mx-auto font-sans">
+            Name your assembly, select an inquiry level with 5 progressive questions, and invite fellow philosophers.
           </p>
         </div>
 
@@ -311,9 +311,9 @@ export const CreateRoomView: React.FC = () => {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-4 rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 hover:from-cyan-300 hover:to-pink-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-[0_4px_24px_rgba(0,245,212,0.4)] flex items-center justify-center gap-2 active:scale-95 transition-all"
+            className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs uppercase tracking-wider shadow-[0_4px_24px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
-            <span>CREATE ROOM & GET ROOM CODE</span>
+            <span>CONVENE AGORA & GENERATE ROOM CODE</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>

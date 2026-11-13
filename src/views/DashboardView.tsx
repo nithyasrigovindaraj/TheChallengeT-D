@@ -22,7 +22,8 @@ import {
   RotateCw,
   Scroll,
   ShieldCheck,
-  Award
+  Award,
+  Star
 } from 'lucide-react';
 import { useGame, ViewType } from '../context/GameContext';
 import { ChaosWheelModal } from '../components/ChaosWheelModal';
@@ -131,7 +132,7 @@ export const DashboardView: React.FC = () => {
     Math.max(5, (user.xp / (user.xp + user.xpToNextLevel)) * 100)
   );
 
-  // 6 Game Modes configured as Posters with 3D Flip Card details
+  // 6 Game Modes configured as Rich Posters (No empty space, filled with Socratic dialogues, bullets, ratings)
   const gameModesList = [
     {
       id: 'classic',
@@ -139,14 +140,20 @@ export const DashboardView: React.FC = () => {
       badge: 'CLASSICAL FORUM',
       title: 'CLASSIC MODE',
       tagline: 'Alternate choosing Truth or Dare with host management, Socratic refutations, and 2 free skips.',
+      quote: '"The unexamined life is not worth living. Take the Hot Seat or dare the Agora!"',
       difficulty: 'Philosophical Mild',
+      rating: '⭐⭐⭐⭐⭐ 98% Approval',
       playerCount: '2–10 Philosophers',
-      theme: 'amber',
       border: 'border-amber-500/40 hover:border-amber-400',
-      glow: 'shadow-[0_8px_30px_rgba(245,158,11,0.2)]',
-      accentGradient: 'from-amber-500/20 via-orange-900/20 to-slate-900',
+      glow: 'shadow-[0_8px_30px_rgba(245,158,11,0.25)]',
+      accentGradient: 'from-amber-500/20 via-yellow-950/20 to-slate-950',
       badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
       icon: <Flame className="w-6 h-6 text-amber-400" />,
+      features: [
+        '5 Socratic Questions per level (Choice of Truth or Dare)',
+        '2 Free Skips per session for uncomfortable trials',
+        'Inquisitors review with Accept or Disagree (-20 Pts penalty)'
+      ],
       rules: [
         '5 Socratic Questions per level (Choice of Truth or Dare)',
         '2 Free Skips per session for uncomfortable trials',
@@ -161,14 +168,20 @@ export const DashboardView: React.FC = () => {
       badge: 'INTIMATE 18+',
       title: 'COUPLE MODE',
       tagline: 'Intimate romantic memories, appreciation challenges, first kisses, and profound partner sparks.',
+      quote: '"Love is composed of a single soul inhabiting two bodies." — Aristotle',
       difficulty: 'Spicy & Romantic',
+      rating: '⭐⭐⭐⭐⭐ 99% Chemistry',
       playerCount: '2 Consenting Partners',
-      theme: 'pink',
       border: 'border-pink-500/40 hover:border-pink-400',
-      glow: 'shadow-[0_8px_30px_rgba(255,0,128,0.2)]',
-      accentGradient: 'from-pink-500/20 via-purple-900/20 to-slate-900',
+      glow: 'shadow-[0_8px_30px_rgba(255,0,128,0.25)]',
+      accentGradient: 'from-pink-500/20 via-purple-950/20 to-slate-950',
       badgeBg: 'bg-pink-500/20 text-pink-300 border-pink-500/40',
       icon: <Heart className="w-6 h-6 text-pink-400 fill-pink-500/30" />,
+      features: [
+        'Mutual consent confirmation required before convening',
+        'Heartfelt appreciation and romantic memories',
+        'Private submissions and audio recordings supported'
+      ],
       rules: [
         'Mutual consent confirmation required before convening',
         'Heartfelt appreciation and romantic memories',
@@ -183,14 +196,20 @@ export const DashboardView: React.FC = () => {
       badge: 'ATHENIAN COUNCIL',
       title: 'SQUAD MODE',
       tagline: 'Group challenges, collective voting, synchronized room inquiries, and heroic squad missions.',
+      quote: '"True friendship is a single mind in many souls. Unanimous voting awaits!"',
       difficulty: 'Squad Chaos',
+      rating: '⭐⭐⭐⭐⭐ 10/10 Laughs',
       playerCount: '3–10 Councilors',
-      theme: 'cyan',
       border: 'border-cyan-500/40 hover:border-cyan-400',
-      glow: 'shadow-[0_8px_30px_rgba(0,245,212,0.2)]',
-      accentGradient: 'from-cyan-500/20 via-blue-900/20 to-slate-900',
+      glow: 'shadow-[0_8px_30px_rgba(0,245,212,0.25)]',
+      accentGradient: 'from-cyan-500/20 via-blue-950/20 to-slate-950',
       badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
       icon: <Users className="w-6 h-6 text-cyan-400" />,
+      features: [
+        'Room-wide synchronized voting on player answers',
+        'High-energy hilarious performances and impressions',
+        'Bonus XP when the entire council approves the feat'
+      ],
       rules: [
         'Room-wide synchronized voting on player answers',
         'High-energy hilarious performances and impressions',
@@ -205,14 +224,20 @@ export const DashboardView: React.FC = () => {
       badge: 'DIALECTIC BATTLE',
       title: 'ONE VS ONE BATTLE',
       tagline: 'Both players take on the same inquiry or dare; spectators and the Agora vote the champion.',
+      quote: '"He who conquers himself in dialogue is the mightiest warrior." — Plato',
       difficulty: 'High Stakes',
+      rating: '⭐⭐⭐⭐⭐ 96% Intensity',
       playerCount: '2 Combatants',
-      theme: 'purple',
       border: 'border-purple-500/40 hover:border-purple-400',
-      glow: 'shadow-[0_8px_30px_rgba(168,85,247,0.2)]',
-      accentGradient: 'from-purple-500/20 via-indigo-900/20 to-slate-900',
+      glow: 'shadow-[0_8px_30px_rgba(168,85,247,0.25)]',
+      accentGradient: 'from-purple-500/20 via-indigo-950/20 to-slate-950',
       badgeBg: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
       icon: <Swords className="w-6 h-6 text-purple-400" />,
+      features: [
+        'Head-to-head identical question face-off',
+        'Rapid response timers (45s per turn)',
+        'Spectators cast votes to crown the duel victor'
+      ],
       rules: [
         'Head-to-head identical question face-off',
         'Rapid response timers (45 seconds per turn)',
@@ -227,14 +252,20 @@ export const DashboardView: React.FC = () => {
       badge: 'DELPHIC ORACLE',
       title: 'MYSTERY MODE',
       tagline: 'Unpredictable chaos modifiers, secret missions, double XP multipliers, and surprise cards.',
+      quote: '"The only true wisdom is in knowing you know nothing. Expect surprises!"',
       difficulty: 'Chaotic Enigma',
+      rating: '⭐⭐⭐⭐⭐ Wildcard 100',
       playerCount: '2–10 Seekers',
-      theme: 'fuchsia',
       border: 'border-fuchsia-500/40 hover:border-fuchsia-400',
-      glow: 'shadow-[0_8px_30px_rgba(217,70,239,0.2)]',
-      accentGradient: 'from-fuchsia-500/20 via-pink-900/20 to-slate-900',
+      glow: 'shadow-[0_8px_30px_rgba(217,70,239,0.25)]',
+      accentGradient: 'from-fuchsia-500/20 via-pink-950/20 to-slate-950',
       badgeBg: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40',
       icon: <Dice5 className="w-6 h-6 text-fuchsia-400" />,
+      features: [
+        'Randomized modifiers applied to each turn',
+        'Secret undercover missions assigned to players',
+        'Surprise double-XP multipliers and Drachma drops'
+      ],
       rules: [
         'Randomized modifiers applied to each turn',
         'Secret undercover missions assigned to players',
@@ -249,14 +280,20 @@ export const DashboardView: React.FC = () => {
       badge: 'AGORA PICTIONARY',
       title: 'DRAW & GUESS',
       tagline: 'Real-time drawing canvas arena! Doodle secret words live while your friends guess in chat.',
-      difficulty: 'Creative & Hilarious',
+      quote: '"Painting is silent poetry, and poetry is painting that speaks." — Simonides',
+      difficulty: 'Creative & Fun',
+      rating: '⭐⭐⭐⭐⭐ 100% Fun',
       playerCount: '2–10 Artists',
-      theme: 'emerald',
       border: 'border-emerald-500/40 hover:border-emerald-400',
-      glow: 'shadow-[0_8px_30px_rgba(16,185,129,0.2)]',
-      accentGradient: 'from-emerald-500/20 via-teal-900/20 to-slate-900',
+      glow: 'shadow-[0_8px_30px_rgba(16,185,129,0.25)]',
+      accentGradient: 'from-emerald-500/20 via-teal-950/20 to-slate-950',
       badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
       icon: <Palette className="w-6 h-6 text-emerald-400" />,
+      features: [
+        'Synced real-time canvas strokes via broadcast channel',
+        'Word picker with 3 difficulty options per round',
+        'Fastest correct guesses earn maximum points'
+      ],
       rules: [
         'Synced real-time canvas strokes via broadcast channel',
         'Word picker with 3 difficulty options per round',
@@ -271,10 +308,10 @@ export const DashboardView: React.FC = () => {
     <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
       {/* 1. Welcome & Player Status Hero Banner with LIVE SOCRATIC TYPEWRITER */}
-      <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#140b2b]/90 via-slate-950/90 to-[#0e1628]/90 border border-amber-500/30 shadow-[0_10px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl overflow-hidden">
+      <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#140b2b]/95 via-slate-950/95 to-[#160d26]/95 border border-amber-500/40 shadow-[0_12px_45px_rgba(0,0,0,0.65)] backdrop-blur-2xl overflow-hidden">
         {/* Greek Meander Golden Background Watermark */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-yellow-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
           
@@ -282,16 +319,16 @@ export const DashboardView: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left flex-1">
             {/* Laureled Socrates Bust / Avatar */}
             <div className="relative cursor-pointer group shrink-0" onClick={() => handleNav('profile')}>
-              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-400 to-purple-500 blur-sm opacity-60 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 blur-sm opacity-70 group-hover:opacity-100 transition-opacity" />
               <img
                 src={user.avatar || '/socrates/socrates_avatar.png'}
                 alt={user.username}
-                className="relative w-24 h-24 rounded-2xl object-cover border-2 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.3)] group-hover:scale-105 transition-transform"
+                className="relative w-24 h-24 rounded-2xl object-cover border-2 border-amber-400/80 shadow-[0_0_25px_rgba(245,158,11,0.35)] group-hover:scale-105 transition-transform"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
                 }}
               />
-              <span className="absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full bg-slate-950 text-amber-300 border border-amber-400 font-mono text-[10px] font-bold shadow-md">
+              <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full bg-slate-950 text-amber-300 border border-amber-400 font-mono text-[10px] font-bold shadow-md">
                 ZONE {currentLevelData.zoneId}
               </span>
             </div>
@@ -307,7 +344,7 @@ export const DashboardView: React.FC = () => {
                   <span className="text-xl">{currentLevelData.icon}</span>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-black font-['Cinzel',serif] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-amber-300 tracking-tight mt-0.5">
+                <h1 className="text-2xl sm:text-3xl font-black font-['Cinzel',serif] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-400 tracking-tight mt-0.5">
                   SALVE, {user.username.toUpperCase()}
                 </h1>
 
@@ -317,10 +354,10 @@ export const DashboardView: React.FC = () => {
               </div>
 
               {/* Dynamic Socratic Typewriter Quote Card */}
-              <div className="p-3.5 rounded-2xl bg-slate-950/70 border border-amber-500/30 backdrop-blur-md shadow-inner flex items-start gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-amber-500/35 backdrop-blur-md shadow-inner flex items-start gap-2.5">
                 <span className="text-amber-400 text-sm mt-0.5 shrink-0">🪶</span>
                 <div className="min-h-[42px] flex items-center">
-                  <p className="text-xs sm:text-sm font-serif italic text-amber-100/95 leading-relaxed">
+                  <p className="text-xs sm:text-sm font-serif italic text-amber-100 leading-relaxed">
                     "{typedText}"
                     <span className="inline-block w-1.5 h-4 ml-1 bg-amber-400 animate-pulse align-middle" />
                   </p>
@@ -333,9 +370,9 @@ export const DashboardView: React.FC = () => {
                   <span>Level {user.level} ({user.xp.toLocaleString()} XP)</span>
                   <span>Next: Lvl {user.level + 1} ({user.xpToNextLevel} XP needed)</span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-slate-950 border border-white/10 overflow-hidden shadow-inner p-0.5">
+                <div className="w-full h-2.5 rounded-full bg-slate-950 border border-amber-500/20 overflow-hidden shadow-inner p-0.5">
                   <div
-                    className="h-full bg-gradient-to-r from-amber-500 via-pink-500 to-cyan-400 transition-all duration-500 rounded-full"
+                    className="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 transition-all duration-500 rounded-full"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -348,27 +385,27 @@ export const DashboardView: React.FC = () => {
             {activeRoom && (
               <button
                 onClick={() => handleNav(activeRoom.status === 'waiting' ? 'waiting_room' : 'game_room')}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold font-['Orbitron'] text-xs tracking-wider shadow-lg shadow-emerald-500/20 flex items-center gap-2 animate-bounce"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs tracking-wider shadow-lg shadow-amber-500/25 flex items-center gap-2 animate-bounce"
               >
-                <Play className="w-4 h-4 fill-white" />
+                <Play className="w-4 h-4 fill-slate-950" />
                 <span>CONTINUE MATCH ({activeRoom.code})</span>
               </button>
             )}
 
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-slate-900/80 border border-amber-500/30 flex items-center gap-2.5 shadow-md">
+              <div className="p-3 rounded-2xl bg-slate-900/85 border border-amber-500/35 flex items-center gap-2.5 shadow-md">
                 <Coins className="w-5 h-5 text-amber-400" />
                 <div>
                   <span className="block text-[10px] text-slate-400 uppercase font-mono">Drachmas</span>
-                  <span className="text-sm font-bold font-['Orbitron'] text-amber-300">{user.coins.toLocaleString()} 🪙</span>
+                  <span className="text-sm font-bold font-['Cinzel',serif] text-amber-300">{user.coins.toLocaleString()} 🪙</span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-900/80 border border-purple-500/30 flex items-center gap-2.5 shadow-md">
-                <Flame className="w-5 h-5 text-purple-400" />
+              <div className="p-3 rounded-2xl bg-slate-900/85 border border-amber-500/35 flex items-center gap-2.5 shadow-md">
+                <Flame className="w-5 h-5 text-amber-400" />
                 <div>
                   <span className="block text-[10px] text-slate-400 uppercase font-mono">Win Streak</span>
-                  <span className="text-sm font-bold font-['Orbitron'] text-purple-300">{user.stats.currentStreak} 🔥</span>
+                  <span className="text-sm font-bold font-['Cinzel',serif] text-amber-300">{user.stats.currentStreak} 🔥</span>
                 </div>
               </div>
             </div>
@@ -376,32 +413,32 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Interactive Special Features: Daily Challenge & Chaos Wheel & Mystery Box */}
+      {/* 2. Interactive Special Features: Daily Socratic Protocol & Fortuna's Wheel & Delphic Mystery Vault */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
-        {/* Daily Challenge Card */}
-        <div className="p-6 rounded-3xl bg-slate-900/70 backdrop-blur-xl border border-cyan-500/30 glass-card-hover flex flex-col justify-between">
+        {/* Daily Socratic Inquest Card */}
+        <div className="p-6 rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-amber-500/35 glass-card-hover flex flex-col justify-between shadow-lg">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
-                <Clock className="w-3 h-3" />
-                Daily Protocol
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                <Clock className="w-3 h-3 text-amber-400" />
+                DAILY SOCRATIC PROTOCOL
               </span>
-              <span className="text-xs text-amber-400 font-bold font-['Orbitron']">
-                +{dailyChallenge.rewardCoins} Drachmas • +{dailyChallenge.rewardXp} XP
+              <span className="text-xs text-amber-400 font-bold font-['Cinzel',serif]">
+                +{dailyChallenge.rewardCoins} 🪙 • +{dailyChallenge.rewardXp} XP
               </span>
             </div>
 
-            <h3 className="text-base font-bold text-white font-['Orbitron']">
+            <h3 className="text-base font-bold text-white font-['Cinzel',serif]">
               {dailyChallenge.title}
             </h3>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-xs text-slate-300 mt-1 font-sans">
               {dailyChallenge.description}
             </p>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
-            <span className="text-xs text-slate-400 font-mono">
+          <div className="mt-4 pt-3 border-t border-amber-500/15 flex items-center justify-between">
+            <span className="text-xs text-amber-300/80 font-mono">
               Limit: {dailyRewardsRemaining}/{maxDailyRewards} Left Today
             </span>
             <button
@@ -411,12 +448,12 @@ export const DashboardView: React.FC = () => {
                 }
               }}
               disabled={dailyChallenge.claimed || dailyRewardsRemaining <= 0}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold font-['Orbitron'] transition-all ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold font-['Cinzel',serif] transition-all ${
                 dailyChallenge.claimed
                   ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
                   : dailyRewardsRemaining <= 0
-                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30 cursor-not-allowed'
-                    : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/30'
+                    ? 'bg-amber-950/40 text-amber-500/60 border border-amber-500/20 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 shadow-md shadow-amber-500/30'
               }`}
             >
               {dailyChallenge.claimed 
@@ -428,101 +465,101 @@ export const DashboardView: React.FC = () => {
           </div>
         </div>
 
-        {/* Spin the Chaos Wheel Card */}
+        {/* Fortuna's Wheel of Athens */}
         <div 
           onClick={() => {
             sound.playClick();
             setIsWheelOpen(true);
           }}
-          className="p-6 rounded-3xl bg-gradient-to-br from-purple-950/60 to-slate-900/70 border border-purple-500/40 glass-card-hover cursor-pointer flex flex-col justify-between group"
+          className="p-6 rounded-3xl bg-gradient-to-br from-[#160d24]/90 to-slate-900/85 border border-amber-500/35 glass-card-hover cursor-pointer flex flex-col justify-between group shadow-lg"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                LUCK ENGINE
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                FORTUNA'S WHEEL
               </span>
-              <Sparkles className="w-4 h-4 text-pink-400 group-hover:rotate-12 transition-transform" />
+              <Sparkles className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform" />
             </div>
 
-            <h3 className="text-base font-bold text-white font-['Orbitron'] group-hover:text-purple-300 transition-colors">
+            <h3 className="text-base font-bold text-white font-['Cinzel',serif] group-hover:text-amber-300 transition-colors">
               SPIN THE CHAOS WHEEL
             </h3>
-            <p className="text-xs text-slate-300 mt-1">
-              Take a chance for 250 Drachmas, double XP modifiers, and free turn skips!
+            <p className="text-xs text-slate-300 mt-1 font-sans">
+              Test your fortune for 250 Drachmas, double XP multipliers, and free skips!
             </p>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-semibold font-mono">
-            <span className={dailyRewardsRemaining > 0 ? "text-purple-300" : "text-rose-400"}>
+          <div className="mt-4 pt-3 border-t border-amber-500/15 flex items-center justify-between text-xs font-semibold font-mono">
+            <span className={dailyRewardsRemaining > 0 ? "text-amber-300" : "text-slate-500"}>
               {dailyRewardsRemaining > 0 ? `${dailyRewardsRemaining}/${maxDailyRewards} Spins Available` : 'Limit Reached (2/2)'}
             </span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-purple-400" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-amber-400" />
           </div>
         </div>
 
-        {/* Mystery Box Card */}
+        {/* Delphic Mystery Vault */}
         <div 
           onClick={() => {
             sound.playClick();
             setIsMysteryBoxOpen(true);
           }}
-          className="p-6 rounded-3xl bg-gradient-to-br from-cyan-950/60 to-slate-900/70 border border-cyan-500/40 glass-card-hover cursor-pointer flex flex-col justify-between group"
+          className="p-6 rounded-3xl bg-gradient-to-br from-[#0e1628]/90 to-slate-900/85 border border-amber-500/35 glass-card-hover cursor-pointer flex flex-col justify-between group shadow-lg"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
                 DELPHIC VAULT
               </span>
-              <Gift className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
+              <Gift className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
             </div>
 
-            <h3 className="text-base font-bold text-white font-['Orbitron'] group-hover:text-cyan-300 transition-colors">
-              OPEN MYSTERY BOX
+            <h3 className="text-base font-bold text-white font-['Cinzel',serif] group-hover:text-amber-300 transition-colors">
+              OPEN DELPHIC MYSTERY BOX
             </h3>
-            <p className="text-xs text-slate-300 mt-1">
-              Crack open an encrypted supply drop to collect surprise Athenian rewards.
+            <p className="text-xs text-slate-300 mt-1 font-sans">
+              Unlock an ancient Spartan supply drop to discover surprise Athenian rewards.
             </p>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-semibold font-mono">
-            <span className={dailyRewardsRemaining > 0 ? "text-cyan-300" : "text-rose-400"}>
+          <div className="mt-4 pt-3 border-t border-amber-500/15 flex items-center justify-between text-xs font-semibold font-mono">
+            <span className={dailyRewardsRemaining > 0 ? "text-amber-300" : "text-slate-500"}>
               {dailyRewardsRemaining > 0 ? `${dailyRewardsRemaining}/${maxDailyRewards} Boxes Available` : 'Limit Reached (2/2)'}
             </span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-cyan-400" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-amber-400" />
           </div>
         </div>
       </div>
 
-      {/* 3. Multiplayer Action Bar */}
-      <div className="p-6 rounded-3xl bg-slate-900/80 border border-white/10 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+      {/* 3. Multiplayer Agora Action Bar */}
+      <div className="p-6 rounded-3xl bg-slate-900/85 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4 shadow-xl">
         <div>
           <h2 className="text-lg font-bold font-['Cinzel',serif] text-white">
-            MULTIPLAYER AGORA ACTIONS
+            ATHENIAN AGORA ROOM ACTIONS
           </h2>
           <p className="text-xs text-slate-400 font-sans">
-            Host private gaming sessions, invite squad members, or join using a room code.
+            Host private gaming sessions, invite fellow philosophers, or enter using a room code.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => handleNav('create_room')}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-purple-600 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 text-white font-bold font-['Orbitron'] text-xs tracking-wider shadow-lg shadow-purple-600/20 flex items-center gap-2 active:scale-95 transition-all"
+            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs tracking-wider shadow-lg shadow-amber-500/25 flex items-center gap-2 active:scale-95 transition-all"
           >
             <Plus className="w-4 h-4" />
-            <span>CREATE AGORA ROOM</span>
+            <span>CONVENE AGORA ROOM</span>
           </button>
 
           <button
             onClick={() => handleNav('join_room')}
-            className="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 font-bold font-['Orbitron'] text-xs tracking-wider flex items-center gap-2 transition-colors"
+            className="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/30 font-bold font-['Cinzel',serif] text-xs tracking-wider flex items-center gap-2 transition-colors"
           >
             <span>JOIN ROOM CODE</span>
           </button>
 
           <button
             onClick={() => handleNav('friends')}
-            className="px-4 py-3 rounded-2xl bg-slate-800/60 hover:bg-slate-700 text-cyan-300 border border-cyan-500/20 font-bold font-['Orbitron'] text-xs tracking-wider flex items-center gap-2 transition-colors"
+            className="px-4 py-3 rounded-2xl bg-slate-800/70 hover:bg-slate-700 text-amber-300 border border-amber-500/25 font-bold font-['Cinzel',serif] text-xs tracking-wider flex items-center gap-2 transition-colors"
           >
             <Users className="w-4 h-4" />
             <span>PLAY WITH FRIENDS</span>
@@ -530,9 +567,9 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Game Modes Selection Section — 3D FLIP CARDS (POSTER STYLE) */}
+      {/* 4. Game Modes Selection Section — 3D FLIP CARDS (RICH POSTER STYLE - NO EMPTY SPACE) */}
       <div>
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-5">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-mono tracking-widest uppercase mb-1">
               <span>🏛️</span>
@@ -546,12 +583,12 @@ export const DashboardView: React.FC = () => {
             </p>
           </div>
 
-          <span className="hidden sm:inline-block text-xs text-amber-400 font-mono px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <span className="hidden sm:inline-block text-xs text-amber-400 font-mono px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30">
             6 Specialized Athenian Modes
           </span>
         </div>
 
-        {/* 3D FLIP CARD GRID */}
+        {/* 3D FLIP CARD GRID: PROPORTIONATE & FILLED WITH RICH CONTENT */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {gameModesList.map((mode) => {
             const isFlipped = !!flippedCards[mode.id];
@@ -559,7 +596,7 @@ export const DashboardView: React.FC = () => {
             return (
               <div 
                 key={mode.id}
-                className="perspective-1000 w-full h-[360px] cursor-pointer"
+                className="perspective-1000 w-full min-h-[310px] h-[325px] cursor-pointer"
                 onClick={() => toggleFlip(mode.id)}
               >
                 {/* 3D Flipping Card Container */}
@@ -569,30 +606,30 @@ export const DashboardView: React.FC = () => {
                   }`}
                 >
                   
-                  {/* FRONT FACE (POSTER AESTHETIC) */}
+                  {/* FRONT FACE (RICH POSTER AESTHETIC - NO EMPTY VOID) */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden rounded-3xl p-6 backdrop-blur-2xl bg-gradient-to-br ${mode.accentGradient} border ${mode.border} ${mode.glow} flex flex-col justify-between group overflow-hidden select-none`}
+                    className={`absolute inset-0 w-full h-full backface-hidden rounded-3xl p-5 backdrop-blur-2xl bg-gradient-to-br ${mode.accentGradient} border ${mode.border} ${mode.glow} flex flex-col justify-between group overflow-hidden select-none`}
                   >
                     {/* Corner Hellenic Stamp */}
-                    <div className="absolute -top-3 left-8 px-3 py-0.5 rounded-full bg-slate-950/90 border border-white/20 text-[9px] font-mono text-slate-300 tracking-widest uppercase shadow-md flex items-center gap-1">
+                    <div className="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-slate-950/95 border border-amber-400/40 text-[9px] font-mono text-amber-300 tracking-widest uppercase shadow-md flex items-center gap-1">
                       <span>🏛️</span>
                       <span>{mode.roman}</span>
                     </div>
 
-                    {/* Top Row: Icon + Badge + Flip Hint */}
+                    {/* Top Row: Icon + Badge + Flip Button */}
                     <div className="relative z-10">
-                      <div className="flex items-center justify-between gap-2 mb-3 mt-1">
-                        <div className="w-12 h-12 rounded-2xl bg-slate-950/60 border border-white/10 flex items-center justify-center shadow-md">
+                      <div className="flex items-center justify-between gap-2 mb-2 mt-0.5">
+                        <div className="w-10 h-10 rounded-2xl bg-slate-950/70 border border-amber-400/30 flex items-center justify-center shadow-md">
                           {mode.icon}
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider border ${mode.badgeBg}`}>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider border ${mode.badgeBg}`}>
                             {mode.badge}
                           </span>
                           <button
                             onClick={(e) => toggleFlip(mode.id, e)}
-                            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-xs transition-colors"
+                            className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-xs transition-colors"
                             title="Flip to view rules"
                           >
                             <RotateCw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
@@ -600,24 +637,36 @@ export const DashboardView: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="text-[11px] font-mono text-slate-400 mb-1">
-                        {mode.difficulty} • <span className="font-semibold text-slate-200">{mode.playerCount}</span>
-                      </div>
-
-                      <h3 className="text-xl font-bold font-['Cinzel',serif] text-white group-hover:text-amber-300 transition-colors">
+                      {/* Title & Category */}
+                      <h3 className="text-lg font-bold font-['Cinzel',serif] text-white group-hover:text-amber-300 transition-colors">
                         {mode.title}
                       </h3>
 
-                      <p className="mt-2.5 text-xs text-slate-300 leading-relaxed font-sans">
-                        {mode.tagline}
-                      </p>
+                      <div className="text-[10px] font-mono text-amber-400/90 mb-2">
+                        {mode.difficulty} • <span className="font-semibold text-slate-200">{mode.playerCount}</span>
+                      </div>
+
+                      {/* Philosophical Dialogue Quote Banner (Fills the space beautifully) */}
+                      <div className="p-2.5 rounded-xl bg-slate-950/70 border border-amber-500/20 text-[11px] font-serif italic text-amber-100/90 leading-tight">
+                        {mode.quote}
+                      </div>
+
+                      {/* 2 Key Feature Highlights */}
+                      <div className="mt-2.5 space-y-1">
+                        {mode.features.slice(0, 2).map((feat, fIdx) => (
+                          <div key={fIdx} className="flex items-center gap-1.5 text-[11px] text-slate-300">
+                            <span className="text-amber-400 text-xs">✦</span>
+                            <span className="line-clamp-1">{feat}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
 
-                    {/* Front Footer: Tap to Flip Action */}
-                    <div className="relative z-10 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono">
-                      <span className="text-amber-300 font-semibold flex items-center gap-1.5">
-                        <RotateCw className="w-3.5 h-3.5" />
-                        <span>Tap to View Rules</span>
+                    {/* Front Footer: Rating + Flip Action */}
+                    <div className="relative z-10 pt-2 border-t border-amber-500/20 flex items-center justify-between text-xs font-mono">
+                      <span className="text-[10px] text-amber-300 font-semibold flex items-center gap-1">
+                        <RotateCw className="w-3 h-3" />
+                        <span>Flip for Rules</span>
                       </span>
 
                       <button
@@ -625,31 +674,31 @@ export const DashboardView: React.FC = () => {
                           e.stopPropagation();
                           handleQuickCreateMode(mode.id);
                         }}
-                        className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs tracking-wider flex items-center gap-1 transition-all"
+                        className="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-[11px] tracking-wider flex items-center gap-1 transition-all"
                       >
                         <span>Start</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
                   </div>
 
-                  {/* BACK FACE (DIALECTIC RULES & OBJECTIVES) */}
+                  {/* BACK FACE (DIALECTIC RULES & FAST CONVENE) */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl p-6 backdrop-blur-2xl bg-[#0e0a1f]/95 border ${mode.border} ${mode.glow} flex flex-col justify-between overflow-hidden select-none`}
+                    className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl p-5 backdrop-blur-2xl bg-[#0e0a1f]/95 border ${mode.border} ${mode.glow} flex flex-col justify-between overflow-hidden select-none`}
                   >
                     {/* Back Header */}
                     <div>
-                      <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                      <div className="flex items-center justify-between pb-2 border-b border-amber-500/20">
                         <div className="flex items-center gap-2">
                           <Scroll className="w-4 h-4 text-amber-400" />
-                          <h4 className="text-xs font-mono font-bold text-amber-300 uppercase tracking-widest">
-                            DIALECTIC RULES • {mode.title}
+                          <h4 className="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider">
+                            RULES • {mode.title}
                           </h4>
                         </div>
 
                         <button
                           onClick={(e) => toggleFlip(mode.id, e)}
-                          className="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-mono text-slate-300 flex items-center gap-1 transition-colors"
+                          className="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-mono text-slate-300 flex items-center gap-1 transition-colors"
                         >
                           <RotateCw className="w-3 h-3" />
                           <span>Flip Back</span>
@@ -657,33 +706,33 @@ export const DashboardView: React.FC = () => {
                       </div>
 
                       {/* Rules List */}
-                      <div className="mt-4 space-y-2.5">
-                        {mode.rules.map((rule, idx) => (
-                          <div key={idx} className="flex items-start gap-2 text-xs text-slate-200">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
+                      <div className="mt-3 space-y-1.5">
+                        {mode.rules.slice(0, 3).map((rule, idx) => (
+                          <div key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-200">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                             <span>{rule}</span>
                           </div>
                         ))}
                       </div>
 
                       {/* Reward Badge */}
-                      <div className="mt-4 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-2 text-xs text-amber-300 font-mono">
-                        <Award className="w-4 h-4 text-amber-400 shrink-0" />
+                      <div className="mt-3 p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-1.5 text-[11px] text-amber-300 font-mono">
+                        <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                         <span>{mode.xpReward}</span>
                       </div>
                     </div>
 
                     {/* Back Action: Convene Mode Button */}
-                    <div className="pt-3 border-t border-white/10">
+                    <div className="pt-2 border-t border-amber-500/20">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleQuickCreateMode(mode.id);
                         }}
-                        className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs tracking-wider uppercase shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
+                        className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs tracking-wider uppercase shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95"
                       >
                         <span>CONVENE THIS AGORA NOW</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -708,14 +757,14 @@ export const DashboardView: React.FC = () => {
         {/* Level Progression Preview */}
         <div 
           onClick={() => handleNav('levels')}
-          className="p-6 rounded-3xl bg-slate-900/80 border border-white/10 glass-card-hover cursor-pointer flex items-center justify-between"
+          className="p-6 rounded-3xl bg-slate-900/85 border border-amber-500/30 glass-card-hover cursor-pointer flex items-center justify-between shadow-lg"
         >
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
               <Layers className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white font-['Orbitron']">
+              <h3 className="text-sm font-bold text-white font-['Cinzel',serif]">
                 100+ PROGRESSIVE LEVELS (ENDLESS AGORA)
               </h3>
               <p className="text-xs text-slate-400">
@@ -723,28 +772,28 @@ export const DashboardView: React.FC = () => {
               </p>
             </div>
           </div>
-          <ArrowRight className="w-5 h-5 text-slate-400" />
+          <ArrowRight className="w-5 h-5 text-amber-400" />
         </div>
 
         {/* Achievements Showcase */}
         <div 
           onClick={() => handleNav('achievements')}
-          className="p-6 rounded-3xl bg-slate-900/80 border border-white/10 glass-card-hover cursor-pointer flex items-center justify-between"
+          className="p-6 rounded-3xl bg-slate-900/85 border border-amber-500/30 glass-card-hover cursor-pointer flex items-center justify-between shadow-lg"
         >
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
               <Trophy className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white font-['Orbitron']">
-                HALL OF ACHIEVEMENTS
+              <h3 className="text-sm font-bold text-white font-['Cinzel',serif]">
+                HALL OF SOCRATIC VIRTUES
               </h3>
               <p className="text-xs text-slate-400">
-                Unlock badges, rare card frames, and legendary Socratic milestones.
+                Unlock badges, rare laurel frames, and legendary Socratic milestones.
               </p>
             </div>
           </div>
-          <ArrowRight className="w-5 h-5 text-slate-400" />
+          <ArrowRight className="w-5 h-5 text-amber-400" />
         </div>
       </div>
 
