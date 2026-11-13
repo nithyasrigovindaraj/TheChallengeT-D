@@ -12,8 +12,8 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="mt-20 border-t-4 border-amber-400 bg-[#120a28] text-amber-200 text-xs py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+    <footer className="mt-24 border-t-2 border-amber-400/30 bg-[#120a28]/85 backdrop-blur-xl text-amber-200 text-xs py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
         
         {/* Brand & Cartoon Socrates Motto */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left gap-1">
