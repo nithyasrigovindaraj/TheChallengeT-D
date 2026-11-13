@@ -16,7 +16,9 @@ import {
   Send,
   Copy,
   CheckCircle2,
-  Share2
+  Share2,
+  XCircle,
+  AlertTriangle
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { VideoGrid } from '../components/VideoGrid';
@@ -38,6 +40,7 @@ export const GameRoomView: React.FC = () => {
     sendQuestionToPlayer,
     submitChallengerResponse,
     markChallengeCompleted,
+    disagreeChallenge,
     nextRoundWheel,
     advanceToNextLevel,
     skipTurn,
@@ -277,7 +280,7 @@ export const GameRoomView: React.FC = () => {
           <div className="w-full max-w-xl p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/60 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
             <PlayerSpinWheel
               players={activeRoom.players}
-              canSpin={isGiver || isHost}
+              canSpin={isGiver}
               spinningPlayerName={giverPlayer.username}
               excludePlayerId={activeRoom.giverPlayerId}
               syncedSpinEvent={activeRoom.spinEvent}
@@ -630,21 +633,30 @@ export const GameRoomView: React.FC = () => {
                       Review {activeRoom.submittedAnswer.playerName}'s submission above. Once satisfied, click Completed to award points!
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <button
                         onClick={() => markChallengeCompleted(false)}
-                        className="py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-400/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                        className="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-400/25 flex items-center justify-center gap-1.5 active:scale-95 transition-all"
                       >
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Confirm & Completed (+{activeRoom.displayedQuestion.points} Pts)</span>
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Accept (+{activeRoom.displayedQuestion.points} Pts)</span>
                       </button>
 
                       <button
                         onClick={() => markChallengeCompleted(true)}
-                        className="py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                        className="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-500/25 flex items-center justify-center gap-1.5 active:scale-95 transition-all"
                       >
-                        <Sparkles className="w-4 h-4" />
-                        <span>Epic Answer! (+25 Bonus Pts)</span>
+                        <Sparkles className="w-4 h-4 shrink-0" />
+                        <span>Epic (+25 Bonus)</span>
+                      </button>
+
+                      {/* DISAGREE OPTION (Requirement 4: Minus Points for the player with assigned task) */}
+                      <button
+                        onClick={() => disagreeChallenge(20)}
+                        className="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-rose-600/30 flex items-center justify-center gap-1.5 active:scale-95 transition-all border border-red-400/40"
+                      >
+                        <XCircle className="w-4 h-4 shrink-0" />
+                        <span>Disagree (-20 Pts)</span>
                       </button>
                     </div>
                   </div>
@@ -864,15 +876,27 @@ export const GameRoomView: React.FC = () => {
                     {isGiver && (
                       <div className="pt-3 border-t border-white/5 space-y-2">
                         <p className="text-[11px] text-slate-500 font-mono">
-                          Answered verbally on video / in the room?
+                          Reviewing verbal answer in person or on video call?
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => markChallengeCompleted(false)}
-                          className="px-6 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/20 text-white font-medium text-xs tracking-wider transition-all"
-                        >
-                          Verify Verbal Completion Now (+{activeRoom.displayedQuestion.points} Pts)
-                        </button>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => markChallengeCompleted(false)}
+                            className="px-5 py-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-medium text-xs tracking-wider transition-all flex items-center gap-1.5"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Verify Verbal (+{activeRoom.displayedQuestion.points} Pts)</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => disagreeChallenge(20)}
+                            className="px-5 py-2.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 font-medium text-xs tracking-wider transition-all flex items-center gap-1.5"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                            <span>Disagree & Refute (-20 Pts)</span>
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -906,15 +930,30 @@ export const GameRoomView: React.FC = () => {
 
             {/* Winner info callout */}
             {activeRoom.lastWinnerInfo && (
-              <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1 text-left">
-                <span className="text-xs text-slate-400 font-mono block">Points Awarded:</span>
-                <p className="text-xs text-white">
-                  🎯 <strong className="text-cyan-300">{activeRoom.lastWinnerInfo.targetName}</strong> earned <span className="font-bold text-emerald-400">+{activeRoom.lastWinnerInfo.pointsEarned} Pts</span> for completing the {activeRoom.lastWinnerInfo.challengeType.toUpperCase()}!
-                </p>
-                <p className="text-xs text-white">
-                  🚀 <strong className="text-purple-300">{activeRoom.lastWinnerInfo.giverName}</strong> earned <span className="font-bold text-emerald-400">+25 Pts</span> for posing the challenge!
-                </p>
-              </div>
+              activeRoom.lastWinnerInfo.pointsEarned < 0 ? (
+                <div className="p-4 rounded-2xl bg-rose-950/60 border border-rose-500/40 space-y-1.5 text-left">
+                  <span className="text-xs text-rose-300 font-mono font-bold flex items-center gap-1.5">
+                    <XCircle className="w-4 h-4 text-rose-400" />
+                    SOCRATIC REFUTATION & PENALTY
+                  </span>
+                  <p className="text-xs text-rose-100">
+                    ❌ <strong className="text-rose-200">{activeRoom.lastWinnerInfo.targetName}</strong>'s task was refuted / disagreed by the inquisitor.
+                  </p>
+                  <p className="text-xs text-rose-300 font-bold">
+                    Penalty: {activeRoom.lastWinnerInfo.pointsEarned} Points deducted from {activeRoom.lastWinnerInfo.targetName}!
+                  </p>
+                </div>
+              ) : (
+                <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1 text-left">
+                  <span className="text-xs text-slate-400 font-mono block">Points Awarded:</span>
+                  <p className="text-xs text-white">
+                    🎯 <strong className="text-cyan-300">{activeRoom.lastWinnerInfo.targetName}</strong> earned <span className="font-bold text-emerald-400">+{activeRoom.lastWinnerInfo.pointsEarned} Pts</span> for completing the {activeRoom.lastWinnerInfo.challengeType.toUpperCase()}!
+                  </p>
+                  <p className="text-xs text-white">
+                    🚀 <strong className="text-purple-300">{activeRoom.lastWinnerInfo.giverName}</strong> earned <span className="font-bold text-emerald-400">+25 Pts</span> for posing the challenge!
+                  </p>
+                </div>
+              )
             )}
 
             {/* Current Match Standings */}

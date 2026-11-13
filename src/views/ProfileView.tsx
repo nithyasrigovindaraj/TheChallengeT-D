@@ -35,36 +35,8 @@ export const ProfileView: React.FC = () => {
     setIsEditing(false);
   };
 
-  // Mock game history matches
-  const matchHistory = [
-    {
-      id: 'm_1',
-      date: 'Today, 2:30 PM',
-      mode: 'Classic Mode',
-      outcome: 'Winner (1st Place)',
-      score: 340,
-      xpEarned: 110,
-      badge: '👑'
-    },
-    {
-      id: 'm_2',
-      date: 'Yesterday, 8:15 PM',
-      mode: 'Squad Mode',
-      outcome: 'Team Pass Complete',
-      score: 280,
-      xpEarned: 95,
-      badge: '🤝'
-    },
-    {
-      id: 'm_3',
-      date: '3 Days Ago',
-      mode: 'Couple Mode',
-      outcome: 'Max Connection Spark',
-      score: 400,
-      xpEarned: 140,
-      badge: '💖'
-    }
-  ];
+  // Real tracked game sessions for the player (Zero mock / zero random data)
+  const realGameSessions = user.gameHistory || [];
 
   return (
     <div className="relative z-10 w-full max-w-5xl mx-auto px-4 py-8 space-y-8">
@@ -213,43 +185,63 @@ export const ProfileView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Match History */}
+      {/* 3. Real Match History */}
       <div>
-        <h2 className="text-lg font-bold font-['Orbitron'] text-white mb-4">
-          RECENT GAME SESSIONS
-        </h2>
-        <div className="space-y-3">
-          {matchHistory.map((m) => (
-            <div
-              key={m.id}
-              className="p-4 rounded-2xl bg-slate-900/60 border border-white/10 flex items-center justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{m.badge}</span>
-                <div>
-                  <h4 className="text-xs font-bold font-['Orbitron'] text-white">
-                    {m.mode}
-                  </h4>
-                  <span className="text-[11px] text-slate-400 font-mono">{m.date}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-6">
-                <div className="text-right">
-                  <span className="block text-xs font-semibold text-emerald-400">
-                    {m.outcome}
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    Score: {m.score} pts
-                  </span>
-                </div>
-                <span className="px-2.5 py-1 rounded-xl bg-purple-500/20 text-purple-300 font-mono text-xs font-bold">
-                  +{m.xpEarned} XP
-                </span>
-              </div>
-            </div>
-          ))}
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold font-['Orbitron'] text-white">
+            PLAYER GAME SESSIONS ({realGameSessions.length})
+          </h2>
+          <span className="text-xs font-mono text-cyan-300">
+            Real Session Ledger
+          </span>
         </div>
+
+        {realGameSessions.length === 0 ? (
+          <div className="p-8 rounded-3xl bg-slate-900/40 border border-white/10 text-center space-y-2">
+            <span className="text-3xl block">🏛️</span>
+            <h4 className="text-sm font-bold text-white font-['Orbitron']">
+              NO GAME SESSIONS YET
+            </h4>
+            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              Real session records will appear here automatically when you complete rounds and matches in Socratic party rooms.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {realGameSessions.map((session) => (
+              <div
+                key={session.id}
+                className="p-4 rounded-2xl bg-slate-900/60 border border-white/10 flex items-center justify-between"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{session.badge || '🏛️'}</span>
+                  <div>
+                    <h4 className="text-xs font-bold font-['Orbitron'] text-white">
+                      {session.roomName} ({session.mode.toUpperCase()})
+                    </h4>
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      {session.date} • Code: {session.roomCode} • {session.roundsPlayed} Rounds
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-6">
+                  <div className="text-right">
+                    <span className="block text-xs font-semibold text-emerald-400">
+                      {session.outcome}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      Score: {session.finalScore} pts
+                    </span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-xl bg-purple-500/20 text-purple-300 font-mono text-xs font-bold">
+                    +{session.xpEarned} XP
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

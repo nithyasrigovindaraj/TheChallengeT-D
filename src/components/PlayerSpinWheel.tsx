@@ -249,10 +249,10 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
         </h3>
         <p className="text-xs text-slate-400 max-w-md mx-auto">
           {isSpinning
-            ? 'Watch the wheel live as it decides who answers next!'
+            ? 'Watch the wheel live as it chooses who faces the Socratic hot seat!'
             : canSpin 
-            ? 'Tap the wheel or click Spin to choose the challenger!' 
-            : `Watching live: Waiting for ${spinningPlayerName} to spin the wheel...`}
+            ? 'The wheel selected you to spin! Tap the center button to pick the challenger!' 
+            : `Access Restricted: Only ${spinningPlayerName} has access to spin the wheel for this round.`}
         </p>
       </div>
 
@@ -272,21 +272,21 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
           height={360}
           onClick={handleInitiateSpin}
           className={`cursor-pointer max-w-[290px] max-h-[290px] sm:max-w-[360px] sm:max-h-[360px] rounded-full transition-transform ${
-            canSpin && !isSpinning ? 'hover:scale-[1.02] active:scale-[0.98]' : ''
+            canSpin && !isSpinning ? 'hover:scale-[1.02] active:scale-[0.98]' : 'opacity-90 cursor-not-allowed'
           }`}
         />
 
-        {/* Center Spin Action Button */}
+        {/* Center Spin Action Button - ONLY Designated Player Has Access */}
         <button
           onClick={handleInitiateSpin}
           disabled={!canSpin || isSpinning}
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full flex flex-col items-center justify-center font-['Orbitron'] font-black text-xs uppercase tracking-wider transition-all z-20 ${
+          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full flex flex-col items-center justify-center font-['Orbitron'] font-black text-[10px] uppercase tracking-wider transition-all z-20 ${
             canSpin && !isSpinning
-              ? 'bg-gradient-to-tr from-cyan-400 via-purple-500 to-pink-500 text-slate-950 shadow-[0_0_25px_rgba(0,245,212,0.6)] hover:scale-105 active:scale-95'
-              : 'bg-white/[0.08] text-slate-500 cursor-not-allowed border border-white/10'
+              ? 'bg-gradient-to-tr from-cyan-400 via-purple-500 to-pink-500 text-slate-950 shadow-[0_0_25px_rgba(0,245,212,0.6)] hover:scale-105 active:scale-95 cursor-pointer'
+              : 'bg-white/[0.06] text-slate-500 cursor-not-allowed border border-white/10'
           }`}
         >
-          <span>{isSpinning ? 'SPINNING' : 'SPIN'}</span>
+          <span>{isSpinning ? 'SPINNING' : !canSpin ? 'LOCKED' : 'SPIN'}</span>
         </button>
       </div>
 

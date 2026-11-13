@@ -97,13 +97,14 @@ export const DashboardView: React.FC = () => {
 
             <div>
               <div className="flex items-center gap-2 justify-center sm:justify-start">
-                <h1 className="text-2xl sm:text-3xl font-black font-['Orbitron'] text-white">
-                  WELCOME BACK, {user.username.toUpperCase()}
+                <span className="text-xl">🏛️</span>
+                <h1 className="text-2xl sm:text-3xl font-black font-['Cinzel',serif] text-white">
+                  WELCOME TO THE AGORA, {user.username.toUpperCase()}
                 </h1>
                 <span className="text-xl">{currentLevelData.icon}</span>
               </div>
-              <p className="text-xs text-purple-300 font-mono mt-0.5">
-                Current Title: <strong className="text-white">{currentLevelData.name}</strong> • {currentLevelData.zoneName}
+              <p className="text-xs text-amber-300 font-mono mt-0.5">
+                Philosophical Rank: <strong className="text-white">{currentLevelData.name}</strong> • Socratic Symposium
               </p>
 
               {/* XP Progress Bar */}

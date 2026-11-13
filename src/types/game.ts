@@ -53,6 +53,22 @@ export interface PlayerStats {
   highestStreak: number;
 }
 
+export interface GameSessionRecord {
+  id: string;
+  roomCode: string;
+  roomName: string;
+  date: string;
+  mode: GameMode;
+  roundsPlayed: number;
+  totalQuestions: number;
+  playersCount: number;
+  finalScore: number;
+  xpEarned: number;
+  coinsEarned: number;
+  outcome: string;
+  badge: string;
+}
+
 export interface UserProfile {
   id: string;
   username: string;
@@ -78,6 +94,7 @@ export interface UserProfile {
   lastDailyChallenge?: string;
   dailyRewardsClaimedCount?: number;
   lastRewardDate?: string;
+  gameHistory?: GameSessionRecord[];
 }
 
 export type RoomStatus = 

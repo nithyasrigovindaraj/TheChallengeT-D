@@ -127,3 +127,4 @@ export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = [
     xpBonus: 40
   }
 ];
+

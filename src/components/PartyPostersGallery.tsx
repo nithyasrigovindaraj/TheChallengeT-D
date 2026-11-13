@@ -20,8 +20,8 @@ interface PartyPostersGalleryProps {
 }
 
 export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
-  title = "HOT SEAT GALLERY: SPICY TRUTHS & WILD DARES",
-  subtitle = "Handcrafted hilarious cards voted squad favorites. Tap any card to test your squad's courage!",
+  title = "THE ATHENIAN AGORA: SOCRATIC TRUTHS & WILD TRIALS",
+  subtitle = "Classical inquiries and hilarious trials. Tap any card to challenge your fellow philosophers!",
   limit
 }) => {
   const [filter, setFilter] = useState<'all' | 'truth' | 'dare'>('all');
@@ -249,3 +249,4 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
     </section>
   );
 };
+

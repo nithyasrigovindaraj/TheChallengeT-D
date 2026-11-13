@@ -94,6 +94,8 @@ interface GameContextType {
     note?: string
   ) => void;
   markChallengeCompleted: (bonus?: boolean) => void;
+  disagreeChallenge: (penaltyAmount?: number) => void;
+  recordCompletedSession: (room: GameRoom) => void;
   nextRoundWheel: () => void;
   startDrawGuessRound: () => void;
   selectDrawGuessWord: (word: string) => void;
@@ -487,6 +489,9 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const leaveRoom = () => {
     sound.playClick();
     if (activeRoom) {
+      if (activeRoom.currentRound >= 1 && activeRoom.players.some(p => p.score > 0)) {
+        recordCompletedSession(activeRoom);
+      }
       const remainingPlayers = activeRoom.players.filter(p => p.id !== user.id);
       if (remainingPlayers.length > 0) {
         if (activeRoom.hostId === user.id) {
@@ -786,6 +791,51 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
+  // Record real game session in player ledger (Zero random / zero mock data)
+  const recordCompletedSession = (room: GameRoom) => {
+    const myPlayer = room.players.find(p => p.id === user.id);
+    const myScore = myPlayer ? myPlayer.score : 0;
+    
+    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    const myRank = sorted.findIndex(p => p.id === user.id) + 1;
+    const isVictor = myRank === 1 && myScore > 0;
+    const outcome = isVictor 
+      ? '1st Place (Socratic Victor)' 
+      : `${myRank}${myRank === 2 ? 'nd' : myRank === 3 ? 'rd' : 'th'} Place`;
+
+    const xpEarned = Math.max(30, Math.round(myScore * 0.75) + 50);
+    const coinsEarned = Math.max(20, Math.round(myScore * 0.5) + 30);
+
+    const newSession = {
+      id: 'sess_' + Date.now(),
+      roomCode: room.code,
+      roomName: room.name,
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      mode: room.mode,
+      roundsPlayed: room.currentRound,
+      totalQuestions: 5,
+      playersCount: room.players.length,
+      finalScore: myScore,
+      xpEarned,
+      coinsEarned,
+      outcome,
+      badge: isVictor ? '🏛️' : myRank === 2 ? '🥈' : '📜'
+    };
+
+    setUser(prev => {
+      const updatedHistory = [newSession, ...(prev.gameHistory || [])];
+      return {
+        ...prev,
+        gameHistory: updatedHistory,
+        stats: {
+          ...prev.stats,
+          gamesPlayed: (prev.stats.gamesPlayed || 0) + 1,
+          gamesWon: (prev.stats.gamesWon || 0) + (isVictor ? 1 : 0)
+        }
+      };
+    });
+  };
+
   const markChallengeCompleted = (bonus: boolean = false) => {
     if (!activeRoom || !activeRoom.displayedQuestion) return;
     sound.playSuccess();
@@ -827,17 +877,64 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
+  // Disagree Option with minus points penalty for the player assigned the task (Requirement 4)
+  const disagreeChallenge = (penaltyAmount: number = 20) => {
+    if (!activeRoom || !activeRoom.displayedQuestion) return;
+    sound.playFail();
+
+    const targetId = activeRoom.displayedQuestion.targetId;
+    const giverId = activeRoom.displayedQuestion.giverId;
+
+    // Deduct minus points from the assigned challenger (-20 pts)
+    const updatedPlayers = activeRoom.players.map(p => {
+      if (p.id === targetId) {
+        return { ...p, score: p.score - penaltyAmount }; // minus points applied
+      }
+      if (p.id === giverId) {
+        return { ...p, score: p.score + 10 }; // Inquisitor gets +10 for dialectic refutation
+      }
+      return p;
+    });
+
+    if (user.id === targetId) {
+      setUser(prev => ({
+        ...prev,
+        xp: Math.max(0, prev.xp - 15)
+      }));
+    }
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      players: updatedPlayers,
+      lastWinnerInfo: {
+        targetName: activeRoom.displayedQuestion.targetName,
+        giverName: activeRoom.displayedQuestion.giverName,
+        pointsEarned: -penaltyAmount,
+        challengeType: activeRoom.displayedQuestion.type
+      },
+      status: 'results'
+    };
+
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
   const nextRoundWheel = () => {
     if (!activeRoom) return;
     sound.playClick();
-    const currentGiverIndex = activeRoom.players.findIndex(p => p.id === activeRoom.giverPlayerId);
-    const nextGiverIndex = (currentGiverIndex + 1) % activeRoom.players.length;
-    const nextGiver = activeRoom.players[nextGiverIndex];
+
+    // If 5-round match completed, record real game session
+    if (activeRoom.currentRound >= 5) {
+      recordCompletedSession(activeRoom);
+    }
+
+    // The wheel points to targetPlayerId: for the next round, ONLY that pointed player has access to spin the wheel!
+    const designatedNextSpinnerId = activeRoom.targetPlayerId || activeRoom.giverPlayerId;
 
     const updatedRoom: GameRoom = {
       ...activeRoom,
       currentRound: (activeRoom.currentRound % 5) + 1,
-      giverPlayerId: nextGiver.id,
+      giverPlayerId: designatedNextSpinnerId,
       targetPlayerId: null,
       displayedQuestion: null,
       submittedAnswer: null,
@@ -1190,6 +1287,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         sendQuestionToPlayer,
         submitChallengerResponse,
         markChallengeCompleted,
+        disagreeChallenge,
+        recordCompletedSession,
         nextRoundWheel,
         startDrawGuessRound,
         selectDrawGuessWord,
