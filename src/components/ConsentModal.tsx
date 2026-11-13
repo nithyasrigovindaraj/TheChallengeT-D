@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, ShieldCheck, Check, X } from 'lucide-react';
+import { X, Heart, ShieldCheck, Check } from 'lucide-react';
 import { sound } from '../services/soundEngine';
 
 interface ConsentModalProps {
@@ -23,8 +23,10 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-pink-500/40 shadow-[0_0_50px_rgba(236,72,153,0.3)] text-left flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border-2 border-pink-500/50 shadow-[0_0_50px_rgba(255,0,128,0.3)]">
+        
+        {/* Close Button */}
         <button
           onClick={() => {
             sound.playClick();
@@ -35,36 +37,36 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, o
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2 mb-3">
-          <div className="p-2 rounded-xl bg-pink-500/20 text-pink-400">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="p-2.5 rounded-2xl bg-pink-500/20 text-pink-400">
             <Heart className="w-6 h-6 fill-pink-500" />
           </div>
           <div>
-            <h3 className="text-lg font-black text-white font-['Orbitron']">
-              COUPLE ROMANCE CONSENT
+            <h3 className="text-xl font-black text-white font-['Cinzel',serif]">
+              CUPPID LOVE ARENA 💘
             </h3>
-            <p className="text-xs text-pink-300">Romantic Memories & Heartfelt Bonding</p>
+            <p className="text-xs text-pink-300 font-sans">Cute Memories, Crush Laughs & Romance</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-pink-950/30 border border-pink-500/20 text-xs text-slate-300 space-y-2 mb-4 leading-relaxed">
+        <div className="p-4 rounded-2xl bg-pink-950/40 border border-pink-500/30 text-xs text-slate-200 space-y-2 mb-4 leading-relaxed">
           <p className="flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <span>
-              Couple Mode is designed for consenting partners. It features romantic memories, first kiss reflections, sweet compliments, and affectionate challenges.
+              Cuppid Mode is designed for playful partners and close companions. It features sweet confessions, funny first impressions, romantic dares, and joyful appreciation!
             </span>
           </p>
-          <p className="text-slate-400">
-            • All challenges are entirely voluntary. You can pass or skip at any point with 2 free skips.
+          <p className="text-pink-300/90 font-medium">
+            • 100% voluntary & fun — pass or skip anytime with 2 free skips.
           </p>
-          <p className="text-slate-400">
-            • Designed to bring warmth, laughter, and deeper connection.
+          <p className="text-slate-300">
+            • Pure positive vibes, heartwarming laughter, and cute memories!
           </p>
         </div>
 
         {/* Checkboxes */}
         <div className="space-y-3 mb-6">
-          <label className="flex items-start gap-3 p-3 rounded-xl bg-slate-800/60 border border-white/5 cursor-pointer hover:border-pink-500/30 transition-colors">
+          <label className="flex items-start gap-3 p-3 rounded-2xl bg-slate-800/70 border border-white/10 cursor-pointer hover:border-pink-500/40 transition-colors">
             <input
               type="checkbox"
               checked={agreedMutual}
@@ -72,11 +74,11 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, o
               className="mt-0.5 w-4 h-4 accent-pink-500 rounded cursor-pointer"
             />
             <span className="text-xs text-slate-200">
-              We mutually consent to romantic and heartfelt couple challenges.
+              We're excited to play Cuppid Mode and have fun with romantic and sweet challenges!
             </span>
           </label>
 
-          <label className="flex items-start gap-3 p-3 rounded-xl bg-slate-800/60 border border-white/5 cursor-pointer hover:border-pink-500/30 transition-colors">
+          <label className="flex items-start gap-3 p-3 rounded-2xl bg-slate-800/70 border border-white/10 cursor-pointer hover:border-pink-500/40 transition-colors">
             <input
               type="checkbox"
               checked={agreedComfort}
@@ -84,7 +86,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, o
               className="mt-0.5 w-4 h-4 accent-pink-500 rounded cursor-pointer"
             />
             <span className="text-xs text-slate-200">
-              We agree that both partners can skip or pass any challenge if uncomfortable.
+              We agree both players can skip or pass any challenge whenever they want.
             </span>
           </label>
         </div>
@@ -100,14 +102,14 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConfirm, o
           <button
             onClick={handleProceed}
             disabled={!canProceed}
-            className={`flex-1 py-3 rounded-2xl font-bold font-['Orbitron'] text-xs tracking-wider flex items-center justify-center gap-2 transition-all ${
+            className={`flex-1 py-3 rounded-2xl font-black font-['Cinzel',serif] text-xs tracking-wider flex items-center justify-center gap-2 transition-all ${
               canProceed
-                ? 'bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 text-white shadow-lg shadow-pink-500/30'
+                ? 'bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 hover:from-pink-400 hover:to-rose-400 text-white shadow-lg shadow-pink-500/40 hover:scale-105 active:scale-95'
                 : 'bg-slate-800 text-slate-500 cursor-not-allowed'
             }`}
           >
             <Check className="w-4 h-4" />
-            <span>ENTER COUPLE MODE</span>
+            <span>ENTER CUPPID MODE 💘</span>
           </button>
         </div>
       </div>

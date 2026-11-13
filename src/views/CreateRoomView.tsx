@@ -214,11 +214,11 @@ export const CreateRoomView: React.FC = () => {
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {[
-                { id: 'classic', name: 'Classic', icon: <Flame className="w-4 h-4 text-amber-400" /> },
-                { id: 'couple', name: 'Couple Mode', icon: <Heart className="w-4 h-4 text-pink-400 fill-pink-500" /> },
-                { id: 'squad', name: 'Squad Mode', icon: <Users className="w-4 h-4 text-cyan-400" /> },
-                { id: '1v1', name: '1 vs 1 Battle', icon: <Swords className="w-4 h-4 text-purple-400" /> },
-                { id: 'mystery', name: 'Mystery Mode', icon: <Dice5 className="w-4 h-4 text-fuchsia-400" /> },
+                { id: 'classic', name: 'Classic Party', icon: <Flame className="w-4 h-4 text-amber-400" /> },
+                { id: 'couple', name: 'Cuppid Mode 💘', icon: <Heart className="w-4 h-4 text-pink-400 fill-pink-500" /> },
+                { id: 'squad', name: 'Squad Chaos', icon: <Users className="w-4 h-4 text-cyan-400" /> },
+                { id: '1v1', name: '1 vs 1 Duel', icon: <Swords className="w-4 h-4 text-purple-400" /> },
+                { id: 'mystery', name: 'Mystery Box', icon: <Dice5 className="w-4 h-4 text-fuchsia-400" /> },
                 { id: 'quick', name: 'Quick Play', icon: <Timer className="w-4 h-4 text-emerald-400" /> },
                 { id: 'draw_guess', name: 'Draw & Guess (Skribbl)', icon: <Palette className="w-4 h-4 text-cyan-300" /> },
               ].map((m) => {
