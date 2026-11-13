@@ -24,7 +24,8 @@ export type GameMode =
   | 'squad' 
   | '1v1' 
   | 'mystery' 
-  | 'quick';
+  | 'quick'
+  | 'draw_guess';
 
 export interface CardItem {
   id: string;
@@ -75,10 +76,15 @@ export interface UserProfile {
   createdAt: string;
   lastDailySpin?: string;
   lastDailyChallenge?: string;
+  dailyRewardsClaimedCount?: number;
+  lastRewardDate?: string;
 }
 
 export type RoomStatus = 
   | 'waiting' 
+  | 'wheel_spin'
+  | 'question_select'
+  | 'answering'
   | 'choosing' 
   | 'card_reveal' 
   | 'submission' 
@@ -100,6 +106,38 @@ export interface RoomPlayer {
   skipsRemaining: number;
   hasAudio: boolean;
   hasVideo: boolean;
+}
+
+export interface DrawGuessGuess {
+  id: string;
+  playerId: string;
+  playerName: string;
+  text: string;
+  isCorrect: boolean;
+  timestamp: number;
+}
+
+export interface DrawGuessState {
+  drawerId: string;
+  drawerName: string;
+  phase: 'word_select' | 'drawing' | 'round_end';
+  wordChoices: string[];
+  selectedWord: string;
+  hintText: string;
+  currentStrokes: string | null;
+  roundDuration: number;
+  roundStartedAt: number;
+  guessedPlayerIds: string[];
+  guesses: DrawGuessGuess[];
+}
+
+export interface ChallengeSubmission {
+  playerId: string;
+  playerName: string;
+  type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion';
+  content: string; // answer text, photo url/base64, audio url, or drawing dataUrl
+  note?: string;
+  submittedAt: number;
 }
 
 export interface GameRoom {
@@ -124,6 +162,34 @@ export interface GameRoom {
   activeSubmission: SubmissionData | null;
   secondSubmission?: SubmissionData | null; // for 1v1
   votes: Record<string, VoteType>; // voterId -> vote
+  targetPlayerId?: string | null;
+  giverPlayerId?: string | null;
+  displayedQuestion?: {
+    id: string;
+    type: 'truth' | 'dare';
+    text: string;
+    giverName: string;
+    targetName: string;
+    giverId: string;
+    targetId: string;
+    points: number;
+  } | null;
+  lastWinnerInfo?: {
+    targetName: string;
+    giverName: string;
+    pointsEarned: number;
+    challengeType: 'truth' | 'dare';
+  } | null;
+  spinEvent?: {
+    isSpinning: boolean;
+    targetPlayerId: string;
+    targetPlayerName: string;
+    finalAngle: number;
+    startTime: number;
+    duration: number;
+  } | null;
+  drawGuessState?: DrawGuessState | null;
+  submittedAnswer?: ChallengeSubmission | null;
   createdAt: string;
 }
 

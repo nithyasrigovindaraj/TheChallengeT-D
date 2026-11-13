@@ -18,7 +18,8 @@ import {
   Layers,
   HelpCircle,
   Clock,
-  Film
+  Film,
+  Palette
 } from 'lucide-react';
 import { useGame, ViewType } from '../context/GameContext';
 import { ChaosWheelModal } from '../components/ChaosWheelModal';
@@ -34,6 +35,8 @@ export const DashboardView: React.FC = () => {
     activeRoom, 
     dailyChallenge, 
     claimDailyChallenge,
+    dailyRewardsRemaining,
+    maxDailyRewards,
     createRoom
   } = useGame();
 
@@ -146,18 +149,6 @@ export const DashboardView: React.FC = () => {
                   <span className="text-sm font-bold font-['Orbitron'] text-purple-300">{user.stats.currentStreak} 🔥</span>
                 </div>
               </div>
-
-              <button
-                onClick={() => handleNav('intro')}
-                className="p-3 rounded-2xl bg-gradient-to-tr from-cyan-500/15 to-pink-500/15 hover:from-cyan-500/25 hover:to-pink-500/25 border border-cyan-500/40 text-cyan-300 hover:text-white flex items-center gap-2 transition-all shadow-sm group"
-                title="Watch Official 3D Intro Cinematic"
-              >
-                <Film className="w-5 h-5 text-pink-400 group-hover:scale-110 transition-transform" />
-                <div className="text-left hidden sm:block">
-                  <span className="block text-[9px] text-purple-300 uppercase font-mono leading-none">Cinematic</span>
-                  <span className="text-xs font-bold font-['Orbitron']">Intro</span>
-                </div>
-              </button>
             </div>
           </div>
         </div>
@@ -189,22 +180,28 @@ export const DashboardView: React.FC = () => {
 
           <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
             <span className="text-xs text-slate-400 font-mono">
-              Status: {dailyChallenge.claimed ? 'Claimed' : `${user.stats.daresCompleted >= 2 ? 'Completed' : '1/2 Active'}`}
+              Limit: {dailyRewardsRemaining}/{maxDailyRewards} Left
             </span>
             <button
               onClick={() => {
-                if (!dailyChallenge.claimed) {
+                if (!dailyChallenge.claimed && dailyRewardsRemaining > 0) {
                   claimDailyChallenge();
                 }
               }}
-              disabled={dailyChallenge.claimed}
+              disabled={dailyChallenge.claimed || dailyRewardsRemaining <= 0}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold font-['Orbitron'] transition-all ${
                 dailyChallenge.claimed
                   ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                  : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/30'
+                  : dailyRewardsRemaining <= 0
+                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30 cursor-not-allowed'
+                    : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/30'
               }`}
             >
-              {dailyChallenge.claimed ? 'CLAIMED' : 'CLAIM REWARD'}
+              {dailyChallenge.claimed 
+                ? 'CLAIMED' 
+                : dailyRewardsRemaining <= 0 
+                  ? 'DAILY LIMIT (2/2)' 
+                  : 'CLAIM REWARD'}
             </button>
           </div>
         </div>
@@ -233,9 +230,11 @@ export const DashboardView: React.FC = () => {
             </p>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-purple-400 font-semibold font-mono">
-            <span>Spin Free Today</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-semibold font-mono">
+            <span className={dailyRewardsRemaining > 0 ? "text-purple-300" : "text-rose-400"}>
+              {dailyRewardsRemaining > 0 ? `${dailyRewardsRemaining}/${maxDailyRewards} Spins Available` : 'Limit Reached (2/2)'}
+            </span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-purple-400" />
           </div>
         </div>
 
@@ -263,9 +262,11 @@ export const DashboardView: React.FC = () => {
             </p>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-cyan-400 font-semibold font-mono">
-            <span>Crack Vault</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-semibold font-mono">
+            <span className={dailyRewardsRemaining > 0 ? "text-cyan-300" : "text-rose-400"}>
+              {dailyRewardsRemaining > 0 ? `${dailyRewardsRemaining}/${maxDailyRewards} Boxes Available` : 'Limit Reached (2/2)'}
+            </span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-cyan-400" />
           </div>
         </div>
       </div>
@@ -454,6 +455,33 @@ export const DashboardView: React.FC = () => {
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
+
+          {/* Draw & Guess (Skribbl.io Mode) */}
+          <div 
+            onClick={() => handleQuickCreateMode('draw_guess')}
+            className="p-6 rounded-3xl bg-slate-900/60 border border-cyan-400/40 glass-card-hover cursor-pointer text-left flex flex-col justify-between group shadow-[0_0_25px_rgba(0,245,212,0.15)]"
+          >
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-cyan-400/20 text-cyan-300 flex items-center justify-center mb-3">
+                <Palette className="w-5 h-5" />
+              </div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-white font-['Orbitron'] group-hover:text-cyan-300 transition-colors">
+                  DRAW & GUESS
+                </h3>
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 uppercase">
+                  SKRIBBL
+                </span>
+              </div>
+              <p className="text-xs text-slate-300 mt-1">
+                Doodle secret words live while your friends guess in chat for high scores!
+              </p>
+            </div>
+            <div className="mt-6 flex items-center justify-between text-xs font-semibold text-cyan-300 font-mono">
+              <span>Start Skribbl (2-10 Players)</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -481,9 +509,9 @@ export const DashboardView: React.FC = () => {
           <ArrowRight className="w-5 h-5 text-slate-400" />
         </div>
 
-        {/* Leaderboard & Achievements Preview */}
+        {/* Achievements Showcase */}
         <div 
-          onClick={() => handleNav('leaderboard')}
+          onClick={() => handleNav('achievements')}
           className="p-6 rounded-3xl bg-slate-900/80 border border-white/10 glass-card-hover cursor-pointer flex items-center justify-between"
         >
           <div className="flex items-center gap-4">
@@ -492,10 +520,10 @@ export const DashboardView: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm font-bold text-white font-['Orbitron']">
-                GLOBAL LEADERBOARDS
+                HALL OF ACHIEVEMENTS
               </h3>
               <p className="text-xs text-slate-400">
-                View top players across Daily, Weekly, and All-Time rankings.
+                Unlock badges, rare card frames, and legendary milestones.
               </p>
             </div>
           </div>

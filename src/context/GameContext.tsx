@@ -3,11 +3,13 @@ import confetti from 'canvas-confetti';
 import { 
   UserProfile, 
   GameRoom, 
+  RoomPlayer,
   GameMode, 
   CardCategory, 
   CardItem, 
   CardType, 
   SubmissionData, 
+  ChallengeSubmission,
   VoteType, 
   DailyChallenge, 
   ReportItem 
@@ -19,12 +21,14 @@ import {
   INITIAL_DAILY_CHALLENGE, 
   loadStoredReports, 
   saveStoredReports,
-  getRoomFromCatalog
+  getRoomFromCatalog,
+  saveRoomToCatalog
 } from '../services/storage';
 import { LEVELS } from '../data/levels';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { SHOP_ITEMS } from '../data/shopItems';
 import { getCardForLevel } from '../data/levelQuestions';
+import { getRandomWordChoices, generateWordHint } from '../data/skribblWords';
 import { sound } from '../services/soundEngine';
 import { realtimeSync } from '../services/supabase';
 import { livekitService, VideoParticipant } from '../services/livekit';
@@ -75,11 +79,27 @@ interface GameContextType {
     selectedLevel: number; 
     categories: CardCategory[]; 
     maxPlayers: number; 
-    turnDuration: number 
+    turnDuration: number;
+    adminName?: string;
   }) => string;
   joinRoom: (codeOrUrl: string, playerName?: string) => boolean;
   leaveRoom: () => void;
   startGame: () => void;
+  triggerSyncSpin: (targetPlayer: RoomPlayer, finalAngle: number) => void;
+  spinPlayerWheelResult: (targetPlayer: RoomPlayer) => void;
+  sendQuestionToPlayer: (type: 'truth' | 'dare', customText?: string) => void;
+  submitChallengerResponse: (
+    type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion',
+    content: string,
+    note?: string
+  ) => void;
+  markChallengeCompleted: (bonus?: boolean) => void;
+  nextRoundWheel: () => void;
+  startDrawGuessRound: () => void;
+  selectDrawGuessWord: (word: string) => void;
+  submitDrawGuess: (guess: string) => boolean;
+  syncCanvasStroke: (dataUrl: string) => void;
+  endDrawGuessRound: () => void;
   selectCardType: (type: CardType) => void;
   submitChallenge: (type: SubmissionData['type'], content: string, isPrivate: boolean) => void;
   castVote: (vote: VoteType) => void;
@@ -89,9 +109,11 @@ interface GameContextType {
   kickPlayer: (playerId: string) => void;
   submitReport: (reportedUserId: string, reportedName: string, reason: string, cardText?: string) => void;
   resolveReport: (reportId: string, action: 'resolve' | 'dismiss') => void;
-  claimDailyChallenge: () => void;
-  spinChaosWheel: () => { label: string; coins: number; xp: number; perk?: string };
-  openMysteryBox: () => { title: string; coins: number; xp: number };
+  dailyRewardsRemaining: number;
+  maxDailyRewards: number;
+  claimDailyChallenge: () => boolean;
+  spinChaosWheel: () => { label: string; coins: number; xp: number; perk?: string } | null;
+  openMysteryBox: () => { title: string; coins: number; xp: number } | null;
   toggleMute: () => void;
   toggleCamera: () => Promise<boolean>;
   toggleMic: () => Promise<boolean>;
@@ -139,7 +161,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const unsubscribe = realtimeSync.subscribeToRoom(activeRoom.code, (syncedRoom) => {
       setActiveRoom(syncedRoom);
       // Auto-navigate other players if room status transitioned to playing
-      if (syncedRoom.status === 'choosing' || syncedRoom.status === 'card_reveal' || syncedRoom.status === 'submission' || syncedRoom.status === 'voting' || syncedRoom.status === 'results' || syncedRoom.status === 'level_completed') {
+      if (syncedRoom.status !== 'waiting' && syncedRoom.status !== 'ended') {
         setCurrentView('game_room');
       }
     });
@@ -304,15 +326,21 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     categories: CardCategory[];
     maxPlayers: number;
     turnDuration: number;
+    adminName?: string;
   }): string => {
     sound.playClick();
     const code = 'TV-' + Math.floor(1000 + Math.random() * 9000);
     const chosenLevel = Math.max(1, Math.min(100, config.selectedLevel || 1));
+    const effectiveAdminName = config.adminName?.trim() || user.username || 'Host';
+
+    if (config.adminName && config.adminName.trim()) {
+      setUser(prev => ({ ...prev, username: config.adminName!.trim() }));
+    }
 
     const newRoom: GameRoom = {
       id: 'room_' + Date.now(),
       code,
-      name: config.name || `${user.username}'s Arena`,
+      name: config.name.trim() || `${effectiveAdminName}'s Room`,
       hostId: user.id,
       mode: config.mode,
       selectedLevel: chosenLevel,
@@ -329,7 +357,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       players: [
         {
           id: user.id,
-          username: user.username,
+          username: effectiveAdminName,
           avatar: user.avatar,
           frame: user.frame,
           level: user.level,
@@ -348,6 +376,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     setActiveRoom(newRoom);
+    saveRoomToCatalog(newRoom);
     realtimeSync.broadcastRoomUpdate(newRoom);
     setCurrentView('waiting_room');
     return code;
@@ -392,43 +421,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     if (!roomToJoin) {
-      // Dynamic simulated party room for testing if host is elsewhere
-      roomToJoin = {
-        id: 'room_' + Date.now(),
-        code: cleanCode,
-        name: `Cyber Arena ${cleanCode}`,
-        hostId: 'host_player_alpha',
-        mode: 'classic',
-        selectedLevel: 1,
-        categories: ['Funny', 'Friendship', 'Performance', 'Creative'],
-        maxPlayers: 6,
-        totalRounds: 5,
-        currentRound: 1,
-        turnDuration: 60,
-        status: 'waiting',
-        currentTurnPlayerId: user.id,
-        currentCard: null,
-        turnStartTime: null,
-        usedCardIds: [],
-        players: [
-          {
-            id: 'host_player_alpha',
-            username: 'NeonViper',
-            avatar: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80',
-            level: 12,
-            isHost: true,
-            isReady: true,
-            connected: true,
-            score: 0,
-            skipsRemaining: 2,
-            hasAudio: true,
-            hasVideo: false
-          }
-        ],
-        activeSubmission: null,
-        votes: {},
-        createdAt: new Date().toISOString()
-      };
+      alert(`Room "${cleanCode}" was not found. Please verify the room code or link from the host.`);
+      return false;
     }
 
     // Check player capacity
@@ -437,8 +431,15 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return false;
     }
 
+    // In multi-tab testing on the same browser, generate a distinct ID for the joining player
+    let effectivePlayerId = user.id;
+    if (roomToJoin.hostId === user.id) {
+      effectivePlayerId = 'guest_' + Math.random().toString(36).substring(2, 9);
+      setUser(prev => ({ ...prev, id: effectivePlayerId, username: joiningUsername }));
+    }
+
     // Add or update current player
-    const existingIndex = roomToJoin.players.findIndex(p => p.id === user.id);
+    const existingIndex = roomToJoin.players.findIndex(p => p.id === effectivePlayerId);
     let updatedPlayers = [...roomToJoin.players];
 
     if (existingIndex >= 0) {
@@ -450,7 +451,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       };
     } else {
       updatedPlayers.push({
-        id: user.id,
+        id: effectivePlayerId,
         username: joiningUsername,
         avatar: user.avatar,
         frame: user.frame,
@@ -471,6 +472,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
     realtimeSync.broadcastRoomUpdate(updatedRoom);
 
     if (updatedRoom.status === 'waiting') {
@@ -505,19 +507,346 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const startGame = () => {
     if (!activeRoom) return;
     sound.playSuccess();
+
+    if (activeRoom.mode === 'draw_guess') {
+      const drawer = activeRoom.players[0];
+      const choices = getRandomWordChoices(3);
+      const updatedRoom: GameRoom = {
+        ...activeRoom,
+        status: 'game_room' as any,
+        currentRound: 1,
+        drawGuessState: {
+          drawerId: drawer.id,
+          drawerName: drawer.username,
+          phase: 'word_select',
+          wordChoices: choices,
+          selectedWord: '',
+          hintText: '_ _ _ _ _',
+          currentStrokes: null,
+          roundDuration: 60,
+          roundStartedAt: Date.now(),
+          guessedPlayerIds: [],
+          guesses: []
+        }
+      };
+      setActiveRoom(updatedRoom);
+      saveRoomToCatalog(updatedRoom);
+      realtimeSync.broadcastRoomUpdate(updatedRoom);
+      setCurrentView('game_room');
+      return;
+    }
+
     const updatedRoom: GameRoom = {
       ...activeRoom,
-      status: 'choosing',
-      currentRound: 1, // Question 1 of 5
+      status: 'wheel_spin',
+      currentRound: 1,
+      giverPlayerId: activeRoom.players[0].id,
+      targetPlayerId: null,
+      displayedQuestion: null,
+      lastWinnerInfo: null,
       currentTurnPlayerId: activeRoom.players[0].id,
       currentCard: null,
       turnStartTime: Date.now(),
       votes: {},
-      activeSubmission: null
+      activeSubmission: null,
+      spinEvent: null
     };
     setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
     realtimeSync.broadcastRoomUpdate(updatedRoom);
     setCurrentView('game_room');
+  };
+
+  const triggerSyncSpin = (targetPlayer: RoomPlayer, finalAngle: number) => {
+    if (!activeRoom) return;
+    const spinEvent = {
+      isSpinning: true,
+      targetPlayerId: targetPlayer.id,
+      targetPlayerName: targetPlayer.username,
+      finalAngle,
+      startTime: Date.now(),
+      duration: 3800
+    };
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      spinEvent
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const spinPlayerWheelResult = (targetPlayer: RoomPlayer) => {
+    if (!activeRoom) return;
+    sound.playLevelUp();
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      targetPlayerId: targetPlayer.id,
+      status: 'question_select',
+      spinEvent: null
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  // --- DRAW & GUESS (SKRIBBL.IO) GAMEPLAY HANDLERS ---
+  const startDrawGuessRound = () => {
+    if (!activeRoom) return;
+    sound.playCardFlip();
+    const currentDrawerIndex = activeRoom.players.findIndex(p => p.id === activeRoom.drawGuessState?.drawerId);
+    const nextIndex = currentDrawerIndex >= 0 ? (currentDrawerIndex + 1) % activeRoom.players.length : 0;
+    const nextDrawer = activeRoom.players[nextIndex];
+    const choices = getRandomWordChoices(3);
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      currentRound: (activeRoom.currentRound % 5) + 1,
+      drawGuessState: {
+        drawerId: nextDrawer.id,
+        drawerName: nextDrawer.username,
+        phase: 'word_select',
+        wordChoices: choices,
+        selectedWord: '',
+        hintText: '_ _ _ _ _',
+        currentStrokes: null,
+        roundDuration: 60,
+        roundStartedAt: Date.now(),
+        guessedPlayerIds: [],
+        guesses: []
+      }
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const selectDrawGuessWord = (word: string) => {
+    if (!activeRoom || !activeRoom.drawGuessState) return;
+    sound.playCardFlip();
+    const hint = generateWordHint(word);
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      drawGuessState: {
+        ...activeRoom.drawGuessState,
+        selectedWord: word,
+        hintText: hint,
+        phase: 'drawing',
+        roundStartedAt: Date.now(),
+        roundDuration: 60,
+        currentStrokes: null
+      }
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const submitDrawGuess = (guessText: string): boolean => {
+    if (!activeRoom || !activeRoom.drawGuessState) return false;
+    const secret = activeRoom.drawGuessState.selectedWord.toLowerCase().trim();
+    const isCorrect = guessText.toLowerCase().trim() === secret;
+
+    let pointsToAdd = 0;
+    let updatedGuessed = [...activeRoom.drawGuessState.guessedPlayerIds];
+
+    if (isCorrect && !updatedGuessed.includes(user.id)) {
+      sound.playSuccess();
+      confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
+      pointsToAdd = Math.max(50, 100 - updatedGuessed.length * 15);
+      updatedGuessed.push(user.id);
+    }
+
+    const newGuess = {
+      id: 'guess_' + Date.now() + Math.random().toString(36).substring(2, 5),
+      playerId: user.id,
+      playerName: user.username,
+      text: isCorrect ? 'Guessed the word!' : guessText.trim(),
+      isCorrect,
+      timestamp: Date.now()
+    };
+
+    // Award points
+    const updatedPlayers = activeRoom.players.map(p => {
+      if (p.id === user.id && isCorrect) {
+        return { ...p, score: p.score + pointsToAdd };
+      }
+      if (p.id === activeRoom.drawGuessState?.drawerId && isCorrect) {
+        return { ...p, score: p.score + 25 }; // Bonus to drawer for good drawing
+      }
+      return p;
+    });
+
+    const allGuessed = updatedGuessed.length >= activeRoom.players.length - 1;
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      players: updatedPlayers,
+      drawGuessState: {
+        ...activeRoom.drawGuessState,
+        guesses: [...activeRoom.drawGuessState.guesses, newGuess],
+        guessedPlayerIds: updatedGuessed,
+        phase: allGuessed ? 'round_end' : activeRoom.drawGuessState.phase
+      }
+    };
+
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+    return isCorrect;
+  };
+
+  const syncCanvasStroke = (dataUrl: string) => {
+    if (!activeRoom || !activeRoom.drawGuessState) return;
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      drawGuessState: {
+        ...activeRoom.drawGuessState,
+        currentStrokes: dataUrl
+      }
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const endDrawGuessRound = () => {
+    if (!activeRoom || !activeRoom.drawGuessState) return;
+    sound.playLevelUp();
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      drawGuessState: {
+        ...activeRoom.drawGuessState,
+        phase: 'round_end'
+      }
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const sendQuestionToPlayer = (type: 'truth' | 'dare', customText?: string) => {
+    if (!activeRoom || !activeRoom.targetPlayerId) return;
+    sound.playCardFlip();
+    const giver = activeRoom.players.find(p => p.id === activeRoom.giverPlayerId) || activeRoom.players[0];
+    const target = activeRoom.players.find(p => p.id === activeRoom.targetPlayerId) || activeRoom.players[1] || activeRoom.players[0];
+
+    const card = getCardForLevel(activeRoom.selectedLevel, activeRoom.currentRound, type);
+    const text = customText?.trim() || card.description;
+
+    const displayedQuestion = {
+      id: card.id,
+      type,
+      text,
+      giverName: giver.username,
+      targetName: target.username,
+      giverId: giver.id,
+      targetId: target.id,
+      points: type === 'dare' ? 50 : 35
+    };
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      currentCard: card,
+      displayedQuestion,
+      submittedAnswer: null,
+      status: 'answering',
+      turnStartTime: Date.now()
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const submitChallengerResponse = (
+    type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion',
+    content: string,
+    note?: string
+  ) => {
+    if (!activeRoom || !activeRoom.displayedQuestion) return;
+    sound.playSuccess();
+    confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
+
+    const submission: ChallengeSubmission = {
+      playerId: user.id,
+      playerName: user.username || 'Challenger',
+      type,
+      content,
+      note,
+      submittedAt: Date.now()
+    };
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      submittedAnswer: submission
+    };
+    setActiveRoom(updatedRoom);
+    saveRoomToCatalog(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const markChallengeCompleted = (bonus: boolean = false) => {
+    if (!activeRoom || !activeRoom.displayedQuestion) return;
+    sound.playSuccess();
+    confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+
+    const points = activeRoom.displayedQuestion.points + (bonus ? 25 : 0);
+    const targetId = activeRoom.displayedQuestion.targetId;
+    const giverId = activeRoom.displayedQuestion.giverId;
+
+    // Award points to answering challenger (+50 pts) and question giver (+25 pts)
+    const updatedPlayers = activeRoom.players.map(p => {
+      if (p.id === targetId) {
+        return { ...p, score: p.score + points };
+      }
+      if (p.id === giverId) {
+        return { ...p, score: p.score + 25 };
+      }
+      return p;
+    });
+
+    if (user.id === targetId || user.id === giverId) {
+      addCoins(user.id === targetId ? 30 : 15);
+      addXP(user.id === targetId ? 40 : 20);
+    }
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      players: updatedPlayers,
+      lastWinnerInfo: {
+        targetName: activeRoom.displayedQuestion.targetName,
+        giverName: activeRoom.displayedQuestion.giverName,
+        pointsEarned: points,
+        challengeType: activeRoom.displayedQuestion.type
+      },
+      status: 'results'
+    };
+
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const nextRoundWheel = () => {
+    if (!activeRoom) return;
+    sound.playClick();
+    const currentGiverIndex = activeRoom.players.findIndex(p => p.id === activeRoom.giverPlayerId);
+    const nextGiverIndex = (currentGiverIndex + 1) % activeRoom.players.length;
+    const nextGiver = activeRoom.players[nextGiverIndex];
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      currentRound: (activeRoom.currentRound % 5) + 1,
+      giverPlayerId: nextGiver.id,
+      targetPlayerId: null,
+      displayedQuestion: null,
+      submittedAnswer: null,
+      spinEvent: null,
+      status: 'wheel_spin'
+    };
+
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
   // Draws distinct card for Level & Question
@@ -757,16 +1086,44 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setReports(prev => prev.map(r => r.id === reportId ? { ...r, status: action === 'resolve' ? 'resolved' : 'dismissed' } : r));
   };
 
-  const claimDailyChallenge = () => {
-    if (dailyChallenge.claimed) return;
+  const MAX_DAILY_REWARDS = 2;
+  const todayStr = new Date().toISOString().split('T')[0];
+  const isNewRewardDay = user.lastRewardDate !== todayStr;
+  const dailyRewardsClaimed = isNewRewardDay ? 0 : (user.dailyRewardsClaimedCount || 0);
+  const dailyRewardsRemaining = Math.max(0, MAX_DAILY_REWARDS - dailyRewardsClaimed);
+
+  const registerDailyRewardUse = () => {
+    setUser(prev => {
+      const isDayNew = prev.lastRewardDate !== todayStr;
+      const count = isDayNew ? 1 : (prev.dailyRewardsClaimedCount || 0) + 1;
+      return {
+        ...prev,
+        lastRewardDate: todayStr,
+        dailyRewardsClaimedCount: count
+      };
+    });
+  };
+
+  const claimDailyChallenge = (): boolean => {
+    if (dailyChallenge.claimed) return false;
+    if (dailyRewardsRemaining <= 0) {
+      alert("Daily reward limit reached! You have already claimed your maximum of 2 rewards for today. Come back tomorrow!");
+      return false;
+    }
     sound.playSuccess();
     confetti({ particleCount: 80, spread: 70 });
     addCoins(dailyChallenge.rewardCoins);
     addXP(dailyChallenge.rewardXp);
     setDailyChallenge(prev => ({ ...prev, claimed: true, completed: true }));
+    registerDailyRewardUse();
+    return true;
   };
 
   const spinChaosWheel = () => {
+    if (dailyRewardsRemaining <= 0) {
+      alert("Daily reward limit reached! You have already claimed your maximum of 2 rewards for today. Come back tomorrow!");
+      return null;
+    }
     sound.playWheelTick();
     const outcomes = [
       { label: '50 Bonus Coins', coins: 50, xp: 20 },
@@ -779,10 +1136,15 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const prize = outcomes[Math.floor(Math.random() * outcomes.length)];
     if (prize.coins) addCoins(prize.coins);
     if (prize.xp) addXP(prize.xp);
+    registerDailyRewardUse();
     return prize;
   };
 
   const openMysteryBox = () => {
+    if (dailyRewardsRemaining <= 0) {
+      alert("Daily reward limit reached! You have already claimed your maximum of 2 rewards for today. Come back tomorrow!");
+      return null;
+    }
     sound.playSuccess();
     const rewards = [
       { title: 'Neon Starlight Pack', coins: 120, xp: 150 },
@@ -792,6 +1154,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const prize = rewards[Math.floor(Math.random() * rewards.length)];
     addCoins(prize.coins);
     addXP(prize.xp);
+    registerDailyRewardUse();
     return prize;
   };
 
@@ -822,6 +1185,17 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         joinRoom,
         leaveRoom,
         startGame,
+        triggerSyncSpin,
+        spinPlayerWheelResult,
+        sendQuestionToPlayer,
+        submitChallengerResponse,
+        markChallengeCompleted,
+        nextRoundWheel,
+        startDrawGuessRound,
+        selectDrawGuessWord,
+        submitDrawGuess,
+        syncCanvasStroke,
+        endDrawGuessRound,
         selectCardType,
         submitChallenge,
         castVote,
@@ -831,6 +1205,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         kickPlayer,
         submitReport,
         resolveReport,
+        dailyRewardsRemaining,
+        maxDailyRewards: MAX_DAILY_REWARDS,
         claimDailyChallenge,
         spinChaosWheel,
         openMysteryBox,

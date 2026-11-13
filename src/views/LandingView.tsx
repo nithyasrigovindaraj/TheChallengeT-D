@@ -1,20 +1,18 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Zap, 
   Flame, 
   Heart, 
   Users, 
-  Swords, 
-  Dice5, 
-  Timer, 
-  Layers, 
+  Sparkles, 
   ArrowRight, 
-  ShieldCheck, 
   Video, 
-  Sparkles,
-  Trophy,
-  Play,
-  Film
+  ShieldCheck,
+  Disc,
+  Send,
+  HelpCircle,
+  Layers,
+  Award
 } from 'lucide-react';
 import { useGame, ViewType } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
@@ -22,213 +20,175 @@ import { sound } from '../services/soundEngine';
 export const LandingView: React.FC = () => {
   const { setCurrentView } = useGame();
 
+  // Typewriter effect state in infinite repeat mode
+  const captions = [
+    "Dare to be honest. Ready to be wild?",
+    "100 Levels. 100 Truths. 100 Dares.",
+    "Put your squad on the hot seat.",
+    "Unlimited memories. Zero boring moments."
+  ];
+
+  const [captionIndex, setCaptionIndex] = useState(0);
+  const [displayText, setDisplayText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentFullText = captions[captionIndex];
+    let typingSpeed = isDeleting ? 30 : 60;
+
+    if (!isDeleting && displayText === currentFullText) {
+      // Pause at full text before deleting
+      const pauseTimer = setTimeout(() => {
+        setIsDeleting(true);
+      }, 2400);
+      return () => clearTimeout(pauseTimer);
+    }
+
+    if (isDeleting && displayText === '') {
+      // Transition to next caption in repeat mode
+      setIsDeleting(false);
+      setCaptionIndex((prev) => (prev + 1) % captions.length);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setDisplayText(prev => {
+        if (isDeleting) {
+          return currentFullText.substring(0, prev.length - 1);
+        } else {
+          return currentFullText.substring(0, prev.length + 1);
+        }
+      });
+    }, typingSpeed);
+
+    return () => clearTimeout(timer);
+  }, [displayText, isDeleting, captionIndex]);
+
   const handleAction = (view: ViewType) => {
     sound.playClick();
     setCurrentView(view);
   };
 
-  const gameModes = [
-    {
-      title: 'Classic Mode',
-      desc: 'Take turns choosing Truth or Dare in the classic party format.',
-      icon: <Flame className="w-6 h-6 text-amber-400" />,
-      color: 'from-amber-500/20 to-orange-500/20 border-amber-500/30'
-    },
-    {
-      title: 'Couple Mode',
-      desc: 'Deep romantic questions, first kiss memories, and mutual appreciation.',
-      icon: <Heart className="w-6 h-6 text-pink-400" />,
-      color: 'from-pink-500/20 to-rose-500/20 border-pink-500/30'
-    },
-    {
-      title: 'Squad Mode',
-      desc: 'Group challenges, collaborative missions, and room-wide voting.',
-      icon: <Users className="w-6 h-6 text-cyan-400" />,
-      color: 'from-cyan-500/20 to-blue-500/20 border-cyan-500/30'
-    },
-    {
-      title: '1 vs 1 Battle',
-      desc: 'Two players duel simultaneously on the exact same challenge.',
-      icon: <Swords className="w-6 h-6 text-purple-400" />,
-      color: 'from-purple-500/20 to-indigo-500/20 border-purple-500/30'
-    },
-    {
-      title: 'Mystery Mode',
-      desc: 'Sudden chaos modifiers, random twists, and secret missions.',
-      icon: <Dice5 className="w-6 h-6 text-fuchsia-400" />,
-      color: 'from-fuchsia-500/20 to-pink-500/20 border-fuchsia-500/30'
-    },
-    {
-      title: 'Quick Play',
-      desc: 'Fast-paced 5 rounds with 30s timers for high-octane gaming sessions.',
-      icon: <Timer className="w-6 h-6 text-emerald-400" />,
-      color: 'from-emerald-500/20 to-teal-500/20 border-emerald-500/30'
-    }
-  ];
-
   return (
-    <div className="relative z-10 flex flex-col items-center">
+    <div className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden px-4 sm:px-6 lg:px-8 pt-8 pb-20 select-none">
+      
+      {/* 1. Background Video of Players with Controlled Opacity & Dark Gradient Overlay (Requirement #4) */}
+      <video
+        src="/intro.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="fixed inset-0 w-full h-full object-cover pointer-events-none opacity-20 transition-opacity"
+      />
+      <div className="fixed inset-0 bg-gradient-to-b from-[#07040D]/90 via-[#0B0716]/85 to-[#07040D]/95 backdrop-blur-[2px] pointer-events-none" />
+
+      {/* Ambient Iridescent Fluid Mesh Orbs */}
+      <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-cyan-500/15 to-purple-600/15 rounded-full blur-[140px] pointer-events-none animate-float" />
+      <div className="absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-gradient-to-br from-pink-500/15 to-violet-600/15 rounded-full blur-[140px] pointer-events-none animate-float" style={{ animationDelay: '2s' }} />
+
       {/* Hero Section */}
-      <section className="relative w-full max-w-7xl mx-auto px-4 pt-16 pb-20 flex flex-col items-center text-center">
-        {/* Futuristic Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold tracking-wider uppercase mb-6 animate-pulse">
-          <Sparkles className="w-4 h-4 text-cyan-400" />
-          <span>The Next Generation Multiplayer Social Party Game</span>
+      <section className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center pt-8 sm:pt-14 pb-12">
+        
+        {/* Subtle Frosted Capsule Badge */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full backdrop-blur-2xl bg-white/[0.06] border border-white/[0.12] text-white/90 text-xs font-medium tracking-wide shadow-sm mb-6 animate-fadeIn">
+          <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+          <span>The Live Multiplayer Social Party Game</span>
         </div>
 
-        {/* Hero Title */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-['Orbitron'] tracking-tight max-w-5xl leading-tight">
-          <span className="text-white">UNLEASH THE </span>
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400">
-            TRUTHVERSE
-          </span>
-        </h1>
+        {/* Dynamic Typewriter Headline (Repeat Mode, Perfectly Fitted) */}
+        <div className="min-h-[96px] sm:min-h-[120px] flex items-center justify-center max-w-4xl px-2">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-tight">
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-100 to-pink-200">
+              {displayText}
+            </span>
+            <span className="inline-block w-1.5 h-8 sm:h-12 ml-1 bg-cyan-400 animate-pulse align-middle" />
+          </h1>
+        </div>
 
-        {/* Tagline */}
-        <p className="mt-4 text-base sm:text-xl text-slate-300 font-medium max-w-2xl font-['Rajdhani'] tracking-wide">
-          "100 Levels. 100 Truths. 100 Dares. Unlimited Memories."
+        {/* Sub-headline */}
+        <p className="mt-4 text-sm sm:text-base text-slate-300/90 max-w-2xl font-normal leading-relaxed animate-fadeIn" style={{ animationDelay: '150ms' }}>
+          Connect with friends in a private room. Spin the hot seat wheel to choose who answers, beam questions digitally to their screen, and verify completion in real time.
         </p>
 
-        <p className="mt-2 text-xs sm:text-sm text-slate-400 max-w-xl">
-          Connect with friends, partners, and squads in real-time. Experience integrated video calls, interactive neon drawings, voice submissions, the Chaos Wheel, and 100 progressive levels.
-        </p>
-
-        {/* Primary CTA Buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <button
-            onClick={() => handleAction('login')}
-            className="px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-black font-['Orbitron'] text-sm tracking-wider shadow-glow-neon hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
-          >
-            <Zap className="w-5 h-5 text-amber-300" />
-            <span>PLAY NOW</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-
+        {/* Apple-style Frosted Glass CTA Buttons */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4 animate-fadeIn" style={{ animationDelay: '300ms' }}>
           <button
             onClick={() => handleAction('create_room')}
-            className="px-6 py-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 font-bold font-['Orbitron'] text-sm tracking-wider hover:border-cyan-400 hover:shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all flex items-center gap-2"
+            className="group px-7 py-3.5 rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 hover:from-cyan-300 hover:to-pink-400 text-slate-950 font-bold text-sm tracking-wide shadow-[0_4px_24px_rgba(0,245,212,0.4)] hover:shadow-[0_6px_30px_rgba(255,0,127,0.5)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
           >
-            <Users className="w-5 h-5" />
-            <span>CREATE PRIVATE ROOM</span>
+            <Zap className="w-4 h-4 fill-slate-950 text-slate-950" />
+            <span>Create Private Room</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </button>
 
           <button
-            onClick={() => handleAction('intro')}
-            className="px-6 py-4 rounded-2xl bg-gradient-to-r from-pink-500/20 to-purple-600/20 hover:from-pink-500/30 hover:to-purple-600/30 text-pink-300 border border-pink-500/40 font-bold font-['Orbitron'] text-sm tracking-wider hover:border-pink-400 hover:shadow-[0_0_20px_rgba(255,0,127,0.3)] transition-all flex items-center gap-2"
+            onClick={() => handleAction('join_room')}
+            className="px-6 py-3.5 rounded-full backdrop-blur-2xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.15] hover:border-white/[0.3] font-medium text-sm tracking-wide shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
           >
-            <Film className="w-5 h-5 text-cyan-300" />
-            <span>WATCH INTRO (10s)</span>
+            <Users className="w-4 h-4 text-cyan-300" />
+            <span>Join with Code</span>
           </button>
         </div>
 
-        {/* Cinematic Video Showcase Card matching video aesthetics */}
-        <div 
-          onClick={() => handleAction('intro')}
-          className="mt-12 relative w-full max-w-2xl rounded-3xl overflow-hidden border-2 border-cyan-400/40 bg-slate-950/80 shadow-[0_0_40px_rgba(0,245,212,0.25)] cursor-pointer group hover:scale-[1.01] transition-all"
-        >
-          <img 
-            src="/intro-poster.jpg" 
-            alt="Truthverse Cinematic Preview" 
-            className="w-full aspect-video object-cover opacity-85 group-hover:opacity-100 transition-opacity"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0716] via-transparent to-transparent" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-cyan-400 to-pink-500 p-1 shadow-[0_0_30px_rgba(0,245,212,0.7)] group-hover:scale-110 transition-transform">
-              <div className="w-full h-full bg-[#0B0716] rounded-full flex items-center justify-center">
-                <Play className="w-8 h-8 text-cyan-300 fill-cyan-300 translate-x-0.5" />
-              </div>
-            </div>
-          </div>
-          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs font-mono">
-            <span className="px-3 py-1 rounded-full bg-slate-950/80 border border-cyan-500/40 text-cyan-300 font-bold flex items-center gap-1.5">
-              <Film className="w-3.5 h-3.5 text-pink-400" />
-              OFFICIAL 3D INTRO CINEMATIC
-            </span>
-            <span className="text-purple-300 font-bold bg-[#0B0716]/90 px-3 py-1 rounded-full border border-purple-500/30">
-              Click to Experience (10s)
-            </span>
-          </div>
-        </div>
-
-        {/* Feature Pills */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400 font-mono">
-          <span className="flex items-center gap-1.5">
-            <Video className="w-4 h-4 text-cyan-400" /> LiveKit Video & Audio
+        {/* Feature Highlights Pills */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300 font-medium">
+          <span className="flex items-center gap-1.5 backdrop-blur-md bg-white/[0.04] px-4 py-2 rounded-full border border-white/[0.1]">
+            <Disc className="w-3.5 h-3.5 text-cyan-400" /> In-Game Spin Wheel
           </span>
-          <span className="flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-purple-400" /> 100 Level System
+          <span className="flex items-center gap-1.5 backdrop-blur-md bg-white/[0.04] px-4 py-2 rounded-full border border-white/[0.1]">
+            <Send className="w-3.5 h-3.5 text-purple-400" /> Digital Question Beaming
           </span>
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" /> 2 Free Skips & Consent Safe
+          <span className="flex items-center gap-1.5 backdrop-blur-md bg-white/[0.04] px-4 py-2 rounded-full border border-white/[0.1]">
+            <Video className="w-3.5 h-3.5 text-pink-400" /> Built-in Live Video
           </span>
-          <span className="flex items-center gap-1.5">
-            <Trophy className="w-4 h-4 text-amber-400" /> Realtime Leaderboards
+          <span className="flex items-center gap-1.5 backdrop-blur-md bg-white/[0.04] px-4 py-2 rounded-full border border-white/[0.1]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> 2 Free Skips & Consent Safe
           </span>
         </div>
-      </section>
 
-      {/* 6 Game Modes Showcase */}
-      <section className="w-full max-w-7xl mx-auto px-4 py-12">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl sm:text-3xl font-black font-['Orbitron'] text-white">
-            SIX ICONIC GAME MODES
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Tailored experiences for every gathering, romance, and fierce duel.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {gameModes.map((mode, idx) => (
-            <div
-              key={idx}
-              className={`p-6 rounded-3xl bg-slate-900/60 backdrop-blur-xl border ${mode.color} glass-card-hover text-left flex flex-col justify-between`}
-            >
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-slate-800/80 border border-white/10 flex items-center justify-center mb-4">
-                  {mode.icon}
-                </div>
-                <h3 className="text-lg font-bold text-white font-['Orbitron'] mb-2">
-                  {mode.title}
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {mode.desc}
-                </p>
-              </div>
-
-              <button
-                onClick={() => handleAction('create_room')}
-                className="mt-6 text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 group font-mono"
-              >
-                <span>Launch Mode</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 100 Level Progression Teaser */}
-      <section className="w-full max-w-7xl mx-auto px-4 py-16">
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-purple-950/60 via-slate-900/80 to-cyan-950/60 border border-purple-500/30 text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+        {/* Apple-Style Frosted Feature Cards (No homepage wheel - strictly in-game!) */}
+        <div className="mt-14 w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6 animate-fadeIn">
           
-          <h2 className="text-2xl sm:text-4xl font-black font-['Orbitron'] text-white mb-3">
-            CONQUER 100 LEVELS ACROSS 10 ZONES
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto mb-8">
-            From the Newbie Zone to the Legendary Zone. Answer truths, complete dares, unlock cyberpunk cosmetics, and claim the Ultimate Truthverse Champion Crown at Level 100.
-          </p>
+          <div className="p-6 rounded-3xl backdrop-blur-3xl bg-white/[0.04] border border-white/[0.1] shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-left space-y-3 hover:border-cyan-400/40 transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-cyan-400/10 border border-cyan-400/30 text-cyan-300 flex items-center justify-center">
+              <Disc className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-white tracking-tight">
+              In-Game Spin Wheel
+            </h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Inside your private match, the animated physics wheel spins between connected players to decide who faces the hot seat each round.
+            </p>
+          </div>
 
-          <button
-            onClick={() => handleAction('levels')}
-            className="px-6 py-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold font-['Orbitron'] text-xs tracking-wider shadow-lg shadow-cyan-500/30 transition-all"
-          >
-            EXPLORE 100 LEVELS MAP
-          </button>
+          <div className="p-6 rounded-3xl backdrop-blur-3xl bg-white/[0.04] border border-white/[0.1] shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-left space-y-3 hover:border-purple-400/40 transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-300 flex items-center justify-center">
+              <Send className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-white tracking-tight">
+              Digital Question Beaming
+            </h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              The question giver chooses a level Truth or Dare or types a custom test. The challenge is instantly displayed on everyone's screen.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-3xl backdrop-blur-3xl bg-white/[0.04] border border-white/[0.1] shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-left space-y-3 hover:border-pink-400/40 transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-pink-500/10 border border-pink-500/30 text-pink-300 flex items-center justify-center">
+              <Award className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-white tracking-tight">
+              One-Click Verification
+            </h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Once the challenger completes the dare or answers truthfully, the question giver clicks the Completed button to award points!
+            </p>
+          </div>
+
         </div>
+
       </section>
     </div>
   );
 };
-

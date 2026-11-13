@@ -21,7 +21,7 @@ const SEGMENTS = [
 ];
 
 export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClose }) => {
-  const { addCoins, addXP } = useGame();
+  const { dailyRewardsRemaining, maxDailyRewards, spinChaosWheel } = useGame();
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [wonPrize, setWonPrize] = useState<(typeof SEGMENTS)[0] | null>(null);
@@ -30,6 +30,11 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClos
 
   const handleSpin = () => {
     if (isSpinning) return;
+    if (dailyRewardsRemaining <= 0) {
+      alert("Daily reward limit reached! You have used your maximum of 2 daily claims for today. Come back tomorrow!");
+      return;
+    }
+
     setIsSpinning(true);
     setWonPrize(null);
     sound.playWheelTick();
@@ -54,8 +59,8 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClos
       const prize = SEGMENTS[selectedIndex];
       setWonPrize(prize);
 
-      if (prize.coins > 0) addCoins(prize.coins);
-      if (prize.xp > 0) addXP(prize.xp);
+      // Record daily reward claim in central engine
+      spinChaosWheel();
 
       sound.playSuccess();
       confetti({
@@ -161,17 +166,32 @@ export const ChaosWheelModal: React.FC<ChaosWheelModalProps> = ({ isOpen, onClos
           </div>
         )}
 
+        {/* Daily Limit Badge */}
+        <div className="mt-4 flex items-center justify-center gap-2">
+          <span className={`px-3 py-1 rounded-full text-xs font-mono font-medium border ${
+            dailyRewardsRemaining > 0
+              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+              : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+          }`}>
+            Daily Claims Left: {dailyRewardsRemaining}/{maxDailyRewards}
+          </span>
+        </div>
+
         {/* Spin CTA Button */}
         <button
           onClick={handleSpin}
-          disabled={isSpinning}
-          className={`mt-6 w-full py-3.5 rounded-2xl font-bold font-['Orbitron'] text-sm tracking-wider uppercase transition-all shadow-lg ${
-            isSpinning
+          disabled={isSpinning || dailyRewardsRemaining <= 0}
+          className={`mt-4 w-full py-3.5 rounded-2xl font-bold font-['Orbitron'] text-sm tracking-wider uppercase transition-all shadow-lg ${
+            isSpinning || dailyRewardsRemaining <= 0
               ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
               : 'bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white shadow-purple-500/30 hover:scale-[1.02] active:scale-[0.98]'
           }`}
         >
-          {isSpinning ? 'SPINNING THE COSMOS...' : 'SPIN THE WHEEL'}
+          {isSpinning 
+            ? 'SPINNING THE COSMOS...' 
+            : dailyRewardsRemaining <= 0 
+              ? 'DAILY LIMIT REACHED (2/2 CLAIMED)' 
+              : 'SPIN THE WHEEL'}
         </button>
       </div>
     </div>

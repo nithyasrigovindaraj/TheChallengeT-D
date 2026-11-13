@@ -7,8 +7,8 @@ const ROOMS_LIST_KEY = 'truthverse_rooms_catalog';
 
 export const INITIAL_USER: UserProfile = {
   id: 'user_' + Math.random().toString(36).substring(2, 9),
-  username: 'CyberPilot',
-  email: 'pilot@truthverse.io',
+  username: '',
+  email: '',
   avatar: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=150&auto=format&fit=crop&q=80',
   frame: 'border-cyan-400 shadow-[0_0_15px_#22d3ee]',
   level: 1,
@@ -91,6 +91,9 @@ export function loadStoredUser(): UserProfile {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      if (parsed.username === 'CyberPilot') {
+        parsed.username = '';
+      }
       // Ensure user role is 'user'
       return { ...parsed, role: 'user', completedLevels: parsed.completedLevels || [1] };
     }

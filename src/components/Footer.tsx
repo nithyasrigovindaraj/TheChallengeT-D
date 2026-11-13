@@ -49,14 +49,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Quick Links */}
-        <div className="flex items-center gap-4 text-slate-400 font-mono text-xs">
-          <button 
-            onClick={() => handleNav('intro')} 
-            className="hover:text-pink-400 transition-colors flex items-center gap-1"
-          >
-            <Film className="w-3 h-3 text-pink-400" />
-            <span>Watch Intro</span>
-          </button>
+        <div className="flex items-center gap-5 text-slate-400 text-xs">
           <button 
             onClick={() => handleNav('settings')} 
             className="hover:text-cyan-400 transition-colors"

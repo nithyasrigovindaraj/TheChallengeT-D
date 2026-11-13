@@ -6,48 +6,57 @@ import {
   SkipForward, 
   Award, 
   Check, 
-  X, 
   Sparkles, 
   Mic, 
   Video, 
-  Lock, 
-  Eye, 
   Crown, 
   LogOut, 
   Flag,
   ArrowRight,
-  Layers,
-  CheckCircle2
+  Send,
+  Copy,
+  CheckCircle2,
+  Share2
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { VideoGrid } from '../components/VideoGrid';
 import { DrawingCanvas } from '../components/DrawingCanvas';
 import { ReportModal } from '../components/ReportModal';
+import { PlayerSpinWheel } from '../components/PlayerSpinWheel';
+import { DrawAndGuessArena } from '../components/DrawAndGuessArena';
+import { getCardForLevel } from '../data/levelQuestions';
 import { sound } from '../services/soundEngine';
-import { CardType, SubmissionType, VoteType } from '../types/game';
+import { SubmissionType } from '../types/game';
 
 export const GameRoomView: React.FC = () => {
   const {
     user,
     activeRoom,
-    selectCardType,
-    submitChallenge,
-    castVote,
-    skipTurn,
-    nextTurn,
+    triggerSyncSpin,
+    spinPlayerWheelResult,
+    sendQuestionToPlayer,
+    submitChallengerResponse,
+    markChallengeCompleted,
+    nextRoundWheel,
     advanceToNextLevel,
+    skipTurn,
     leaveRoom,
     setCurrentView
   } = useGame();
 
-  // Submissions state
-  const [textAnswer, setTextAnswer] = useState('');
-  const [isPrivateAnswer, setIsPrivateAnswer] = useState(false);
-  const [selectedDareTab, setSelectedDareTab] = useState<'drawing' | 'voice' | 'photo' | 'complete'>('complete');
+  // Custom question writing state for Question Giver
+  const [customQuestion, setCustomQuestion] = useState('');
+  const [activeChoiceTab, setActiveChoiceTab] = useState<'suggested' | 'custom'>('suggested');
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  // Challenger submission states
+  const [truthAnswerText, setTruthAnswerText] = useState('');
+  const [selectedDareProofTab, setSelectedDareProofTab] = useState<'live' | 'photo' | 'draw' | 'audio'>('live');
+  const [dareLiveNote, setDareLiveNote] = useState('');
+  const [attachedPhotoProof, setAttachedPhotoProof] = useState<string | null>(null);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
   const [isRecordingAudio, setIsRecordingAudio] = useState(false);
   const [audioTimer, setAudioTimer] = useState(0);
-  const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
 
   // Modals & UI states
@@ -83,15 +92,15 @@ export const GameRoomView: React.FC = () => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [activeRoom?.status, activeRoom?.currentTurnPlayerId, activeRoom?.currentRound]);
+  }, [activeRoom?.status, activeRoom?.targetPlayerId, activeRoom?.currentRound]);
 
   if (!activeRoom) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-4">
-        <p className="text-slate-400 mb-4">No active room session in progress.</p>
+        <p className="text-slate-400 mb-4 font-['Plus_Jakarta_Sans']">No active room session in progress.</p>
         <button
           onClick={() => setCurrentView('dashboard')}
-          className="px-6 py-2.5 rounded-xl bg-purple-600 text-white font-['Orbitron'] text-xs font-bold"
+          className="px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs tracking-wider border border-white/20 transition-all"
         >
           Return to Dashboard
         </button>
@@ -99,13 +108,33 @@ export const GameRoomView: React.FC = () => {
     );
   }
 
-  const isCurrentTurn = activeRoom.currentTurnPlayerId === user.id;
-  const currentTurnPlayer = activeRoom.players.find(p => p.id === activeRoom.currentTurnPlayerId) || activeRoom.players[0];
-  const userSkipsLeft = activeRoom.players.find(p => p.id === user.id)?.skipsRemaining ?? 2;
-  const userHasVoted = Boolean(activeRoom.votes[user.id]);
-  const isHost = activeRoom.hostId === user.id;
+  // Draw & Guess (Skribbl.io Mode) View
+  if (activeRoom.mode === 'draw_guess') {
+    return <DrawAndGuessArena />;
+  }
 
-  // Voice recording handlers using MediaRecorder API
+  // Identify roles
+  const giverPlayer = activeRoom.players.find(p => p.id === activeRoom.giverPlayerId) || activeRoom.players[0];
+  const targetPlayer = activeRoom.players.find(p => p.id === activeRoom.targetPlayerId) || activeRoom.players[1] || activeRoom.players[0];
+  const isGiver = user.id === activeRoom.giverPlayerId || (activeRoom.hostId === user.id && !activeRoom.players.some(p => p.id === activeRoom.giverPlayerId));
+  const isTarget = user.id === activeRoom.targetPlayerId;
+  const isHost = activeRoom.hostId === user.id;
+  const userSkipsLeft = activeRoom.players.find(p => p.id === user.id)?.skipsRemaining ?? 2;
+
+  // Level & Round questions
+  const suggestedTruth = getCardForLevel(activeRoom.selectedLevel || 1, activeRoom.currentRound || 1, 'truth');
+  const suggestedDare = getCardForLevel(activeRoom.selectedLevel || 1, activeRoom.currentRound || 1, 'dare');
+
+  // Copy invitation link
+  const copyRoomLink = () => {
+    sound.playClick();
+    const shareUrl = `${window.location.origin}/join/${activeRoom.code}`;
+    navigator.clipboard.writeText(shareUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2500);
+  };
+
+  // Voice recording handlers
   const startVoiceRecording = async () => {
     sound.playClick();
     try {
@@ -140,547 +169,685 @@ export const GameRoomView: React.FC = () => {
     }
   };
 
-  // Submit Truth
-  const handleTruthSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!textAnswer.trim() && !recordedAudioUrl) {
-      alert("Please provide either a text answer or recorded audio message.");
-      return;
-    }
-    submitChallenge(
-      recordedAudioUrl ? 'voice' : 'text',
-      recordedAudioUrl || textAnswer.trim(),
-      isPrivateAnswer
-    );
-    setTextAnswer('');
-    setRecordedAudioUrl(null);
-  };
-
-  // Submit Dare
-  const handleDareSubmit = (type: SubmissionType, content: string = 'completed') => {
-    submitChallenge(type, content, false);
-    setAttachedImage(null);
-    setRecordedAudioUrl(null);
-  };
-
   return (
-    <div className="relative z-10 w-full max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div className="relative z-10 w-full max-w-5xl mx-auto px-4 py-4 space-y-6 animate-fadeIn">
       
-      {/* 1. Game HUD Header with Level & Question 1 to 5 status */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-slate-900/80 border border-purple-500/30 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-4">
+      {/* 1. Sleek Apple-Style Frosted Capsule Dock (HUD) */}
+      <div className="p-3.5 sm:p-4 rounded-3xl backdrop-blur-2xl bg-white/[0.04] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex flex-wrap items-center justify-between gap-3">
         
-        {/* Level & Question Progress */}
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-pink-600 to-cyan-500 p-0.5 shadow-glow-purple">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex flex-col items-center justify-center font-['Orbitron']">
-              <span className="text-[9px] text-cyan-400 font-bold leading-none">LVL</span>
-              <span className="text-sm font-black text-white leading-tight">{activeRoom.selectedLevel || 1}</span>
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-black font-['Orbitron'] text-white">
-                QUESTION {activeRoom.currentRound} OF 5
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                {activeRoom.mode}
-              </span>
-            </div>
-            
-            {/* 5-Question Progress Dots */}
-            <div className="flex items-center gap-1.5 mt-1.5">
-              {[1, 2, 3, 4, 5].map((q) => (
-                <div
-                  key={q}
-                  className={`h-1.5 rounded-full transition-all ${
-                    q < activeRoom.currentRound
-                      ? 'w-5 bg-emerald-400'
-                      : q === activeRoom.currentRound
-                      ? 'w-7 bg-cyan-400 shadow-[0_0_8px_#22d3ee]'
-                      : 'w-3 bg-slate-800'
-                  }`}
-                  title={`Question ${q} of 5`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Room Code & Copy Link Pill */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={copyRoomLink}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs font-mono font-medium transition-all group"
+            title="Click to copy invite link"
+          >
+            <Share2 className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
+            <span>ROOM #{activeRoom.code}</span>
+            {copiedLink ? (
+              <span className="text-[10px] text-emerald-400 font-bold">COPIED!</span>
+            ) : (
+              <Copy className="w-3 h-3 text-slate-400 group-hover:text-white" />
+            )}
+          </button>
 
-        {/* Turn Timer Clock */}
-        <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-slate-950 border border-white/10 font-mono text-xs">
-          <Clock className={`w-4 h-4 ${timeLeft <= 10 ? 'text-rose-400 animate-spin' : 'text-cyan-400'}`} />
-          <span className={`font-bold ${timeLeft <= 10 ? 'text-rose-400' : 'text-white'}`}>
-            00:{timeLeft < 10 ? `0${timeLeft}` : timeLeft}
+          <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase bg-purple-500/10 text-purple-300 border border-purple-500/20">
+            {activeRoom.mode}
           </span>
         </div>
 
-        {/* Current Turn Badge */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <img
-              src={currentTurnPlayer.avatar}
-              alt={currentTurnPlayer.username}
-              className="w-8 h-8 rounded-full object-cover border border-cyan-400"
-            />
-            <div className="text-left">
-              <span className="block text-[9px] text-slate-500 font-mono uppercase">
-                {isCurrentTurn ? "YOUR TURN" : "CURRENT TURN"}
-              </span>
-              <span className="text-xs font-bold font-['Orbitron'] text-cyan-300">
-                {isCurrentTurn ? `${user.username} (You)` : currentTurnPlayer.username}
-              </span>
-            </div>
-          </div>
-
-          {/* Action buttons: Skip, Report, Leave, Video Toggle */}
-          <div className="flex items-center gap-2 border-l border-white/10 pl-3">
-            {isCurrentTurn && (
-              <button
-                onClick={() => skipTurn()}
-                disabled={userSkipsLeft <= 0}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold font-mono flex items-center gap-1.5 border transition-all ${
-                  userSkipsLeft > 0
-                    ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 hover:bg-amber-500/30'
-                    : 'bg-slate-800 border-white/5 text-slate-600 cursor-not-allowed'
+        {/* 5-Question Segmented Progress Indicator (Clean, No bulky level pill) */}
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.03] border border-white/5">
+          <span className="text-[11px] font-semibold text-slate-300 tracking-wide">
+            QUESTION {activeRoom.currentRound} OF 5
+          </span>
+          <div className="flex items-center gap-1.5 ml-1">
+            {[1, 2, 3, 4, 5].map((q) => (
+              <div
+                key={q}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  q < activeRoom.currentRound
+                    ? 'w-5 bg-emerald-400'
+                    : q === activeRoom.currentRound
+                    ? 'w-7 bg-cyan-400 shadow-[0_0_8px_#00F5D4]'
+                    : 'w-2.5 bg-white/10'
                 }`}
-                title="Use Free Turn Skip (2 skips max per game)"
-              >
-                <SkipForward className="w-3.5 h-3.5" />
-                <span>Skip ({userSkipsLeft})</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => setShowVideoDrawer(!showVideoDrawer)}
-              className={`p-2 rounded-xl text-xs border transition-colors ${
-                showVideoDrawer
-                  ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
-                  : 'bg-slate-800/80 border-white/10 text-slate-400 hover:text-white'
-              }`}
-              title="Toggle Live Video Drawer"
-            >
-              <Video className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => setIsReportOpen(true)}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 transition-colors"
-              title="Safety Report"
-            >
-              <Flag className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={leaveRoom}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white border border-white/10 transition-colors"
-              title="Leave Room"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+                title={`Question ${q} of 5`}
+              />
+            ))}
           </div>
+        </div>
+
+        {/* Turn Timer Clock & Utility Controls */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white/[0.06] border border-white/10 font-mono text-xs">
+            <Clock className={`w-3.5 h-3.5 ${timeLeft <= 10 ? 'text-rose-400 animate-spin' : 'text-cyan-400'}`} />
+            <span className={`font-bold ${timeLeft <= 10 ? 'text-rose-400' : 'text-white'}`}>
+              00:{timeLeft < 10 ? `0${timeLeft}` : timeLeft}
+            </span>
+          </div>
+
+          {/* Video Toggle */}
+          <button
+            onClick={() => setShowVideoDrawer(!showVideoDrawer)}
+            className={`p-2 rounded-2xl border transition-all ${
+              showVideoDrawer
+                ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-300 shadow-[0_0_15px_rgba(0,245,212,0.3)]'
+                : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/10 text-slate-300'
+            }`}
+            title="Toggle Live Video Grid"
+          >
+            <Video className="w-4 h-4" />
+          </button>
+
+          {/* Safety Report */}
+          <button
+            onClick={() => setIsReportOpen(true)}
+            className="p-2 rounded-2xl bg-white/[0.05] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/10 transition-colors"
+            title="Report"
+          >
+            <Flag className="w-4 h-4" />
+          </button>
+
+          {/* Leave Room */}
+          <button
+            onClick={leaveRoom}
+            className="p-2 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white border border-white/10 transition-colors"
+            title="Exit Match"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
-      {/* Floating / Collapsible Video Grid Drawer */}
+      {/* Video Grid Drawer (Collapsible) */}
       {showVideoDrawer && (
-        <div className="animate-fadeIn">
+        <div className="animate-fadeIn p-4 rounded-3xl backdrop-blur-2xl bg-slate-950/70 border border-white/10 shadow-2xl">
           <VideoGrid />
         </div>
       )}
 
-      {/* 2. Main Stage - Dependent on activeRoom.status */}
-      
-      {/* PHASE A: CHOOSING (Truth or Dare Pick) */}
-      {activeRoom.status === 'choosing' && (
-        <div className="py-8 flex flex-col items-center text-center animate-fadeIn">
-          <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 mb-2">
-            LEVEL {activeRoom.selectedLevel || 1} • QUESTION {activeRoom.currentRound} OF 5
-          </span>
-          <h2 className="text-xl sm:text-2xl font-black font-['Orbitron'] text-white mb-2">
-            {isCurrentTurn ? "CHOOSE TRUTH OR DARE" : `WAITING FOR ${currentTurnPlayer.username.toUpperCase()}`}
-          </h2>
-          <p className="text-xs text-slate-400 max-w-md mb-8">
-            {isCurrentTurn 
-              ? "Select your challenge for this round. Questions for Truth and Dare are distinct and progressive!" 
-              : `${currentTurnPlayer.username} is deciding whether to face Truth or Dare.`}
-          </p>
+      {/* ========================================================
+          PHASE 1: PLAYER SPIN WHEEL (activeRoom.status === 'wheel_spin')
+          Picks which player takes the hot seat!
+          ======================================================== */}
+      {activeRoom.status === 'wheel_spin' && (
+        <div className="py-6 flex flex-col items-center justify-center animate-fadeIn">
+          <div className="w-full max-w-xl p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/60 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+            <PlayerSpinWheel
+              players={activeRoom.players}
+              canSpin={isGiver || isHost}
+              spinningPlayerName={giverPlayer.username}
+              excludePlayerId={activeRoom.giverPlayerId}
+              syncedSpinEvent={activeRoom.spinEvent}
+              onTriggerSpin={(targetPlayer, finalAngle) => {
+                triggerSyncSpin(targetPlayer, finalAngle);
+              }}
+              onSelectPlayer={(selectedPlayer) => {
+                spinPlayerWheelResult(selectedPlayer);
+              }}
+            />
 
-          {/* Holographic Console Stage styled directly from video */}
-          <div className="relative w-full max-w-xl p-6 sm:p-8 rounded-3xl bg-slate-950/80 border-2 border-cyan-400/40 shadow-[0_0_50px_rgba(0,245,212,0.25)] backdrop-blur-2xl">
-            {/* Tech Corner Brackets */}
-            <div className="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-cyan-400 pointer-events-none" />
-            <div className="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-pink-500 pointer-events-none" />
-            <div className="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-cyan-400 pointer-events-none" />
-            <div className="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-pink-500 pointer-events-none" />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
-              
-              {/* Holographic Pick TRUTH (matching cyan hoodie boy & cyan HUD button) */}
-              <div
-                onClick={() => {
-                  if (isCurrentTurn) selectCardType('truth');
-                }}
-                className={`p-6 rounded-2xl border text-center flex flex-col items-center justify-between transition-all ${
-                  isCurrentTurn
-                    ? 'bg-gradient-to-b from-cyan-950/40 to-slate-950 border-cyan-400/60 hover:border-cyan-300 hover:scale-105 shadow-[0_0_30px_rgba(0,245,212,0.35)] cursor-pointer'
-                    : 'bg-slate-950/60 border-white/10 opacity-70 cursor-not-allowed'
-                }`}
-              >
-                <div className="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 flex items-center justify-center mb-3 shadow-[0_0_15px_rgba(0,245,212,0.4)]">
-                  <HelpCircle className="w-7 h-7" />
-                </div>
-                <h3 className="text-2xl font-black font-['Orbitron'] text-white">
-                  TRUTH
-                </h3>
-                <p className="text-[11px] text-cyan-300/80 mt-1 font-mono">
-                  Level {activeRoom.selectedLevel} Distinct Question
-                </p>
-                <button
-                  type="button"
-                  className={`mt-5 w-full py-2.5 rounded-xl font-['Orbitron'] font-black text-xs uppercase tracking-wider ${
-                    isCurrentTurn ? 'btn-truth' : 'bg-slate-800 text-slate-500'
-                  }`}
-                >
-                  {isCurrentTurn ? 'CHOOSE TRUTH' : 'TRUTH PATH'}
-                </button>
-              </div>
-
-              {/* Holographic Pick DARE (matching purple biker girl & magenta HUD button) */}
-              <div
-                onClick={() => {
-                  if (isCurrentTurn) selectCardType('dare');
-                }}
-                className={`p-6 rounded-2xl border text-center flex flex-col items-center justify-between transition-all ${
-                  isCurrentTurn
-                    ? 'bg-gradient-to-b from-pink-950/40 to-slate-950 border-pink-500/60 hover:border-pink-300 hover:scale-105 shadow-[0_0_30px_rgba(255,0,127,0.35)] cursor-pointer'
-                    : 'bg-slate-950/60 border-white/10 opacity-70 cursor-not-allowed'
-                }`}
-              >
-                <div className="w-14 h-14 rounded-2xl bg-pink-500/20 border border-pink-500/50 text-pink-300 flex items-center justify-center mb-3 shadow-[0_0_15px_rgba(255,0,127,0.4)]">
-                  <Flame className="w-7 h-7" />
-                </div>
-                <h3 className="text-2xl font-black font-['Orbitron'] text-white">
-                  DARE
-                </h3>
-                <p className="text-[11px] text-pink-300/80 mt-1 font-mono">
-                  Level {activeRoom.selectedLevel} Distinct Challenge
-                </p>
-                <button
-                  type="button"
-                  className={`mt-5 w-full py-2.5 rounded-xl font-['Orbitron'] font-black text-xs uppercase tracking-wider ${
-                    isCurrentTurn ? 'btn-dare' : 'bg-slate-800 text-slate-500'
-                  }`}
-                >
-                  {isCurrentTurn ? 'CHOOSE DARE' : 'DARE PATH'}
-                </button>
-              </div>
-            </div>
-
-            {/* Glowing Pedestal Light Flare under holographic console */}
-            <div className="w-48 h-2 mx-auto mt-4 rounded-full bg-cyan-400 blur-sm opacity-80" />
-          </div>
-        </div>
-      )}
-
-      {/* PHASE B: CARD REVEAL */}
-      {activeRoom.status === 'card_reveal' && activeRoom.currentCard && (
-        <div className="py-6 flex flex-col items-center text-center animate-fadeIn">
-          
-          <div className="relative w-full max-w-lg p-8 rounded-3xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border-2 border-purple-500/40 shadow-glow-neon flex flex-col justify-between min-h-[380px] overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div>
-              <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-6">
-                <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1.5">
-                  {activeRoom.currentCard.type === 'truth' ? <HelpCircle className="w-3.5 h-3.5" /> : <Flame className="w-3.5 h-3.5" />}
-                  <span>{activeRoom.currentCard.type.toUpperCase()}: {activeRoom.currentCard.category}</span>
-                </span>
-                
-                <span className="text-xs font-mono text-cyan-400 font-bold">
-                  +{activeRoom.currentCard.xpReward} XP
-                </span>
-              </div>
-
-              {/* Challenge Description */}
-              <p className="text-lg sm:text-xl font-bold text-white font-['Plus_Jakarta_Sans'] leading-relaxed my-4">
-                "{activeRoom.currentCard.description}"
-              </p>
-            </div>
-
-            <div className="pt-6 border-t border-white/10 flex flex-col gap-3">
-              <div className="flex justify-between text-xs text-slate-400 font-mono">
-                <span>Difficulty: <strong className="text-amber-400">{activeRoom.currentCard.difficulty}</strong></span>
-                <span>Question {activeRoom.currentRound} of 5</span>
-              </div>
-
-              {isCurrentTurn ? (
-                <button
-                  onClick={() => {
-                    sound.playClick();
-                    activeRoom.status = 'submission';
-                    setCurrentView('game_room');
-                  }}
-                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-bold font-['Orbitron'] text-xs tracking-wider shadow-lg shadow-purple-600/30 transition-all flex items-center justify-center gap-2 active:scale-95"
-                >
-                  <span>SUBMIT ANSWER / PROOF</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <div className="p-3 rounded-2xl bg-slate-950 text-xs text-purple-300 font-mono">
-                  Watching {currentTurnPlayer.username} prepare their response...
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* PHASE C: DEDICATED CHALLENGE SUBMISSION SYSTEM */}
-      {activeRoom.status === 'submission' && activeRoom.currentCard && (
-        <div className="py-4 flex flex-col items-center animate-fadeIn w-full max-w-2xl mx-auto">
-          
-          <div className="w-full p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-cyan-500/40 backdrop-blur-2xl shadow-2xl space-y-6">
-            
-            {/* Target Card Question Banner */}
-            <div className="p-4 rounded-2xl bg-slate-950/80 border border-white/10">
-              <span className="text-[10px] text-cyan-400 font-mono uppercase font-bold tracking-wider block mb-1">
-                Level {activeRoom.selectedLevel} • Question {activeRoom.currentRound}/5 ({activeRoom.currentCard.type.toUpperCase()})
+            {/* Match Players Roster Pills */}
+            <div className="mt-8 pt-6 border-t border-white/10">
+              <span className="block text-[10px] text-slate-400 font-mono uppercase mb-3 text-center">
+                Connected Squad ({activeRoom.players.length} Players)
               </span>
-              <p className="text-sm font-semibold text-white">
-                "{activeRoom.currentCard.description}"
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {activeRoom.players.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-xl bg-white/[0.04] border border-white/10"
+                  >
+                    <img src={p.avatar} alt={p.username} className="w-5 h-5 rounded-full object-cover" />
+                    <span className="text-xs text-white font-medium">{p.username}</span>
+                    <span className="text-[10px] text-cyan-400 font-mono font-bold">{p.score} pts</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          PHASE 2: QUESTION SELECTION / CRAFTING (status === 'question_select')
+          Question giver chooses Truth or Dare (distinct for level)
+          or types a custom challenge, then clicks "Send Question"
+          ======================================================== */}
+      {activeRoom.status === 'question_select' && (
+        <div className="py-6 flex flex-col items-center justify-center animate-fadeIn w-full max-w-2xl mx-auto">
+          <div className="w-full p-6 sm:p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-6">
+            
+            {/* Target Challenger Banner */}
+            <div className="p-4 rounded-2xl backdrop-blur-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <img
+                    src={targetPlayer.avatar}
+                    alt={targetPlayer.username}
+                    className="w-12 h-12 rounded-2xl object-cover border-2 border-cyan-400 shadow-[0_0_15px_rgba(0,245,212,0.4)]"
+                  />
+                  <span className="absolute -bottom-1 -right-1 p-0.5 rounded-full bg-cyan-400 text-slate-950">
+                    <Sparkles className="w-3 h-3" />
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-cyan-300 font-mono font-bold uppercase tracking-wider block">
+                    ON THE HOT SEAT
+                  </span>
+                  <h3 className="text-lg font-bold text-white tracking-tight">
+                    {targetPlayer.username}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <span className="text-[10px] text-slate-400 font-mono block">Current Score</span>
+                <span className="text-sm font-bold font-mono text-cyan-400">{targetPlayer.score} pts</span>
+              </div>
+            </div>
+
+            {/* If user is the Question Giver: Show the Choice Console */}
+            {isGiver ? (
+              <div className="space-y-5">
+                <div className="text-center space-y-1">
+                  <span className="px-3 py-1 rounded-full text-xs font-mono font-medium tracking-wide bg-white/[0.06] border border-white/10 text-purple-300">
+                    YOUR TURN TO ASK
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                    Choose or Write a Challenge for {targetPlayer.username}
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Select a level-tailored challenge or write your own custom question!
+                  </p>
+                </div>
+
+                {/* Sub-tabs: Suggested Cards vs Custom Prompt */}
+                <div className="grid grid-cols-2 p-1 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-medium">
+                  <button
+                    onClick={() => setActiveChoiceTab('suggested')}
+                    className={`py-2 rounded-xl transition-all ${
+                      activeChoiceTab === 'suggested'
+                        ? 'bg-white/10 text-white font-bold shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Curated Level Cards
+                  </button>
+                  <button
+                    onClick={() => setActiveChoiceTab('custom')}
+                    className={`py-2 rounded-xl transition-all ${
+                      activeChoiceTab === 'custom'
+                        ? 'bg-white/10 text-white font-bold shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Write Custom Challenge
+                  </button>
+                </div>
+
+                {activeChoiceTab === 'suggested' ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    
+                    {/* TRUTH Option Card */}
+                    <div className="p-5 rounded-2xl backdrop-blur-xl bg-gradient-to-b from-cyan-950/30 to-slate-950/70 border border-cyan-400/30 shadow-[0_10px_30px_rgba(0,245,212,0.15)] flex flex-col justify-between space-y-4 hover:border-cyan-400/60 transition-all">
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
+                            TRUTH • {suggestedTruth.category}
+                          </span>
+                          <span className="text-[11px] font-mono text-cyan-300 font-bold">+35 PTS</span>
+                        </div>
+                        <p className="text-sm font-semibold text-white leading-relaxed">
+                          "{suggestedTruth.description}"
+                        </p>
+                      </div>
+
+                      <button
+                        onClick={() => sendQuestionToPlayer('truth')}
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-500 hover:from-cyan-300 hover:to-teal-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-400/20 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send Truth to {targetPlayer.username}</span>
+                      </button>
+                    </div>
+
+                    {/* DARE Option Card */}
+                    <div className="p-5 rounded-2xl backdrop-blur-xl bg-gradient-to-b from-pink-950/30 to-slate-950/70 border border-pink-500/30 shadow-[0_10px_30px_rgba(255,0,127,0.15)] flex flex-col justify-between space-y-4 hover:border-pink-500/60 transition-all">
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-pink-500/20 text-pink-300 border border-pink-500/30">
+                            DARE • {suggestedDare.category}
+                          </span>
+                          <span className="text-[11px] font-mono text-pink-300 font-bold">+50 PTS</span>
+                        </div>
+                        <p className="text-sm font-semibold text-white leading-relaxed">
+                          "{suggestedDare.description}"
+                        </p>
+                      </div>
+
+                      <button
+                        onClick={() => sendQuestionToPlayer('dare')}
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-pink-500/20 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send Dare to {targetPlayer.username}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  /* Custom Input Option */
+                  <div className="space-y-4">
+                    <textarea
+                      rows={4}
+                      value={customQuestion}
+                      onChange={(e) => setCustomQuestion(e.target.value)}
+                      placeholder={`Type your custom Truth or Dare for ${targetPlayer.username}...`}
+                      className="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 transition-colors resize-none"
+                    />
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        onClick={() => {
+                          if (!customQuestion.trim()) return alert("Please type a question first!");
+                          sendQuestionToPlayer('truth', customQuestion.trim());
+                        }}
+                        className="py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send as Truth</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          if (!customQuestion.trim()) return alert("Please type a challenge first!");
+                          sendQuestionToPlayer('dare', customQuestion.trim());
+                        }}
+                        className="py-3 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send as Dare</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* Spectator / Challenger Waiting View */
+              <div className="py-10 text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-3xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-300 shadow-[0_0_30px_rgba(168,85,247,0.3)] animate-pulse">
+                  <Sparkles className="w-8 h-8" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-bold text-white tracking-tight">
+                    {giverPlayer.username} is preparing a challenge for {targetPlayer.username}...
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Get ready! The challenge will be digitally beamed onto everyone's screen in real-time.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          PHASE 3: DIGITAL QUESTION DISPLAY & ANSWERING (status === 'answering')
+          Digitally displayed on screen to another to answer it!
+          Once completed, the Question Giver clicks the "Completed" button!
+          ======================================================== */}
+      {activeRoom.status === 'answering' && activeRoom.displayedQuestion && (
+        <div className="py-4 flex flex-col items-center justify-center animate-fadeIn w-full max-w-2xl mx-auto space-y-6">
+          
+          {/* DIGITAL SCREEN CARD (Displayed simultaneously to everyone) */}
+          <div className="w-full p-8 rounded-3xl backdrop-blur-3xl bg-gradient-to-b from-slate-900/90 via-slate-950/90 to-slate-900/90 border-2 border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.7)] space-y-6 text-center relative overflow-hidden">
+            
+            {/* Top Glowing Ambient Accents */}
+            <div className={`absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-36 rounded-full blur-3xl pointer-events-none ${
+              activeRoom.displayedQuestion.type === 'dare' ? 'bg-pink-500/20' : 'bg-cyan-400/20'
+            }`} />
+
+            {/* Header Tag */}
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider ${
+                activeRoom.displayedQuestion.type === 'dare'
+                  ? 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+                  : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+              }`}>
+                {activeRoom.displayedQuestion.type === 'dare' ? <Flame className="w-3.5 h-3.5" /> : <HelpCircle className="w-3.5 h-3.5" />}
+                <span>{activeRoom.displayedQuestion.type.toUpperCase()} CHALLENGE</span>
+              </span>
+
+              <span className="text-xs font-mono text-cyan-300 font-bold">
+                +{activeRoom.displayedQuestion.points} POINTS
+              </span>
+            </div>
+
+            {/* Challenger in the Hot Seat Callout */}
+            <div className="flex items-center justify-center gap-3">
+              <span className="text-xs text-slate-400 font-mono">FOR:</span>
+              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10">
+                <span className="text-xs font-bold text-white tracking-wide">
+                  {activeRoom.displayedQuestion.targetName}
+                </span>
+              </div>
+              <span className="text-xs text-slate-500 font-mono">• Given by {activeRoom.displayedQuestion.giverName}</span>
+            </div>
+
+            {/* The Big Digital Question Screen */}
+            <div className="py-4 px-2">
+              <p className="text-xl sm:text-2xl font-bold text-white font-['Plus_Jakarta_Sans'] leading-relaxed tracking-tight">
+                "{activeRoom.displayedQuestion.text}"
               </p>
             </div>
 
-            {/* TRUTH SUBMISSION */}
-            {activeRoom.currentCard.type === 'truth' ? (
-              <form onSubmit={handleTruthSubmit} className="space-y-4">
-                <div>
-                  <div className="flex justify-between items-center mb-1.5">
-                    <label className="text-xs font-semibold text-slate-300">
-                      Your Answer
-                    </label>
-                    <span className="text-[11px] text-slate-500 font-mono">
-                      {textAnswer.length} chars
+            {/* ================================================================
+                CHALLENGER SUBMISSION & LIVE BROADCAST DISPLAY (Requirement #1)
+                The submitted answer is beamed live and visible to all players!
+                ================================================================ */}
+            
+            {activeRoom.submittedAnswer ? (
+              /* --- SUBMISSION DISPLAY (VISIBLE TO ALL PLAYERS IN THE ROOM) --- */
+              <div className="pt-6 border-t border-white/10 space-y-5 animate-fadeIn">
+                <div className="p-6 rounded-3xl backdrop-blur-2xl bg-white/[0.04] border border-cyan-400/40 shadow-[0_0_30px_rgba(0,245,212,0.2)] text-center space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
+                      <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+                      <span>{activeRoom.submittedAnswer.playerName.toUpperCase()}'S SUBMISSION</span>
+                    </span>
+
+                    <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wide">
+                      VISIBLE TO ENTIRE SQUAD
                     </span>
                   </div>
-                  <textarea
-                    rows={4}
-                    value={textAnswer}
-                    onChange={(e) => setTextAnswer(e.target.value)}
-                    placeholder="Type your authentic answer here..."
-                    className="w-full p-4 rounded-2xl bg-slate-950 border border-white/10 text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-cyan-400 transition-colors resize-none"
-                  />
-                </div>
 
-                {/* Optional Voice Answer */}
-                <div className="p-4 rounded-2xl bg-slate-950/60 border border-white/10 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-purple-500/20 text-purple-400">
-                      <Mic className="w-4 h-4" />
+                  {/* Render based on submission type */}
+                  {activeRoom.submittedAnswer.type === 'photo' ? (
+                    <div className="space-y-2">
+                      <img
+                        src={activeRoom.submittedAnswer.content}
+                        alt="Photo proof"
+                        className="max-h-64 sm:max-h-80 mx-auto rounded-2xl border-2 border-pink-400/50 shadow-lg object-contain"
+                      />
+                      {activeRoom.submittedAnswer.note && (
+                        <p className="text-xs text-slate-300 italic">"{activeRoom.submittedAnswer.note}"</p>
+                      )}
                     </div>
-                    <div>
-                      <span className="block text-xs font-bold text-white font-['Orbitron']">
-                        Voice Revelation
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-mono">
-                        {isRecordingAudio ? `Recording: 00:${audioTimer < 10 ? '0' : ''}${audioTimer}` : recordedAudioUrl ? 'Audio memo captured' : 'Optional voice recording'}
-                      </span>
+                  ) : activeRoom.submittedAnswer.type === 'drawing' ? (
+                    <div className="space-y-2">
+                      <img
+                        src={activeRoom.submittedAnswer.content}
+                        alt="Drawing proof"
+                        className="max-h-64 sm:max-h-80 mx-auto rounded-2xl border-2 border-cyan-400/50 shadow-lg bg-slate-950"
+                      />
+                      <span className="text-[10px] text-cyan-300 font-mono">Neon Drawing Proof</span>
                     </div>
-                  </div>
-
-                  {isRecordingAudio ? (
-                    <button
-                      type="button"
-                      onClick={stopVoiceRecording}
-                      className="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold animate-pulse"
-                    >
-                      Stop Recording
-                    </button>
+                  ) : activeRoom.submittedAnswer.type === 'voice' ? (
+                    <div className="py-4 space-y-2 text-center">
+                      <audio src={activeRoom.submittedAnswer.content} controls className="mx-auto" />
+                      <span className="text-xs text-purple-300 font-mono block">Voice Revelation Captured</span>
+                    </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={startVoiceRecording}
-                      className="px-3 py-1.5 rounded-xl bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs font-bold hover:bg-purple-600/40"
-                    >
-                      {recordedAudioUrl ? 'Re-record Audio' : 'Record Audio'}
-                    </button>
+                    /* Text / Completion Note */
+                    <div className="py-3 px-4 rounded-2xl bg-slate-950/80 border border-white/10 text-center">
+                      <p className="text-lg sm:text-xl font-bold text-white font-['Plus_Jakarta_Sans'] leading-relaxed">
+                        "{activeRoom.submittedAnswer.content}"
+                      </p>
+                    </div>
                   )}
                 </div>
 
-                {/* Privacy Toggle */}
-                <div className="p-4 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    {isPrivateAnswer ? <Lock className="w-4 h-4 text-amber-400" /> : <Eye className="w-4 h-4 text-cyan-400" />}
-                    <div>
-                      <span className="block text-xs font-bold text-white">
-                        {isPrivateAnswer ? 'Private Answer' : 'Broadcast to Room'}
-                      </span>
-                      <span className="text-[10px] text-slate-400">
-                        {isPrivateAnswer ? 'Only host confirms completion.' : 'Answer displayed on results board.'}
-                      </span>
+                {/* Question Giver Verification Hub */}
+                {isGiver ? (
+                  <div className="space-y-3 pt-2">
+                    <p className="text-xs text-slate-400">
+                      Review {activeRoom.submittedAnswer.playerName}'s submission above. Once satisfied, click Completed to award points!
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        onClick={() => markChallengeCompleted(false)}
+                        className="py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-400/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Confirm & Completed (+{activeRoom.displayedQuestion.points} Pts)</span>
+                      </button>
+
+                      <button
+                        onClick={() => markChallengeCompleted(true)}
+                        className="py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        <span>Epic Answer! (+25 Bonus Pts)</span>
+                      </button>
                     </div>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      setIsPrivateAnswer(!isPrivateAnswer);
-                    }}
-                    className={`px-3 py-1 rounded-xl text-xs font-mono font-bold transition-colors ${
-                      isPrivateAnswer ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                    }`}
-                  >
-                    {isPrivateAnswer ? 'Private' : 'Public'}
-                  </button>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-bold font-['Orbitron'] text-xs tracking-wider uppercase shadow-glow-neon active:scale-95 transition-all"
-                >
-                  SUBMIT TRUTH ANSWER & START VOTING
-                </button>
-              </form>
+                ) : (
+                  <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-xs font-mono text-purple-300">
+                    Waiting for {activeRoom.displayedQuestion.giverName} to review the submission and click Completed...
+                  </div>
+                )}
+              </div>
             ) : (
-              /* DARE SUBMISSION */
-              <div className="space-y-4">
-                <div className="grid grid-cols-4 p-1 rounded-2xl bg-slate-950 border border-white/10 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDareTab('complete')}
-                    className={`py-2 rounded-xl font-mono transition-colors ${
-                      selectedDareTab === 'complete' ? 'bg-purple-600 text-white font-bold' : 'text-slate-400'
-                    }`}
-                  >
-                    Live / Done
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDareTab('drawing')}
-                    className={`py-2 rounded-xl font-mono transition-colors ${
-                      selectedDareTab === 'drawing' ? 'bg-purple-600 text-white font-bold' : 'text-slate-400'
-                    }`}
-                  >
-                    Draw Neon
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDareTab('photo')}
-                    className={`py-2 rounded-xl font-mono transition-colors ${
-                      selectedDareTab === 'photo' ? 'bg-purple-600 text-white font-bold' : 'text-slate-400'
-                    }`}
-                  >
-                    Upload Photo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDareTab('voice')}
-                    className={`py-2 rounded-xl font-mono transition-colors ${
-                      selectedDareTab === 'voice' ? 'bg-purple-600 text-white font-bold' : 'text-slate-400'
-                    }`}
-                  >
-                    Record Audio
-                  </button>
-                </div>
+              /* --- SUBMISSION ENTRY FORM (WHEN CHALLENGER HAS NOT SUBMITTED YET) --- */
+              <div className="pt-6 border-t border-white/10 space-y-4">
+                
+                {isTarget ? (
+                  /* 1. CHALLENGER ON THE HOT SEAT: SUBMIT TRUTH OR DARE */
+                  <div className="space-y-4 text-left">
+                    <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-1">
+                      <span className="text-xs font-bold text-white block">
+                        You're on the Hot Seat! Submit your answer or proof below:
+                      </span>
+                      <p className="text-[11px] text-slate-400">
+                        Once submitted, your answer will be displayed to all players in the room!
+                      </p>
+                    </div>
 
-                {selectedDareTab === 'complete' && (
-                  <div className="p-6 rounded-2xl bg-slate-950/60 border border-white/10 text-center space-y-3">
-                    <p className="text-xs text-slate-300">
-                      Performed live on camera or in front of your friends?
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleDareSubmit('completion', 'Completed Live on Video / In Room')}
-                      className="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black font-['Orbitron'] text-xs shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
-                    >
-                      MARK AS COMPLETED LIVE
-                    </button>
-                  </div>
-                )}
-
-                {selectedDareTab === 'drawing' && (
-                  <div>
-                    <DrawingCanvas
-                      onSaveDrawing={(dataUrl) => {
-                        handleDareSubmit('drawing', dataUrl);
-                      }}
-                    />
-                  </div>
-                )}
-
-                {selectedDareTab === 'photo' && (
-                  <div className="p-6 rounded-2xl bg-slate-950/60 border border-white/10 text-center space-y-3">
-                    <p className="text-xs text-slate-300">
-                      Upload photographic proof or snap a selfie for your squad:
-                    </p>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          const reader = new FileReader();
-                          reader.onload = () => {
-                            setAttachedImage(reader.result as string);
-                          };
-                          reader.readAsDataURL(file);
-                        }
-                      }}
-                      className="text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500"
-                    />
-
-                    {attachedImage && (
-                      <div className="mt-4">
-                        <img
-                          src={attachedImage}
-                          alt="Proof preview"
-                          className="max-h-48 mx-auto rounded-xl border border-cyan-400"
+                    {activeRoom.displayedQuestion.type === 'truth' ? (
+                      /* TRUTH SUBMISSION INTERFACE */
+                      <div className="space-y-3">
+                        <textarea
+                          rows={3}
+                          value={truthAnswerText}
+                          onChange={(e) => setTruthAnswerText(e.target.value)}
+                          placeholder="Type your authentic answer to this Truth question..."
+                          className="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 transition-colors resize-none"
                         />
+
+                        {/* Optional voice memo */}
+                        <div className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+                          <span className="text-xs text-slate-300 font-medium">Or Voice Answer:</span>
+                          {isRecordingAudio ? (
+                            <button
+                              type="button"
+                              onClick={stopVoiceRecording}
+                              className="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold animate-pulse"
+                            >
+                              Stop Recording (00:{audioTimer < 10 ? '0' : ''}${audioTimer})
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={startVoiceRecording}
+                              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/10"
+                            >
+                              {recordedAudioUrl ? 'Re-record' : 'Record Voice'}
+                            </button>
+                          )}
+                        </div>
+
                         <button
                           type="button"
-                          onClick={() => handleDareSubmit('photo', attachedImage)}
-                          className="mt-3 px-6 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold font-['Orbitron'] text-xs"
+                          onClick={() => {
+                            if (!truthAnswerText.trim() && !recordedAudioUrl) {
+                              return alert("Please type your answer or record audio before submitting!");
+                            }
+                            if (recordedAudioUrl) {
+                              submitChallengerResponse('voice', recordedAudioUrl, truthAnswerText.trim());
+                            } else {
+                              submitChallengerResponse('text', truthAnswerText.trim());
+                            }
+                          }}
+                          className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-400/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
                         >
-                          SUBMIT PHOTO PROOF
+                          <Send className="w-4 h-4" />
+                          <span>Submit Truth Answer to Room</span>
                         </button>
                       </div>
-                    )}
-                  </div>
-                )}
-
-                {selectedDareTab === 'voice' && (
-                  <div className="p-6 rounded-2xl bg-slate-950/60 border border-white/10 text-center space-y-3">
-                    <p className="text-xs text-slate-300">
-                      Record vocal impression or challenge performance:
-                    </p>
-                    {isRecordingAudio ? (
-                      <button
-                        type="button"
-                        onClick={stopVoiceRecording}
-                        className="px-6 py-3 rounded-2xl bg-rose-600 text-white font-bold text-xs font-['Orbitron'] animate-pulse"
-                      >
-                        STOP RECORDING (00:{audioTimer < 10 ? '0' : ''}${audioTimer})
-                      </button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={startVoiceRecording}
-                        className="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs font-['Orbitron']"
-                      >
-                        {recordedAudioUrl ? 'RE-RECORD AUDIO' : 'START RECORDING'}
-                      </button>
-                    )}
+                      /* DARE SUBMISSION INTERFACE */
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-4 p-1 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-medium">
+                          {[
+                            { id: 'live', label: 'Done Live' },
+                            { id: 'photo', label: 'Photo Proof' },
+                            { id: 'draw', label: 'Draw Neon' },
+                            { id: 'audio', label: 'Audio Proof' }
+                          ].map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => setSelectedDareProofTab(t.id as any)}
+                              className={`py-2 rounded-xl transition-all ${
+                                selectedDareProofTab === t.id
+                                  ? 'bg-white/10 text-white font-bold'
+                                  : 'text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              {t.label}
+                            </button>
+                          ))}
+                        </div>
 
-                    {recordedAudioUrl && (
-                      <div className="mt-4">
-                        <audio src={recordedAudioUrl} controls className="mx-auto" />
+                        {selectedDareProofTab === 'live' && (
+                          <div className="space-y-3">
+                            <input
+                              type="text"
+                              value={dareLiveNote}
+                              onChange={(e) => setDareLiveNote(e.target.value)}
+                              placeholder="e.g. Completed live on camera / in person!"
+                              className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-pink-500 transition-colors"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                submitChallengerResponse('completion', dareLiveNote.trim() || 'Completed live in room!');
+                              }}
+                              className="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                            >
+                              <CheckCircle2 className="w-4 h-4" />
+                              <span>Submit Completion Proof</span>
+                            </button>
+                          </div>
+                        )}
+
+                        {selectedDareProofTab === 'photo' && (
+                          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3 text-center">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  const reader = new FileReader();
+                                  reader.onload = () => setAttachedPhotoProof(reader.result as string);
+                                  reader.readAsDataURL(file);
+                                }
+                              }}
+                              className="text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-500 file:text-white hover:file:bg-pink-400"
+                            />
+                            {attachedPhotoProof && (
+                              <div>
+                                <img src={attachedPhotoProof} alt="Proof" className="max-h-48 mx-auto rounded-xl border border-pink-400/50 mt-2" />
+                                <button
+                                  type="button"
+                                  onClick={() => submitChallengerResponse('photo', attachedPhotoProof)}
+                                  className="mt-3 w-full py-3 rounded-2xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs uppercase tracking-wider shadow-md active:scale-95 transition-all"
+                                >
+                                  Submit Photo Proof to Room
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {selectedDareProofTab === 'draw' && (
+                          <div className="space-y-3">
+                            <DrawingCanvas
+                              onSaveDrawing={(dataUrl) => {
+                                submitChallengerResponse('drawing', dataUrl);
+                              }}
+                            />
+                          </div>
+                        )}
+
+                        {selectedDareProofTab === 'audio' && (
+                          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-center space-y-3">
+                            {isRecordingAudio ? (
+                              <button
+                                type="button"
+                                onClick={stopVoiceRecording}
+                                className="px-5 py-3 rounded-2xl bg-rose-500 text-white font-bold text-xs animate-pulse"
+                              >
+                                Stop Audio Recording (00:{audioTimer < 10 ? '0' : ''}${audioTimer})
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={startVoiceRecording}
+                                className="px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs"
+                              >
+                                {recordedAudioUrl ? 'Re-record Audio' : 'Start Audio Proof'}
+                              </button>
+                            )}
+
+                            {recordedAudioUrl && (
+                              <div className="mt-3">
+                                <audio src={recordedAudioUrl} controls className="mx-auto" />
+                                <button
+                                  type="button"
+                                  onClick={() => submitChallengerResponse('voice', recordedAudioUrl)}
+                                  className="mt-3 w-full py-3 rounded-2xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs uppercase tracking-wider shadow-md"
+                                >
+                                  Submit Audio Proof to Room
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  /* 2. SPECTATORS AND QUESTION GIVER WAITING STATE */
+                  <div className="py-6 text-center space-y-4">
+                    <div className="w-14 h-14 mx-auto rounded-3xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shadow-[0_0_25px_rgba(0,245,212,0.3)] animate-pulse">
+                      <Clock className="w-7 h-7" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-base font-bold text-white tracking-tight">
+                        Waiting for {activeRoom.displayedQuestion.targetName} to submit their answer/proof...
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        Their answer will be digitally beamed onto everyone's screen in real time.
+                      </p>
+                    </div>
+
+                    {/* Question Giver Quick Bypass if answered live on video */}
+                    {isGiver && (
+                      <div className="pt-3 border-t border-white/5 space-y-2">
+                        <p className="text-[11px] text-slate-500 font-mono">
+                          Answered verbally on video / in the room?
+                        </p>
                         <button
                           type="button"
-                          onClick={() => handleDareSubmit('voice', recordedAudioUrl)}
-                          className="mt-3 px-6 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold font-['Orbitron'] text-xs"
+                          onClick={() => markChallengeCompleted(false)}
+                          className="px-6 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/20 text-white font-medium text-xs tracking-wider transition-all"
                         >
-                          SUBMIT AUDIO RECORDING
+                          Verify Verbal Completion Now (+{activeRoom.displayedQuestion.points} Pts)
                         </button>
                       </div>
                     )}
@@ -692,185 +859,96 @@ export const GameRoomView: React.FC = () => {
         </div>
       )}
 
-      {/* PHASE D: PLAYER VOTING */}
-      {activeRoom.status === 'voting' && activeRoom.activeSubmission && (
-        <div className="py-6 flex flex-col items-center text-center animate-fadeIn w-full max-w-xl mx-auto">
-          
-          <div className="w-full p-8 rounded-3xl bg-slate-900/90 border border-purple-500/40 backdrop-blur-2xl shadow-2xl space-y-6">
-            
-            <div>
-              <span className="px-3 py-1 rounded-full text-[10px] font-mono uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                SQUAD VERIFICATION • QUESTION {activeRoom.currentRound}/5
-              </span>
-              <h2 className="text-xl font-black font-['Orbitron'] text-white mt-2">
-                VOTE ON {currentTurnPlayer.username.toUpperCase()}'S COMPLETION
-              </h2>
-            </div>
-
-            {/* Submission Preview */}
-            <div className="p-4 rounded-2xl bg-slate-950 border border-white/10 text-left">
-              <span className="block text-[10px] text-slate-400 font-mono uppercase mb-1">
-                Challenge: "{activeRoom.currentCard?.description}"
-              </span>
-
-              {activeRoom.activeSubmission.isPrivate ? (
-                <div className="p-4 rounded-xl bg-slate-900 border border-amber-500/20 flex items-center gap-2 text-amber-300 text-xs">
-                  <Lock className="w-4 h-4" />
-                  <span>The player chose to keep this truth answer private. Verify on honour system.</span>
-                </div>
-              ) : activeRoom.activeSubmission.type === 'drawing' ? (
-                <div className="text-center">
-                  <img
-                    src={activeRoom.activeSubmission.content}
-                    alt="Drawing proof"
-                    className="max-h-60 mx-auto rounded-xl border border-cyan-400"
-                  />
-                  <span className="text-[10px] text-cyan-300 font-mono mt-1 block">Neon Sketch Proof</span>
-                </div>
-              ) : activeRoom.activeSubmission.type === 'voice' ? (
-                <div className="text-center py-2">
-                  <audio src={activeRoom.activeSubmission.content} controls className="mx-auto" />
-                </div>
-              ) : activeRoom.activeSubmission.type === 'photo' ? (
-                <div className="text-center">
-                  <img
-                    src={activeRoom.activeSubmission.content}
-                    alt="Photo proof"
-                    className="max-h-60 mx-auto rounded-xl border border-pink-400"
-                  />
-                </div>
-              ) : (
-                <p className="text-sm font-medium text-white italic p-2 bg-slate-900 rounded-xl">
-                  "{activeRoom.activeSubmission.content}"
-                </p>
-              )}
-            </div>
-
-            {/* Voting Options: Pass, Epic, Fail */}
-            {!isCurrentTurn ? (
-              <div className="space-y-3">
-                <p className="text-xs text-slate-400 font-mono">
-                  {userHasVoted ? `You voted: ${activeRoom.votes[user.id]?.toUpperCase()}` : 'Cast your verdict:'}
-                </p>
-
-                <div className="grid grid-cols-3 gap-3">
-                  <button
-                    onClick={() => castVote('pass')}
-                    disabled={userHasVoted}
-                    className={`py-3 rounded-2xl font-bold font-['Orbitron'] text-xs flex flex-col items-center gap-1 transition-all ${
-                      activeRoom.votes[user.id] === 'pass'
-                        ? 'bg-emerald-500 text-slate-950 ring-2 ring-emerald-300'
-                        : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
-                    }`}
-                  >
-                    <Check className="w-5 h-5" />
-                    <span>PASS</span>
-                  </button>
-
-                  <button
-                    onClick={() => castVote('epic')}
-                    disabled={userHasVoted}
-                    className={`py-3 rounded-2xl font-bold font-['Orbitron'] text-xs flex flex-col items-center gap-1 transition-all ${
-                      activeRoom.votes[user.id] === 'epic'
-                        ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-300'
-                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30'
-                    }`}
-                  >
-                    <Sparkles className="w-5 h-5" />
-                    <span>EPIC! (+Bonus)</span>
-                  </button>
-
-                  <button
-                    onClick={() => castVote('fail')}
-                    disabled={userHasVoted}
-                    className={`py-3 rounded-2xl font-bold font-['Orbitron'] text-xs flex flex-col items-center gap-1 transition-all ${
-                      activeRoom.votes[user.id] === 'fail'
-                        ? 'bg-rose-500 text-white ring-2 ring-rose-300'
-                        : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30'
-                    }`}
-                  >
-                    <X className="w-5 h-5" />
-                    <span>FAIL</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="p-4 rounded-2xl bg-slate-950 text-xs text-purple-300 font-mono">
-                Lobby members are casting votes on your challenge submission...
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* PHASE E: QUESTION RESULTS */}
+      {/* ========================================================
+          PHASE 4: ROUND RESULTS & SCOREBOARD (status === 'results')
+          Shows points earned and button to spin wheel for next round
+          ======================================================== */}
       {activeRoom.status === 'results' && (
-        <div className="py-6 flex flex-col items-center text-center animate-fadeIn w-full max-w-lg mx-auto">
-          <div className="w-full p-8 rounded-3xl bg-gradient-to-b from-purple-950/80 to-slate-900 border border-purple-500/40 backdrop-blur-2xl shadow-2xl space-y-6">
+        <div className="py-6 flex flex-col items-center justify-center animate-fadeIn w-full max-w-lg mx-auto">
+          <div className="w-full p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-6 text-center">
             
-            <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-400/20 text-amber-400 flex items-center justify-center border border-amber-400/40 shadow-glow-neon">
+            <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-400/20 text-amber-400 flex items-center justify-center border border-amber-400/40 shadow-[0_0_25px_rgba(251,191,36,0.3)]">
               <Award className="w-8 h-8" />
             </div>
 
-            <div>
-              <span className="text-xs text-cyan-400 font-mono uppercase font-bold">
+            <div className="space-y-1">
+              <span className="text-xs text-cyan-300 font-mono uppercase font-bold tracking-wider">
                 QUESTION {activeRoom.currentRound} OF 5 RESOLVED
               </span>
-              <h2 className="text-2xl font-black font-['Orbitron'] text-white mt-1">
+              <h2 className="text-2xl font-bold text-white tracking-tight">
                 ROUND COMPLETE!
               </h2>
             </div>
 
-            {/* Scoreboard summary */}
-            <div className="p-4 rounded-2xl bg-slate-950 border border-white/10 text-left space-y-2">
-              <span className="text-[10px] text-slate-400 uppercase font-mono">Match Standings:</span>
-              {activeRoom.players.map((p, idx) => (
-                <div key={p.id} className="flex items-center justify-between text-xs py-1 border-b border-white/5">
-                  <span className="font-semibold text-white flex items-center gap-2">
-                    <span className="text-slate-500 font-mono">#{idx + 1}</span> {p.username}
+            {/* Winner info callout */}
+            {activeRoom.lastWinnerInfo && (
+              <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1 text-left">
+                <span className="text-xs text-slate-400 font-mono block">Points Awarded:</span>
+                <p className="text-xs text-white">
+                  🎯 <strong className="text-cyan-300">{activeRoom.lastWinnerInfo.targetName}</strong> earned <span className="font-bold text-emerald-400">+{activeRoom.lastWinnerInfo.pointsEarned} Pts</span> for completing the {activeRoom.lastWinnerInfo.challengeType.toUpperCase()}!
+                </p>
+                <p className="text-xs text-white">
+                  🚀 <strong className="text-purple-300">{activeRoom.lastWinnerInfo.giverName}</strong> earned <span className="font-bold text-emerald-400">+25 Pts</span> for posing the challenge!
+                </p>
+              </div>
+            )}
+
+            {/* Current Match Standings */}
+            <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 text-left space-y-2">
+              <span className="text-[10px] text-slate-400 uppercase font-mono tracking-wider">Match Standings:</span>
+              {activeRoom.players.slice().sort((a, b) => b.score - a.score).map((p, idx) => (
+                <div key={p.id} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-none">
+                  <span className="font-medium text-white flex items-center gap-2">
+                    <span className="text-slate-500 font-mono text-[11px]">#{idx + 1}</span>
+                    <img src={p.avatar} alt={p.username} className="w-5 h-5 rounded-full object-cover" />
+                    <span>{p.username}</span>
                   </span>
                   <span className="font-mono text-cyan-400 font-bold">{p.score} pts</span>
                 </div>
               ))}
             </div>
 
+            {/* Button to Spin Wheel for Next Round */}
             <button
-              onClick={() => nextTurn()}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-black font-['Orbitron'] text-xs tracking-wider uppercase shadow-glow-neon flex items-center justify-center gap-2 active:scale-95 transition-all"
+              onClick={() => nextRoundWheel()}
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400 hover:from-purple-400 hover:to-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
             >
-              <span>{activeRoom.currentRound >= 5 ? 'COMPLETE LEVEL & VIEW VICTORY' : `NEXT QUESTION (${activeRoom.currentRound + 1}/5)`}</span>
+              <span>{activeRoom.currentRound >= 5 ? 'COMPLETE LEVEL & VIEW VICTORY' : `SPIN WHEEL FOR NEXT TURN (${activeRoom.currentRound + 1}/5)`}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
       )}
 
-      {/* PHASE F: LEVEL COMPLETED! (User requested celebration and level advancement) */}
+      {/* ========================================================
+          PHASE 5: LEVEL COMPLETED!
+          ======================================================== */}
       {activeRoom.status === 'level_completed' && (
-        <div className="py-8 flex flex-col items-center text-center animate-fadeIn w-full max-w-lg mx-auto">
-          <div className="w-full p-8 rounded-3xl bg-gradient-to-b from-purple-950 via-slate-900 to-slate-950 border-2 border-cyan-400 shadow-[0_0_50px_rgba(6,182,212,0.4)] space-y-6">
+        <div className="py-8 flex flex-col items-center justify-center animate-fadeIn w-full max-w-lg mx-auto">
+          <div className="w-full p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-cyan-400/40 shadow-[0_20px_60px_rgba(0,245,212,0.3)] space-y-6 text-center">
             
-            <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-cyan-400 to-purple-500 text-slate-950 flex items-center justify-center shadow-glow-neon animate-bounce">
+            <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-cyan-400 to-purple-500 text-slate-950 flex items-center justify-center shadow-lg animate-bounce">
               <Crown className="w-10 h-10 fill-slate-950" />
             </div>
 
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold uppercase mb-2">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold uppercase mb-2">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>5 / 5 QUESTIONS COMPLETED</span>
               </div>
-              <h2 className="text-3xl font-black font-['Orbitron'] text-white">
-                LEVEL {activeRoom.selectedLevel || 1} CONQUERED!
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                LEVEL CONQUERED!
               </h2>
-              <p className="text-xs text-purple-300 mt-1 font-mono">
-                Level rewards credited: +{activeRoom.selectedLevel * 20} Coins & +150 XP!
+              <p className="text-xs text-purple-300 font-mono">
+                Squad credited: +{((activeRoom.selectedLevel || 1) * 20)} Coins & +150 XP!
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-950 border border-white/10 text-left space-y-2">
-              <span className="text-[10px] text-slate-400 uppercase font-mono">Final Squad Scores:</span>
-              {activeRoom.players.map((p, idx) => (
-                <div key={p.id} className="flex items-center justify-between text-xs py-1 border-b border-white/5">
+            {/* Final Match Scores */}
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-left space-y-2">
+              <span className="text-[10px] text-slate-400 uppercase font-mono">Final Match Scores:</span>
+              {activeRoom.players.slice().sort((a, b) => b.score - a.score).map((p, idx) => (
+                <div key={p.id} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-none">
                   <span className="font-semibold text-white flex items-center gap-2">
                     <span className="text-amber-400 font-bold">#{idx + 1}</span> {p.username}
                   </span>
@@ -883,20 +961,20 @@ export const GameRoomView: React.FC = () => {
               {isHost ? (
                 <button
                   onClick={advanceToNextLevel}
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black font-['Orbitron'] text-xs tracking-wider uppercase shadow-lg shadow-cyan-500/30 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-400/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
                 >
                   <ArrowRight className="w-4 h-4" />
-                  <span>ADVANCE TO LEVEL {(activeRoom.selectedLevel || 1) + 1}</span>
+                  <span>ADVANCE TO NEXT LEVEL</span>
                 </button>
               ) : (
                 <p className="text-xs text-purple-300 font-mono">
-                  Waiting for host to advance to Level {(activeRoom.selectedLevel || 1) + 1}...
+                  Waiting for room host to advance to the next level...
                 </p>
               )}
 
               <button
                 onClick={leaveRoom}
-                className="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold font-['Orbitron'] text-xs tracking-wider transition-colors"
+                className="w-full py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 font-medium text-xs tracking-wider transition-colors"
               >
                 RETURN TO DASHBOARD
               </button>
@@ -905,14 +983,16 @@ export const GameRoomView: React.FC = () => {
         </div>
       )}
 
-      {/* PHASE G: MATCH ENDED */}
+      {/* ========================================================
+          PHASE 6: MATCH CONCLUDED
+          ======================================================== */}
       {activeRoom.status === 'ended' && (
-        <div className="py-8 flex flex-col items-center text-center animate-fadeIn w-full max-w-lg mx-auto">
-          <div className="w-full p-8 rounded-3xl bg-slate-900 border border-white/10 text-center space-y-4">
-            <h2 className="text-2xl font-bold font-['Orbitron'] text-white">Match Concluded</h2>
+        <div className="py-8 flex flex-col items-center justify-center animate-fadeIn w-full max-w-lg mx-auto">
+          <div className="w-full p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 text-center space-y-4">
+            <h2 className="text-2xl font-bold text-white tracking-tight">Match Concluded</h2>
             <button
               onClick={leaveRoom}
-              className="w-full py-3 rounded-xl bg-purple-600 text-white font-['Orbitron'] text-xs font-bold"
+              className="w-full py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs tracking-wider"
             >
               Return to Dashboard
             </button>
@@ -920,11 +1000,11 @@ export const GameRoomView: React.FC = () => {
         </div>
       )}
 
-      {/* Report Modal */}
+      {/* Safety Report Modal */}
       <ReportModal
         isOpen={isReportOpen}
-        reportedUser={{ id: currentTurnPlayer.id, name: currentTurnPlayer.username }}
-        cardContent={activeRoom.currentCard?.description}
+        reportedUser={{ id: targetPlayer.id, name: targetPlayer.username }}
+        cardContent={activeRoom.displayedQuestion?.text}
         onClose={() => setIsReportOpen(false)}
       />
     </div>

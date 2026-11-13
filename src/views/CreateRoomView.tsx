@@ -11,6 +11,9 @@ import {
   Clock, 
   Layers,
   ArrowRight,
+  User,
+  Home,
+  Palette,
   ShieldCheck 
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
@@ -21,11 +24,13 @@ import { sound } from '../services/soundEngine';
 export const CreateRoomView: React.FC = () => {
   const { user, createRoom } = useGame();
 
-  const [roomName, setRoomName] = useState(`${user.username}'s Arena`);
+  const [adminName, setAdminName] = useState(user.username || '');
+  const [roomName, setRoomName] = useState('');
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
   const [selectedLevel, setSelectedLevel] = useState<number>(user.level || 1);
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [turnDuration, setTurnDuration] = useState(60);
+  const [error, setError] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<CardCategory[]>([
     'Funny',
     'Friendship',
@@ -70,8 +75,21 @@ export const CreateRoomView: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+
+    if (!adminName.trim()) {
+      setError('Please enter your name as the game admin');
+      return;
+    }
+
+    if (!roomName.trim()) {
+      setError('Please enter a name for your private room');
+      return;
+    }
+
     createRoom({
-      name: roomName.trim() || `${user.username}'s Arena`,
+      adminName: adminName.trim(),
+      name: roomName.trim(),
       mode: selectedMode,
       selectedLevel,
       categories: selectedCategories,
@@ -83,60 +101,87 @@ export const CreateRoomView: React.FC = () => {
   const levelInfo = LEVELS[selectedLevel - 1] || LEVELS[0];
 
   return (
-    <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8">
-      <div className="p-8 rounded-3xl bg-[#12092B]/90 border-2 border-cyan-400/30 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,245,212,0.15)] space-y-6">
+    <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8 animate-fadeIn">
+      <div className="p-6 sm:p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-6">
         
         {/* Header */}
-        <div className="text-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold uppercase mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
+        <div className="text-center space-y-1">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-cyan-300 text-xs font-mono font-medium tracking-wide mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
             <span>ROOM CREATION ENGINE</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black font-['Orbitron'] text-white">
-            CONFIGURE MULTIPLAYER MATCH
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Create a Private Room
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Choose your level (5 distinct questions per level), mode, and room options.
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            Set your room name, choose a level with 5 progressive questions, and invite friends to join.
           </p>
         </div>
 
+        {error && (
+          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs text-center">
+            {error}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-6">
           
-          {/* Room Name */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Room Title
-            </label>
-            <input
-              type="text"
-              required
-              value={roomName}
-              onChange={(e) => setRoomName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-xs focus:outline-none focus:border-purple-500"
-            />
+          {/* Dual Inputs: Admin Name & Room Name (Per User Instruction #5) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* 1. Admin's Name */}
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Your Name (Admin / Host)</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={adminName}
+                onChange={(e) => setAdminName(e.target.value)}
+                placeholder="Enter your name (e.g. Alex, Sam)..."
+                className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 transition-colors"
+              />
+            </div>
+
+            {/* 2. Room Name */}
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
+                <Home className="w-3.5 h-3.5 text-purple-400" />
+                <span>Room Name</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={roomName}
+                onChange={(e) => setRoomName(e.target.value)}
+                placeholder="Enter room name (e.g. Friday Squad, Truth Vault)..."
+                className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-purple-400 transition-colors"
+              />
+            </div>
           </div>
 
-          {/* LEVEL SELECTOR (Key feature requested by user!) */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-purple-950/40 via-slate-950 to-cyan-950/40 border border-purple-500/40 space-y-3">
+          {/* LEVEL SELECTOR (5 distinct questions per level) */}
+          <div className="p-5 rounded-2xl backdrop-blur-xl bg-white/[0.03] border border-white/10 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Layers className="w-5 h-5 text-cyan-400" />
                 <div>
-                  <span className="block text-xs font-bold font-['Orbitron'] text-white">
+                  <span className="block text-xs font-bold text-white tracking-wide">
                     SELECT LEVEL TO CONQUER
                   </span>
-                  <span className="text-[11px] text-purple-300">
+                  <span className="text-[11px] text-purple-300 font-mono">
                     Each level delivers <strong>5 distinct questions</strong> (Truth or Dare per round).
                   </span>
                 </div>
               </div>
 
-              <div className="px-3 py-1 rounded-xl bg-purple-600/30 border border-purple-500 text-white font-['Orbitron'] font-black text-sm">
+              <div className="px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono font-bold text-xs">
                 LEVEL {selectedLevel}
               </div>
             </div>
 
-            {/* Slider & Quick Buttons */}
+            {/* Slider & Quick Labels */}
             <div className="space-y-2">
               <div className="flex justify-between text-[11px] text-slate-400 font-mono">
                 <span>{levelInfo.name}</span>
@@ -176,6 +221,7 @@ export const CreateRoomView: React.FC = () => {
                 { id: '1v1', name: '1 vs 1 Battle', icon: <Swords className="w-4 h-4 text-purple-400" /> },
                 { id: 'mystery', name: 'Mystery Mode', icon: <Dice5 className="w-4 h-4 text-fuchsia-400" /> },
                 { id: 'quick', name: 'Quick Play', icon: <Timer className="w-4 h-4 text-emerald-400" /> },
+                { id: 'draw_guess', name: 'Draw & Guess (Skribbl)', icon: <Palette className="w-4 h-4 text-cyan-300" /> },
               ].map((m) => {
                 const isSelected = selectedMode === m.id;
                 return (
@@ -185,22 +231,61 @@ export const CreateRoomView: React.FC = () => {
                     onClick={() => handleModeChange(m.id as GameMode)}
                     className={`p-3 rounded-2xl border text-left flex items-center gap-2.5 transition-all ${
                       isSelected
-                        ? 'border-purple-400 bg-purple-600/20 text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                        : 'border-white/10 bg-slate-950/60 text-slate-400 hover:text-white'
+                        ? 'border-cyan-400/50 bg-cyan-400/10 text-white shadow-[0_0_15px_rgba(0,245,212,0.25)]'
+                        : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'
                     }`}
                   >
                     {m.icon}
-                    <span className="text-xs font-bold font-['Orbitron']">{m.name}</span>
+                    <span className="text-xs font-bold font-['Plus_Jakarta_Sans']">{m.name}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
+          {/* Max Players & Turn Duration */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+              <div className="flex justify-between items-center mb-1 text-xs">
+                <span className="text-slate-300 flex items-center gap-1.5 font-medium">
+                  <Users className="w-3.5 h-3.5 text-cyan-400" /> Max Players
+                </span>
+                <span className="font-mono text-cyan-400 font-bold">{maxPlayers} Players</span>
+              </div>
+              <input
+                type="range"
+                min={2}
+                max={10}
+                value={maxPlayers}
+                disabled={selectedMode === 'couple' || selectedMode === '1v1'}
+                onChange={(e) => setMaxPlayers(parseInt(e.target.value))}
+                className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg mt-2"
+              />
+            </div>
+
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+              <div className="flex justify-between items-center mb-1 text-xs">
+                <span className="text-slate-300 flex items-center gap-1.5 font-medium">
+                  <Clock className="w-3.5 h-3.5 text-purple-400" /> Turn Duration
+                </span>
+                <span className="font-mono text-purple-300 font-bold">{turnDuration}s</span>
+              </div>
+              <input
+                type="range"
+                min={30}
+                max={120}
+                step={15}
+                value={turnDuration}
+                onChange={(e) => setTurnDuration(parseInt(e.target.value))}
+                className="w-full accent-purple-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg mt-2"
+              />
+            </div>
+          </div>
+
           {/* Categories Filter */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-2">
-              Theme Categories
+              Deck Categories Included
             </label>
             <div className="flex flex-wrap gap-2">
               {allCategories.map((cat) => {
@@ -210,13 +295,13 @@ export const CreateRoomView: React.FC = () => {
                     key={cat}
                     type="button"
                     onClick={() => handleToggleCategory(cat)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all ${
                       isSelected
-                        ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.3)]'
-                        : 'bg-slate-950 border-white/10 text-slate-500 hover:text-slate-300'
+                        ? 'bg-purple-600/30 border border-purple-400/50 text-white shadow-sm'
+                        : 'bg-white/[0.03] border border-white/10 text-slate-400 hover:text-white'
                     }`}
                   >
-                    {isSelected && <Check className="w-3.5 h-3.5" />}
+                    {isSelected && <Check className="w-3 h-3 text-cyan-300" />}
                     <span>{cat}</span>
                   </button>
                 );
@@ -224,54 +309,12 @@ export const CreateRoomView: React.FC = () => {
             </div>
           </div>
 
-          {/* Sliders: Max Players & Turn Timer */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Max Players */}
-            <div className="p-4 rounded-2xl bg-slate-950 border border-white/10">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-xs text-slate-400 font-mono">Max Players</span>
-                <span className="text-xs font-black font-['Orbitron'] text-cyan-400">
-                  {maxPlayers} Players
-                </span>
-              </div>
-              <input
-                type="range"
-                min={2}
-                max={10}
-                value={maxPlayers}
-                disabled={selectedMode === 'couple' || selectedMode === '1v1'}
-                onChange={(e) => setMaxPlayers(parseInt(e.target.value))}
-                className="w-full accent-cyan-400 cursor-pointer"
-              />
-            </div>
-
-            {/* Turn Timer */}
-            <div className="p-4 rounded-2xl bg-slate-950 border border-white/10">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-xs text-slate-400 font-mono">Turn Limit</span>
-                <span className="text-xs font-black font-['Orbitron'] text-amber-400">
-                  {turnDuration}s
-                </span>
-              </div>
-              <input
-                type="range"
-                min={30}
-                max={120}
-                step={15}
-                value={turnDuration}
-                onChange={(e) => setTurnDuration(parseInt(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer"
-              />
-            </div>
-          </div>
-
-          {/* Submit */}
+          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-bold font-['Orbitron'] text-xs tracking-wider uppercase shadow-glow-neon flex items-center justify-center gap-2 active:scale-95 transition-all"
+            className="w-full py-4 rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 hover:from-cyan-300 hover:to-pink-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-[0_4px_24px_rgba(0,245,212,0.4)] flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
-            <Users className="w-4 h-4" />
-            <span>CREATE MULTIPLAYER LOBBY</span>
+            <span>CREATE ROOM & GET ROOM CODE</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>

@@ -10,7 +10,7 @@ interface MysteryBoxModalProps {
 }
 
 export const MysteryBoxModal: React.FC<MysteryBoxModalProps> = ({ isOpen, onClose }) => {
-  const { openMysteryBox } = useGame();
+  const { openMysteryBox, dailyRewardsRemaining, maxDailyRewards } = useGame();
   const [isOpening, setIsOpening] = useState(false);
   const [openedPrize, setOpenedPrize] = useState<{ title: string; coins: number; xp: number } | null>(null);
 
@@ -18,6 +18,10 @@ export const MysteryBoxModal: React.FC<MysteryBoxModalProps> = ({ isOpen, onClos
 
   const handleOpen = () => {
     if (isOpening || openedPrize) return;
+    if (dailyRewardsRemaining <= 0) {
+      alert("Daily reward limit reached! You have already claimed your maximum of 2 rewards for today. Come back tomorrow!");
+      return;
+    }
     setIsOpening(true);
     sound.playCardFlip();
 
@@ -25,12 +29,14 @@ export const MysteryBoxModal: React.FC<MysteryBoxModalProps> = ({ isOpen, onClos
       const prize = openMysteryBox();
       setIsOpening(false);
       setOpenedPrize(prize);
-      sound.playSuccess();
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 }
-      });
+      if (prize) {
+        sound.playSuccess();
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+      }
     }, 1500);
   };
 
@@ -98,13 +104,34 @@ export const MysteryBoxModal: React.FC<MysteryBoxModalProps> = ({ isOpen, onClos
           </div>
         )}
 
+        {/* Daily Limit Badge */}
+        <div className="mt-2 flex items-center justify-center">
+          <span className={`px-3 py-1 rounded-full text-xs font-mono font-medium border ${
+            dailyRewardsRemaining > 0
+              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+              : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+          }`}>
+            Daily Claims Left: {dailyRewardsRemaining}/{maxDailyRewards}
+          </span>
+        </div>
+
         {/* CTA */}
         <button
           onClick={openedPrize ? handleReset : handleOpen}
-          disabled={isOpening}
-          className="mt-6 w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold font-['Orbitron'] text-xs tracking-wider shadow-lg shadow-cyan-500/20 active:scale-95 transition-all"
+          disabled={isOpening || (!openedPrize && dailyRewardsRemaining <= 0)}
+          className={`mt-4 w-full py-3 rounded-2xl font-bold font-['Orbitron'] text-xs tracking-wider shadow-lg active:scale-95 transition-all ${
+            !openedPrize && dailyRewardsRemaining <= 0
+              ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              : 'bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white shadow-cyan-500/20'
+          }`}
         >
-          {openedPrize ? 'CLAIM & CLOSE' : isOpening ? 'OPENING...' : 'OPEN MYSTERY BOX'}
+          {openedPrize 
+            ? 'CLAIM & CLOSE' 
+            : isOpening 
+              ? 'OPENING...' 
+              : dailyRewardsRemaining <= 0 
+                ? 'DAILY LIMIT REACHED (2/2 CLAIMED)' 
+                : 'OPEN MYSTERY BOX'}
         </button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   Crown, 
@@ -28,6 +28,13 @@ export const WaitingRoomView: React.FC = () => {
 
   const [copied, setCopied] = useState(false);
   const [showVideoGrid, setShowVideoGrid] = useState(true);
+
+  // Automatically transition ALL connected players when host commences match
+  useEffect(() => {
+    if (activeRoom && activeRoom.status !== 'waiting' && activeRoom.status !== 'ended') {
+      setCurrentView('game_room');
+    }
+  }, [activeRoom?.status, setCurrentView]);
 
   if (!activeRoom) {
     return (
