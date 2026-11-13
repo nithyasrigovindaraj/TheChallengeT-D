@@ -11,11 +11,12 @@ export interface PartyPosterItem {
   theme: 'pink' | 'cyan' | 'purple' | 'amber' | 'emerald';
   tilt: string;
   xpBonus: number;
+  dailyDate?: string;
+  dailyNuance?: string;
 }
 
-export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = [
+export const POSTER_MASTER_CATALOG: Omit<PartyPosterItem, 'id' | 'tilt'>[] = [
   {
-    id: 'post-1',
     type: 'truth',
     badge: '🔥 SPICY TRUTH',
     category: 'Deep & Personal',
@@ -25,11 +26,9 @@ export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = [
     squadRating: '94% Squad Blush Rate',
     penaltyOrProof: 'Forfeit: 15 frog jumps while making ribbit sounds',
     theme: 'pink',
-    tilt: '-rotate-1',
     xpBonus: 35
   },
   {
-    id: 'post-2',
     type: 'dare',
     badge: '🤪 WILD DARE',
     category: 'Performance',
@@ -39,11 +38,9 @@ export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = [
     squadRating: 'Unanimous 10/10 Comedy',
     penaltyOrProof: 'Proof: Live Webcam or Quick Video Note',
     theme: 'cyan',
-    tilt: 'rotate-2',
     xpBonus: 45
   },
   {
-    id: 'post-3',
     type: 'truth',
     badge: '😂 AWKWARD MOMENT',
     category: 'Friendship',
@@ -53,11 +50,9 @@ export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = [
     squadRating: 'Peak Panic Relatable',
     penaltyOrProof: 'Forfeit: Send a heart emoji to your 5th contact',
     theme: 'purple',
-    tilt: '-rotate-2',
     xpBonus: 25
   },
   {
-    id: 'post-4',
     type: 'dare',
     badge: '🎭 DRAMA DARE',
     category: 'Performance',
@@ -67,25 +62,21 @@ export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = [
     squadRating: 'Oscar-Worthy Laughs',
     penaltyOrProof: 'Proof: Live Mic / Speaker Active',
     theme: 'amber',
-    tilt: 'rotate-1',
     xpBonus: 40
   },
   {
-    id: 'post-5',
     type: 'truth',
     badge: '🤫 SECRET TRUTH',
     category: 'Funny & Weird',
-    title: 'The Job Interview Lie',
-    content: "What is the biggest or most bizarre white lie you told with complete confidence that everyone actually believed?",
+    title: 'The Mastermind Bluff',
+    content: "What is the biggest or most bizarre white lie you told with complete confidence that everyone actually believed without questioning?",
     difficulty: 'Spicy',
     squadRating: '88% Mastermind Approval',
     penaltyOrProof: 'Forfeit: Reveal your secret guilty pleasure song',
     theme: 'emerald',
-    tilt: '-rotate-1',
     xpBonus: 30
   },
   {
-    id: 'post-6',
     type: 'dare',
     badge: '📱 CHAOS DARE',
     category: 'Social Media',
@@ -95,36 +86,118 @@ export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = [
     squadRating: 'Squad Chaos Level 99',
     penaltyOrProof: 'Proof: Voice Memo Submission',
     theme: 'pink',
-    tilt: 'rotate-2',
     xpBonus: 50
   },
   {
-    id: 'post-7',
     type: 'truth',
     badge: '❤️ ROMANTIC TRUTH',
     category: 'Couples & Romance',
     title: 'Cringe Pickup Line',
-    content: "What is the cheesiest or most horribly cheesy pickup line someone ever used on you that unexpectedly made you laugh?",
+    content: "What is the cheesiest or most horribly cringe pickup line someone ever used on you that unexpectedly made you laugh out loud?",
     difficulty: 'Mild',
     squadRating: '96% Butter Melt Rating',
-    penaltyOrProof: 'Forfeit: 20 jumping jacks',
+    penaltyOrProof: 'Forfeit: 20 jumping jacks with a smile',
     theme: 'pink',
-    tilt: '-rotate-2',
     xpBonus: 30
   },
   {
-    id: 'post-8',
     type: 'dare',
     badge: '🧊 EPIC DARE',
     category: 'Creative Action',
     title: 'Titanic Ice Reenactment',
-    content: "Hold a cold drink or ice cube in your hand and dramatically whisper: 'I'll never let go, Jack... I'll never let go' to the squad with tears.",
+    content: "Hold a cold drink or ice cube in your hand and dramatically whisper: 'I'll never let go, Jack... I'll never let go' to the squad with genuine tears.",
     difficulty: 'Spicy',
     squadRating: 'Crying from Laughter',
     penaltyOrProof: 'Proof: Live Camera or Audio Clip',
     theme: 'cyan',
-    tilt: 'rotate-1',
+    xpBonus: 40
+  },
+  {
+    type: 'truth',
+    badge: '🏛️ SOCRATIC INQUIRY',
+    category: 'Deep & Personal',
+    title: 'The Mask of Athens',
+    content: "If everyone in this room could hear your internal thoughts for just 60 seconds, which opinion would surprise them the most?",
+    difficulty: 'Spicy',
+    squadRating: 'Philosophical Hot Seat',
+    penaltyOrProof: 'Forfeit: Declare Socrates was right and drink a cup of water',
+    theme: 'amber',
+    xpBonus: 35
+  },
+  {
+    type: 'dare',
+    badge: '⚔️ GLADIATOR DARE',
+    category: 'Performance',
+    title: 'The Athenian Robot',
+    content: "Do the classic 80s robot dance while narrating what you ate for breakfast in a robotic monotone voice for 25 seconds.",
+    difficulty: 'Mild',
+    squadRating: '100% Crowd Pleaser',
+    penaltyOrProof: 'Proof: Video note or Webcam',
+    theme: 'emerald',
+    xpBonus: 35
+  },
+  {
+    type: 'truth',
+    badge: '🔮 DELPHIC TRUTH',
+    category: 'Friendship',
+    title: 'First Impression Verdict',
+    content: "What was your very first impression of the person to your left (or the host), and how wrong or right were you?",
+    difficulty: 'Mild',
+    squadRating: 'Wholesome & Spicy',
+    penaltyOrProof: 'Forfeit: Pay a 10 Drachma compliment',
+    theme: 'purple',
+    xpBonus: 25
+  },
+  {
+    type: 'dare',
+    badge: '👑 OLYMPIAN TRIAL',
+    category: 'Creative Action',
+    title: 'The Dramatic Statue',
+    content: "Freeze in the most heroic or absurd classical Greek sculpture pose you can muster and hold it without blinking or moving for 30 full seconds.",
+    difficulty: 'Spicy',
+    squadRating: 'Peak Sculpture Art',
+    penaltyOrProof: 'Proof: Room camera verification',
+    theme: 'amber',
     xpBonus: 40
   }
 ];
 
+// Generates 8 daily posters customized and rotating every single day based on date
+export function getDailyPartyPosters(): PartyPosterItem[] {
+  const now = new Date();
+  const dateString = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const startOfYear = new Date(now.getFullYear(), 0, 0);
+  const diff = now.getTime() - startOfYear.getTime();
+  const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+  const tilts = ['-rotate-1', 'rotate-2', '-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', '-rotate-2', 'rotate-1'];
+  
+  const dailyNuances = [
+    `Today's Athenian Twist (${dateString}): Add extra dramatic energy!`,
+    `Daily Socratic Nuance: Answer with philosophical conviction.`,
+    `Daily Symposium Modifier: The room votes on authenticity.`,
+    `Today's High Stakes: Double bonus for full audience reaction.`
+  ];
+
+  const totalCatalog = POSTER_MASTER_CATALOG.length;
+  const posters: PartyPosterItem[] = [];
+
+  for (let i = 0; i < 8; i++) {
+    // Dynamic daily offset so posters rotate every morning
+    const catalogIdx = (dayOfYear * 3 + i) % totalCatalog;
+    const base = POSTER_MASTER_CATALOG[catalogIdx];
+
+    posters.push({
+      ...base,
+      id: `daily-poster-${dayOfYear}-${i + 1}`,
+      tilt: tilts[i % tilts.length],
+      dailyDate: `TODAY'S POSTER • ${dateString}`,
+      dailyNuance: dailyNuances[(dayOfYear + i) % dailyNuances.length],
+      xpBonus: base.xpBonus + (dayOfYear % 10)
+    });
+  }
+
+  return posters;
+}
+
+export const RANDOM_PARTY_POSTERS: PartyPosterItem[] = getDailyPartyPosters();

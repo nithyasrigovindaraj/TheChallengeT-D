@@ -10,7 +10,7 @@ import {
   CheckCircle2, 
   Volume2 
 } from 'lucide-react';
-import { RANDOM_PARTY_POSTERS, PartyPosterItem } from '../data/partyPosters';
+import { RANDOM_PARTY_POSTERS, PartyPosterItem, getDailyPartyPosters } from '../data/partyPosters';
 import { sound } from '../services/soundEngine';
 
 interface PartyPostersGalleryProps {
@@ -21,11 +21,11 @@ interface PartyPostersGalleryProps {
 
 export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
   title = "THE ATHENIAN AGORA: SOCRATIC TRUTHS & WILD TRIALS",
-  subtitle = "Classical inquiries and hilarious trials. Tap any card to challenge your fellow philosophers!",
+  subtitle = "Classical inquiries and hilarious trials. Evolving daily with fresh philosophical twists!",
   limit
 }) => {
   const [filter, setFilter] = useState<'all' | 'truth' | 'dare'>('all');
-  const [posters, setPosters] = useState<PartyPosterItem[]>(RANDOM_PARTY_POSTERS);
+  const [posters, setPosters] = useState<PartyPosterItem[]>(getDailyPartyPosters);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filtered = posters
@@ -177,8 +177,9 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
               className={`relative group rounded-3xl p-6 backdrop-blur-2xl bg-[#12092B]/80 border ${styles.border} ${styles.glow} flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${poster.tilt}`}
             >
               {/* Decorative Corner Hologram Tape */}
-              <div className="absolute -top-2.5 left-8 px-3 py-0.5 rounded bg-white/[0.1] backdrop-blur-md border border-white/20 text-[9px] font-mono text-slate-300 uppercase tracking-widest pointer-events-none shadow-sm">
-                POSTER #{poster.id.replace('post-', '')}
+              <div className="absolute -top-2.5 left-6 px-3 py-0.5 rounded-full bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-[9px] font-mono text-amber-300 uppercase tracking-wider pointer-events-none shadow-sm flex items-center gap-1">
+                <span>🏛️</span>
+                <span>{poster.dailyDate || `POSTER #${poster.id.replace('post-', '')}`}</span>
               </div>
 
               {/* Background Ambient Glow */}

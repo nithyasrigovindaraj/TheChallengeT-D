@@ -90,15 +90,44 @@ export const ZONES: ZoneInfo[] = [
     themeColor: 'from-amber-300 via-yellow-400 to-yellow-600',
     badge: '👑',
     description: 'The pinnacle of Truthverse mastery. Level 100 Final Boss showdown.'
+  },
+  // Iterative Prestige Zones beyond level 100
+  {
+    id: 11,
+    name: 'Archons of Wisdom',
+    levelStart: 101,
+    levelEnd: 120,
+    themeColor: 'from-amber-400 via-purple-500 to-cyan-400',
+    badge: '🏛️',
+    description: 'Ascended Socratic dialecticians. Endless philosophical trials with daily evolving inquiries.'
+  },
+  {
+    id: 12,
+    name: 'The Olympian Council',
+    levelStart: 121,
+    levelEnd: 150,
+    themeColor: 'from-yellow-300 via-amber-500 to-rose-500',
+    badge: '🔱',
+    description: 'Infinite iterative mastery. Mythic truth-seekers who have transcended the mortal Agora.'
   }
 ];
 
-const ZONE_NAMES = [
+export const ZONE_NAMES = [
   'Newbie Zone', 'Fun Factory', 'Friendship Zone', 'Memory Lane', 'Connection Zone',
   'Mystery Mode', 'Creative Chaos', 'Challenge Arena', 'Couple & Bond', 'Legendary Zone'
 ];
 
-const LEVEL_TITLES = [
+export const PRESTIGE_ZONE_NAMES = [
+  'Archons of Wisdom',
+  'The Olympian Council',
+  'Oracles of Delphi',
+  'The Platonic Realm',
+  'Masters of Syllogism',
+  'Ascended Dialecticians',
+  'Gods of the Hot Seat'
+];
+
+export const LEVEL_TITLES = [
   // 1-10
   'First Spark', 'Icebreaker', 'Warming Up', 'Truth Seeker', 'Dare Rookie', 
   'Curious Mind', 'Party Starter', 'Neon Spark', 'Rising Star', 'Zone Novice',
@@ -131,6 +160,7 @@ const LEVEL_TITLES = [
   'Dare Sovereign', 'Eternal Icon', 'Omniscient Player', 'Immortal Gamer', 'Ultimate Truthverse Champion'
 ];
 
+// Base 100 levels
 export const LEVELS: LevelData[] = Array.from({ length: 100 }, (_, i) => {
   const level = i + 1;
   const zoneIndex = Math.min(Math.floor(i / 10), 9);
@@ -182,3 +212,38 @@ export const LEVELS: LevelData[] = Array.from({ length: 100 }, (_, i) => {
   };
 });
 
+// Dynamic Infinite / Iterative Level Lookup
+// Ensures progression continues endlessly past Level 100
+export function getLevelData(level: number): LevelData {
+  const safeLevel = Math.max(1, Math.round(level));
+  
+  if (safeLevel <= 100) {
+    return LEVELS[safeLevel - 1];
+  }
+
+  // Infinite iterative progression beyond 100
+  const prestigeCycle = Math.floor((safeLevel - 1) / 100);
+  const cycleIndex = (safeLevel - 1) % 100;
+  const prestigeZoneIndex = Math.min(Math.floor(cycleIndex / 10), PRESTIGE_ZONE_NAMES.length - 1);
+  const zoneId = 10 + prestigeCycle;
+  const zoneName = `${PRESTIGE_ZONE_NAMES[prestigeZoneIndex]} (Ascension ${prestigeCycle})`;
+  const baseTitle = LEVEL_TITLES[cycleIndex] || 'Ascended Dialectician';
+  const xpRequired = Math.round(50 * Math.pow(safeLevel, 1.45));
+  
+  return {
+    level: safeLevel,
+    name: `Level ${safeLevel}: ${baseTitle} (Ascension ${prestigeCycle})`,
+    zoneId,
+    zoneName,
+    xpRequired,
+    unlockable: `Ascension Tier ${prestigeCycle}: +${prestigeCycle * 15}% Drachma Multiplier & Golden Laurel Aura`,
+    difficulty: safeLevel >= 150 ? 'Legendary' : 'Extreme',
+    icon: prestigeCycle >= 2 ? '🔱' : '🏛️',
+    rewardCoins: safeLevel * 25
+  };
+}
+
+// Generate extended levels up to any target
+export function getExtendedLevels(count = 150): LevelData[] {
+  return Array.from({ length: count }, (_, i) => getLevelData(i + 1));
+}

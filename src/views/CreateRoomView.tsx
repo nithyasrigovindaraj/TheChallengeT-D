@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { GameMode, CardCategory } from '../types/game';
-import { LEVELS } from '../data/levels';
+import { getLevelData } from '../data/levels';
 import { sound } from '../services/soundEngine';
 
 export const CreateRoomView: React.FC = () => {
@@ -98,7 +98,7 @@ export const CreateRoomView: React.FC = () => {
     });
   };
 
-  const levelInfo = LEVELS[selectedLevel - 1] || LEVELS[0];
+  const levelInfo = getLevelData(selectedLevel);
 
   return (
     <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8 animate-fadeIn">
@@ -190,20 +190,19 @@ export const CreateRoomView: React.FC = () => {
               <input
                 type="range"
                 min={1}
-                max={100}
+                max={150}
                 value={selectedLevel}
                 onChange={(e) => {
                   sound.playClick();
                   setSelectedLevel(parseInt(e.target.value));
                 }}
-                className="w-full accent-cyan-400 cursor-pointer h-2 bg-slate-800 rounded-lg"
+                className="w-full accent-amber-400 cursor-pointer h-2 bg-slate-800 rounded-lg"
               />
               <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                <span>Lvl 1 (Newbie)</span>
-                <span>Lvl 25</span>
+                <span>Lvl 1</span>
                 <span>Lvl 50</span>
-                <span>Lvl 75</span>
                 <span>Lvl 100 (Final Boss)</span>
+                <span className="text-amber-400 font-bold">Lvl 101–150 (Ascension)</span>
               </div>
             </div>
           </div>
