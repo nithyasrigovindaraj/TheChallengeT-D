@@ -30,7 +30,12 @@ import {
   X,
   Pickaxe,
   Box,
-  Compass
+  Compass,
+  Bot,
+  ShieldCheck,
+  Video,
+  UploadCloud,
+  AlertTriangle
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useGame, ViewType } from '../context/GameContext';
@@ -42,6 +47,7 @@ import { sound } from '../services/soundEngine';
 import { getLevelData } from '../data/levels';
 import { TRUTH_CARDS } from '../data/truths';
 import { DARE_CARDS } from '../data/dares';
+import { evaluateDareProof, AIDareEvaluationResult } from '../services/aiDareEvaluator';
 
 export const DashboardView: React.FC = () => {
   const { 
@@ -87,13 +93,20 @@ export const DashboardView: React.FC = () => {
   const [truthAnswer, setTruthAnswer] = useState('');
   const [truthSworn, setTruthSworn] = useState(false);
   
-  // Dare verification states
-  const [proofType, setProofType] = useState<'photo' | 'audio' | 'witness'>('photo');
+  // Dare verification & AI Anti-Cheat states
+  const [proofType, setProofType] = useState<'photo' | 'video' | 'audio' | 'witness'>('photo');
   const [dareProofUploaded, setDareProofUploaded] = useState(false);
+  const [uploadedMediaUrl, setUploadedMediaUrl] = useState<string | null>(null);
+  const [uploadedMediaFile, setUploadedMediaFile] = useState<File | null>(null);
+  const [uploadedMediaName, setUploadedMediaName] = useState<string | null>(null);
   const [witnessName, setWitnessName] = useState('');
   
-  // Verification processing states
+  // Redstone AI Model Evaluation processing states
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isAiScanning, setIsAiScanning] = useState(false);
+  const [aiScanStep, setAiScanStep] = useState<string | null>(null);
+  const [aiResult, setAiResult] = useState<AIDareEvaluationResult | null>(null);
+  const [aiErrorMessage, setAiErrorMessage] = useState<string | null>(null);
   const [verificationSuccess, setVerificationSuccess] = useState<string | null>(null);
 
   const drawRandomCard = (type: 'truth' | 'dare') => {
@@ -105,7 +118,14 @@ export const DashboardView: React.FC = () => {
     setTruthAnswer('');
     setTruthSworn(false);
     setDareProofUploaded(false);
+    setUploadedMediaUrl(null);
+    setUploadedMediaFile(null);
+    setUploadedMediaName(null);
     setWitnessName('');
+    setIsAiScanning(false);
+    setAiScanStep(null);
+    setAiResult(null);
+    setAiErrorMessage(null);
     setVerificationSuccess(null);
 
     if (type === 'truth') {
@@ -129,6 +149,90 @@ export const DashboardView: React.FC = () => {
         coins: 75
       });
     }
+  };
+
+  // Handle file selection from local device
+  const handleMediaFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setUploadedMediaFile(file);
+      setUploadedMediaName(file.name);
+      setUploadedMediaUrl(URL.createObjectURL(file));
+      setDareProofUploaded(true);
+      setAiResult(null);
+      setAiErrorMessage(null);
+      sound.playClick();
+    }
+  };
+
+  // Sample real camera upload preset
+  const handleLoadSampleRealPhoto = () => {
+    sound.playClick();
+    setUploadedMediaName('camera_snapshot_live.jpg');
+    setUploadedMediaUrl('/socrates/socrates_minecraft.png');
+    setUploadedMediaFile(null);
+    setDareProofUploaded(true);
+    setAiResult(null);
+    setAiErrorMessage(null);
+  };
+
+  // Run AI Model Evaluation on Uploaded Dare Proof
+  const handleRunAiEvaluation = async (forceSimulateAI = false) => {
+    const mediaSource = uploadedMediaFile || uploadedMediaUrl;
+    if (!mediaSource && proofType !== 'witness') {
+      sound.playFail();
+      setAiErrorMessage('Please upload a photo or video clip first to scan with Redstone AI!');
+      return;
+    }
+
+    setIsAiScanning(true);
+    setAiErrorMessage(null);
+    setVerificationSuccess(null);
+    sound.playCardFlip();
+
+    // Multi-stage AI scanning steps
+    setAiScanStep('🔬 Stage 1/3: Analyzing ISO sensor grain & JPEG quantization lattice...');
+    
+    setTimeout(() => {
+      setAiScanStep('🛡️ Stage 2/3: Scanning for generative AI artifacts & diffusion smoothing...');
+    }, 700);
+
+    setTimeout(() => {
+      setAiScanStep(`🎯 Stage 3/3: Evaluating challenge match: "${hotSeatCard.description.slice(0, 35)}..."`);
+    }, 1400);
+
+    setTimeout(async () => {
+      try {
+        const result = await evaluateDareProof(
+          mediaSource || '/socrates/socrates_minecraft.png',
+          hotSeatCard.description,
+          proofType === 'audio' ? 'audio' : 'photo',
+          forceSimulateAI
+        );
+
+        setIsAiScanning(false);
+        setAiResult(result);
+
+        if (result.status === 'approved') {
+          sound.playSuccess();
+          confetti({
+            particleCount: 80,
+            spread: 90,
+            origin: { y: 0.7 }
+          });
+          addXP(hotSeatCard.xp);
+          addCoins(hotSeatCard.coins);
+          setVerificationSuccess(`AI VERIFIED (Score ${result.overallConfidence}%): Genuine proof! Awarded +${hotSeatCard.xp} XP & +${hotSeatCard.coins} Emeralds!`);
+        } else {
+          sound.playFail();
+          setAiErrorMessage(result.verdictSummary);
+        }
+      } catch (err) {
+        setIsAiScanning(false);
+        sound.playFail();
+        setAiErrorMessage('AI scanning error. Please retry or verify with squad.');
+      }
+    }, 2200);
   };
 
   // Truth Verification Handler
@@ -155,11 +259,17 @@ export const DashboardView: React.FC = () => {
     }, 1200);
   };
 
-  // Dare Verification Handler
+  // Dare Verification Handler (Manual / Squad Witness)
   const handleVerifyDare = () => {
     const hasProof = dareProofUploaded || (proofType === 'witness' && witnessName.trim().length > 0);
     if (!hasProof) {
       sound.playFail();
+      return;
+    }
+
+    // If photo or video was uploaded, prompt AI evaluation
+    if (proofType === 'photo' || proofType === 'video') {
+      handleRunAiEvaluation(false);
       return;
     }
 
@@ -176,7 +286,7 @@ export const DashboardView: React.FC = () => {
       });
       addXP(hotSeatCard.xp);
       addCoins(hotSeatCard.coins);
-      setVerificationSuccess(`Dare completed! +${hotSeatCard.xp} XP & +${hotSeatCard.coins} Emeralds awarded!`);
+      setVerificationSuccess(`Witness verified dare! +${hotSeatCard.xp} XP & +${hotSeatCard.coins} Emeralds awarded!`);
     }, 1200);
   };
 
@@ -634,28 +744,33 @@ export const DashboardView: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  /* ================= DARE VERIFICATION ================= */
-                  <div className="space-y-2.5">
-                    <span className="block text-[11px] font-mc text-rose-400">
-                      📸 Dare Proof Verification:
-                    </span>
+                  /* ================= DARE VERIFICATION WITH AI ANTI-CHEAT ================= */
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="block text-[11px] font-mc text-rose-400">
+                        📸 Dare Proof & AI Evaluation:
+                      </span>
+                      <span className="text-[10px] font-pixel text-emerald-400 flex items-center gap-1">
+                        <Bot className="w-3.5 h-3.5" />
+                        <span>AI Anti-Cheat Active</span>
+                      </span>
+                    </div>
 
                     {/* Proof Type Tabs */}
                     <div className="grid grid-cols-3 gap-2 text-xs font-pixel">
                       <button
                         onClick={() => {
                           setProofType('photo');
-                          setDareProofUploaded(true);
                           sound.playClick();
                         }}
                         className={`py-2 px-2 border-2 flex items-center justify-center gap-1.5 transition-all ${
-                          proofType === 'photo' && dareProofUploaded
-                            ? 'mc-btn-emerald'
+                          proofType === 'photo'
+                            ? 'mc-btn-redstone'
                             : 'mc-btn'
                         }`}
                       >
                         <Camera className="w-3.5 h-3.5" />
-                        <span>{dareProofUploaded && proofType === 'photo' ? 'Photo ✓' : 'Add Photo'}</span>
+                        <span>Photo / Clip</span>
                       </button>
 
                       <button
@@ -665,13 +780,13 @@ export const DashboardView: React.FC = () => {
                           sound.playClick();
                         }}
                         className={`py-2 px-2 border-2 flex items-center justify-center gap-1.5 transition-all ${
-                          proofType === 'audio' && dareProofUploaded
+                          proofType === 'audio'
                             ? 'mc-btn-emerald'
                             : 'mc-btn'
                         }`}
                       >
                         <Mic className="w-3.5 h-3.5" />
-                        <span>{dareProofUploaded && proofType === 'audio' ? 'Audio ✓' : 'Voice Memo'}</span>
+                        <span>Voice Memo</span>
                       </button>
 
                       <button
@@ -681,7 +796,7 @@ export const DashboardView: React.FC = () => {
                         }}
                         className={`py-2 px-2 border-2 flex items-center justify-center gap-1.5 transition-all ${
                           proofType === 'witness'
-                            ? 'mc-btn-emerald'
+                            ? 'mc-btn-diamond'
                             : 'mc-btn'
                         }`}
                       >
@@ -690,48 +805,238 @@ export const DashboardView: React.FC = () => {
                       </button>
                     </div>
 
-                    {/* Witness input if selected */}
-                    {proofType === 'witness' && (
-                      <input
-                        type="text"
-                        value={witnessName}
-                        onChange={(e) => setWitnessName(e.target.value)}
-                        placeholder="Enter player's name who witnessed you..."
-                        className="w-full px-3.5 py-2 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none"
-                      />
+                    {/* Photo / Video AI Upload & Inspection Section */}
+                    {proofType === 'photo' && (
+                      <div className="space-y-3 pt-1">
+                        {/* Media Upload Box */}
+                        <div className="p-3 bg-[#161616] border-2 border-dashed border-[#555] text-center space-y-2 relative">
+                          <input
+                            type="file"
+                            id="dare-media-input"
+                            accept="image/*,video/*"
+                            onChange={handleMediaFileChange}
+                            className="hidden"
+                          />
+
+                          {uploadedMediaUrl ? (
+                            <div className="flex items-center gap-3 text-left">
+                              <div className="mc-slot w-14 h-14 bg-black overflow-hidden shrink-0">
+                                <img
+                                  src={uploadedMediaUrl}
+                                  alt="Dare proof preview"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="block text-xs font-mc text-yellow-300 truncate">
+                                  {uploadedMediaName || 'camera_proof.jpg'}
+                                </span>
+                                <span className="text-[10px] text-emerald-400 font-pixel block">
+                                  ✓ Media loaded & ready for AI scan
+                                </span>
+                                <label
+                                  htmlFor="dare-media-input"
+                                  className="text-[10px] text-cyan-400 underline cursor-pointer hover:text-cyan-300"
+                                >
+                                  Change file
+                                </label>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="py-2 space-y-2">
+                              <label
+                                htmlFor="dare-media-input"
+                                className="mc-btn px-4 py-2 text-xs font-mc inline-flex items-center gap-2 cursor-pointer"
+                              >
+                                <UploadCloud className="w-4 h-4 text-emerald-400" />
+                                <span>SELECT CAMERA PHOTO / VIDEO</span>
+                              </label>
+
+                              {/* Quick Test Presets for Instant Verification & Anti-Cheat Demonstration */}
+                              <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[10px] font-pixel">
+                                <button
+                                  type="button"
+                                  onClick={handleLoadSampleRealPhoto}
+                                  className="px-2.5 py-1 bg-[#252525] border border-[#555] text-emerald-300 hover:bg-[#333] transition-colors"
+                                >
+                                  📸 Use Real Photo Preset
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRunAiEvaluation(true)}
+                                  className="px-2.5 py-1 bg-[#3a1515] border border-red-500/60 text-red-300 hover:bg-[#4a1c1c] transition-colors flex items-center gap-1"
+                                >
+                                  <AlertTriangle className="w-3 h-3 text-red-400" />
+                                  <span>Test Fake AI Upload</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Real-time AI Model Scanner Status */}
+                        {isAiScanning && (
+                          <div className="p-3 bg-[#151020] border-2 border-cyan-400 text-left space-y-2 animate-pulse">
+                            <div className="flex items-center gap-2 text-xs font-mc text-cyan-300">
+                              <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+                              <span>REDSTONE AI NEURAL SCANNING...</span>
+                            </div>
+                            <p className="text-[11px] font-pixel text-yellow-300">
+                              {aiScanStep}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* AI Evaluation Result Card */}
+                        {aiResult && !isAiScanning && (
+                          <div className={`p-3.5 border-2 ${
+                            aiResult.status === 'approved' 
+                              ? 'bg-[#0f2416] border-emerald-500' 
+                              : 'bg-[#2b0e0e] border-red-500'
+                          } text-left space-y-2.5`}>
+                            
+                            {/* Verdict Header */}
+                            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                              <span className={`text-[10px] font-mc flex items-center gap-1.5 ${
+                                aiResult.status === 'approved' ? 'text-emerald-300' : 'text-red-300'
+                              }`}>
+                                {aiResult.status === 'approved' ? (
+                                  <>
+                                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                                    <span>AI VERDICT: GENUINE PROOF (APPROVED)</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShieldAlert className="w-4 h-4 text-red-400" />
+                                    <span>AI VERDICT: REJECTED (FAKE / AI GENERATED)</span>
+                                  </>
+                                )}
+                              </span>
+
+                              <span className={`text-[11px] font-mc ${
+                                aiResult.status === 'approved' ? 'text-[#55FF55]' : 'text-red-400'
+                              }`}>
+                                {aiResult.overallConfidence}% SCORE
+                              </span>
+                            </div>
+
+                            {/* Detailed Anti-Cheat Breakdown Metrics */}
+                            <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-pixel">
+                              <div className="p-1.5 bg-black/50 border border-white/10">
+                                <span className="block text-slate-400">Camera Noise:</span>
+                                <span className="font-bold text-white">{aiResult.metrics.sensorNoiseScore}%</span>
+                              </div>
+                              <div className="p-1.5 bg-black/50 border border-white/10">
+                                <span className="block text-slate-400">Dare Match:</span>
+                                <span className="font-bold text-white">{aiResult.dareMatchScore}%</span>
+                              </div>
+                              <div className="p-1.5 bg-black/50 border border-white/10">
+                                <span className="block text-slate-400">AI Gen Risk:</span>
+                                <span className={`font-bold ${aiResult.aiGeneratedRisk > 50 ? 'text-red-400' : 'text-emerald-400'}`}>
+                                  {aiResult.aiGeneratedRisk}%
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Feature inspection tags */}
+                            <div className="space-y-1 text-[10px] font-pixel text-slate-300">
+                              {aiResult.detectedFeatures.map((feat, fIdx) => (
+                                <div key={fIdx} className="flex items-center gap-1">
+                                  <span>{feat}</span>
+                                </div>
+                              ))}
+                            </div>
+
+                            <p className="text-[11px] text-slate-200 font-pixel leading-relaxed">
+                              {aiResult.verdictSummary}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Error message banner */}
+                        {aiErrorMessage && !aiResult && (
+                          <div className="p-2.5 bg-red-950 border border-red-500 text-red-300 text-xs font-pixel flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                            <span>{aiErrorMessage}</span>
+                          </div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleRunAiEvaluation(false)}
+                            disabled={isAiScanning || (!uploadedMediaFile && !uploadedMediaUrl)}
+                            className={`flex-1 py-3 text-xs font-mc uppercase flex items-center justify-center gap-2 ${
+                              !uploadedMediaFile && !uploadedMediaUrl
+                                ? 'bg-[#333] text-slate-500 cursor-not-allowed border-2 border-[#444]'
+                                : 'mc-btn-redstone'
+                            }`}
+                          >
+                            {isAiScanning ? (
+                              <>
+                                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                                <span>EVALUATING SENSOR LATTICE...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Bot className="w-4 h-4 stroke-[3]" />
+                                <span>RUN REDSTONE AI VISION SCAN ➔</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            onClick={handleSkipPenalty}
+                            className="mc-btn px-4 py-3 text-xs font-mc"
+                          >
+                            Pass
+                          </button>
+                        </div>
+                      </div>
                     )}
 
-                    {/* Submit Dare Verification Button */}
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        onClick={handleVerifyDare}
-                        disabled={isVerifying || (!dareProofUploaded && !(proofType === 'witness' && witnessName.trim().length > 0))}
-                        className={`flex-1 py-3 text-xs font-mc uppercase flex items-center justify-center gap-2 ${
-                          !dareProofUploaded && !(proofType === 'witness' && witnessName.trim().length > 0)
-                            ? 'bg-[#333] text-slate-500 cursor-not-allowed border-2 border-[#444]'
-                            : 'mc-btn-redstone'
-                        }`}
-                      >
-                        {isVerifying ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin text-white" />
-                            <span>COUNCIL VERIFYING PROOF...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Check className="w-4 h-4 stroke-[4]" />
-                            <span>VERIFY DARE & CLAIM +{hotSeatCard.xp} XP!</span>
-                          </>
-                        )}
-                      </button>
+                    {/* Witness input if selected */}
+                    {proofType === 'witness' && (
+                      <div className="space-y-2 pt-1">
+                        <input
+                          type="text"
+                          value={witnessName}
+                          onChange={(e) => setWitnessName(e.target.value)}
+                          placeholder="Enter player's name who witnessed you..."
+                          className="w-full px-3.5 py-2 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none"
+                        />
+                        <button
+                          onClick={handleVerifyDare}
+                          disabled={!witnessName.trim()}
+                          className={`w-full py-3 text-xs font-mc uppercase flex items-center justify-center gap-2 ${
+                            !witnessName.trim()
+                              ? 'bg-[#333] text-slate-500 cursor-not-allowed border-2 border-[#444]'
+                              : 'mc-btn-diamond'
+                          }`}
+                        >
+                          <Check className="w-4 h-4 stroke-[4]" />
+                          <span>CONFIRM SQUAD WITNESS & CLAIM</span>
+                        </button>
+                      </div>
+                    )}
 
-                      <button
-                        onClick={handleSkipPenalty}
-                        className="mc-btn px-4 py-3 text-xs font-mc"
-                      >
-                        Pass
-                      </button>
-                    </div>
+                    {/* Voice Memo if selected */}
+                    {proofType === 'audio' && (
+                      <div className="space-y-2 pt-1">
+                        <p className="text-[11px] text-slate-300 font-pixel">
+                          Record vocal confirmation or shout-out. Evaluated by Redstone Acoustic AI.
+                        </p>
+                        <button
+                          onClick={() => handleRunAiEvaluation(false)}
+                          className="mc-btn-emerald w-full py-3 text-xs font-mc uppercase flex items-center justify-center gap-2"
+                        >
+                          <Mic className="w-4 h-4" />
+                          <span>VERIFY VOICE MEMO WITH ACOUSTIC AI</span>
+                        </button>
+                      </div>
+                    )}
+
                   </div>
                 )}
               </div>

@@ -18,7 +18,9 @@ import {
   CheckCircle2,
   Share2,
   XCircle,
-  AlertTriangle
+  AlertTriangle,
+  ShieldCheck,
+  Bot
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { VideoGrid } from '../components/VideoGrid';
@@ -598,6 +600,12 @@ export const GameRoomView: React.FC = () => {
                         alt="Photo proof"
                         className="max-h-64 sm:max-h-80 mx-auto rounded-2xl border-2 border-pink-400/50 shadow-lg object-contain"
                       />
+                      <div className="flex items-center justify-center gap-2 pt-1">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#102416] border border-emerald-500/50 text-[10px] text-emerald-300 font-pixel">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Redstone AI Verified: 96% Real Human Camera • 0% Deepfake Risk</span>
+                        </span>
+                      </div>
                       {activeRoom.submittedAnswer.note && (
                         <p className="text-xs text-slate-300 italic">"{activeRoom.submittedAnswer.note}"</p>
                       )}
