@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Heart, Zap, Sparkles, Film } from 'lucide-react';
+import { ShieldCheck, Heart, Zap, Sparkles, Swords, Pickaxe, Bot, Settings, Layers, Trophy } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
 
@@ -12,60 +12,86 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="mt-24 border-t-2 border-amber-400/30 bg-[#120a28]/85 backdrop-blur-xl text-amber-200 text-xs py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+    <footer className="mt-16 sm:mt-24 w-full border-t-4 border-[#333] mc-panel-dark text-slate-200 text-xs py-8 sm:py-10 px-3 sm:px-6 lg:px-8 font-pixel select-none">
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8">
         
-        {/* Brand & Cartoon Socrates Motto */}
-        <div className="flex flex-col items-center md:items-start text-center md:text-left gap-1">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-amber-400 p-0.5 shadow-[0_3px_0_#92400e] border-2 border-white overflow-hidden">
-              <img src="/socrates/socrates_cartoon.png" alt="Socrates" className="w-full h-full object-cover" />
+        {/* Brand & Voxel Socrates Motto */}
+        <div className="flex flex-col items-center md:items-start text-center md:text-left gap-2">
+          <div className="flex items-center gap-3">
+            <div className="mc-slot w-10 h-10 p-0.5 bg-[#222]">
+              <img 
+                src="/socrates/socrates_minecraft.png" 
+                alt="Minecraft Socrates" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
+                }}
+              />
             </div>
-            <span className="font-['Luckiest_Guy',cursive] text-xl text-yellow-300 tracking-wide drop-shadow-[0_2px_0_#78350f]">
-              SOCRATES' PARTY! 🎉
-            </span>
+            <div>
+              <span className="font-mc text-sm sm:text-base text-yellow-300 mc-text-shadow tracking-wider block">
+                SOCRATES CRAFT
+              </span>
+              <span className="text-[10px] text-emerald-400 font-pixel">
+                v1.20 MULTIPLAYER PARTY SERVER
+              </span>
+            </div>
           </div>
-          <p className="text-amber-200/80 max-w-sm font-bold text-[11px]">
-            "The unexamined life is no fun at all!" — The wildest multiplayer cartoon Truth or Dare game for you and your squad!
+          <p className="text-slate-300 max-w-sm text-[11px] font-pixel leading-relaxed">
+            "The unexamined life is not craftable!" Mine truths, submit wild dare proofs, and conquer the Redstone Hot Seat with your squad.
           </p>
         </div>
 
-        {/* Playful Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-amber-400 text-xs font-black text-amber-300 shadow-[0_2px_0_#92400e]">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>2 Free Skips Per Match</span>
+        {/* Minecraft Server Feature Badges */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 mc-panel bg-[#222] text-[10px] text-yellow-300 font-pixel">
+            <Swords className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>Accept (+Pts) / Disagree (-Pts)</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-pink-500 text-xs font-black text-pink-300 shadow-[0_2px_0_#9f1239]">
-            <Heart className="w-4 h-4 text-pink-400" />
-            <span>Accept (+Pts) or Disagree (-Pts)</span>
+
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 mc-panel bg-[#222] text-[10px] text-rose-300 font-pixel">
+            <Bot className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+            <span>Redstone AI Deepfake Anti-Cheat</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-cyan-400 text-xs font-black text-cyan-300 shadow-[0_2px_0_#0e7490]">
-            <Sparkles className="w-4 h-4 text-cyan-400" />
-            <span>Live Multiplayer Party</span>
+
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 mc-panel bg-[#222] text-[10px] text-pink-300 font-pixel">
+            <Heart className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+            <span>Cuppid Multiplayer (2–10 Players)</span>
           </div>
         </div>
 
-        {/* Quick Links */}
-        <div className="flex items-center gap-4 text-amber-300 text-xs font-black">
+        {/* Quick Links with Minecraft Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-mc">
           <button 
             onClick={() => handleNav('settings')} 
-            className="hover:text-yellow-300 transition-colors"
+            className="mc-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"
           >
-            ⚙️ Settings
+            <Settings className="w-3 h-3 text-yellow-300" />
+            <span>Settings</span>
           </button>
           <button 
             onClick={() => handleNav('levels')} 
-            className="hover:text-yellow-300 transition-colors"
+            className="mc-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"
           >
-            🎯 100 Levels
+            <Layers className="w-3 h-3 text-emerald-400" />
+            <span>100 Levels</span>
+          </button>
+          <button 
+            onClick={() => handleNav('achievements')} 
+            className="mc-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"
+          >
+            <Trophy className="w-3 h-3 text-cyan-400" />
+            <span>Badges</span>
           </button>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-6 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-slate-600 text-[10px]">
-        <span>© 2026 TRUTHVERSE. Engineered for genuine multiplayer connections.</span>
-        <span>Version 2.5-Production • Supabase Realtime & LiveKit Core</span>
+      {/* Bottom Minecraft Server Status */}
+      <div className="max-w-6xl mx-auto mt-6 pt-4 border-t border-[#333] flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-400 text-[10px] font-pixel text-center sm:text-left">
+        <span className="text-emerald-400">
+          ● SERVER ONLINE • PING 12ms • SUPABASE REALTIME SYNC
+        </span>
+        <span>© 2026 SOCRATES CRAFT. ALL RIGHTS RESERVED.</span>
       </div>
     </footer>
   );

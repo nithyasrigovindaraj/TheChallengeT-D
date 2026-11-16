@@ -386,12 +386,14 @@ export const DashboardView: React.FC = () => {
       btnClass: 'mc-btn-gold',
       badgeBg: 'bg-amber-400 text-slate-950',
       icon: '🔥',
+      features: ['👥 2–10 Players', '⚡ 60s Turns', '🗳️ Squad Voting'],
+      samplePrompt: 'What is the most ridiculous lie you told to escape a party?',
       rules: [
         '5 Truth or Dare cards per level chosen by player',
         '2 Free Skips per game if a challenge is too wild',
         'Squad approves completion with Accept or Disagree (-20 Pts)'
       ],
-      xpReward: '+30 XP & +50 🟩'
+      xpReward: '+30 XP • +50 🟩'
     },
     {
       id: 'couple',
@@ -401,17 +403,19 @@ export const DashboardView: React.FC = () => {
       tagline: 'Cute confessions, playful romance dares & squad giggles! Multiplayer unlocked (2–10 players)!',
       highlight: 'Multiplayer Romance • Squad Laughs • 2–10 Players',
       difficulty: 'Sweet & Playful',
-      playerCount: '2–10 Players (Multiplayer)',
+      playerCount: '2–10 Players',
       theme: 'pink',
       btnClass: 'mc-btn-cupid',
       badgeBg: 'bg-pink-500 text-white',
       icon: '💘',
+      features: ['💘 Squad Romance', '📸 Photo Proof', '🎙️ Voice Memos'],
+      samplePrompt: 'Confess who in the room had the best first impression!',
       rules: [
         'Cute romantic memories, first impression giggles & compliments',
         'Supports multiplayer groups, double dates & squad romance (2–10 players)',
         'Voice memos and photo uploads supported'
       ],
-      xpReward: '+40 XP & +60 🟩'
+      xpReward: '+40 XP • +60 🟩'
     },
     {
       id: 'squad',
@@ -426,12 +430,14 @@ export const DashboardView: React.FC = () => {
       btnClass: 'mc-btn-diamond',
       badgeBg: 'bg-cyan-400 text-slate-950',
       icon: '🤪',
+      features: ['🤪 Group Missions', '🔥 100% Chaos', '👑 Double Bonus'],
+      samplePrompt: 'Do your best impression of a creeper about to explode!',
       rules: [
         'Entire squad votes live on challenge completion',
         'High-energy comedy, group raps, and funny impressions',
         'Bonus XP when the entire room votes 100% approval'
       ],
-      xpReward: '+50 XP & +75 🟩'
+      xpReward: '+50 XP • +75 🟩'
     },
     {
       id: '1v1',
@@ -446,12 +452,14 @@ export const DashboardView: React.FC = () => {
       btnClass: 'mc-btn-emerald',
       badgeBg: 'bg-emerald-400 text-slate-950',
       icon: '⚔️',
+      features: ['⚔️ Direct Showdown', '⏱️ 45s Rush', '🏆 Winner Takes All'],
+      samplePrompt: 'Both players stare without blinking for 45 seconds!',
       rules: [
         'Both combatants tackle the identical truth or dare',
         '45-second lightning response timer',
         'Audience and spectators cast votes to crown the victor'
       ],
-      xpReward: '+60 XP & +100 🟩'
+      xpReward: '+60 XP • +100 🟩'
     },
     {
       id: 'mystery',
@@ -466,12 +474,14 @@ export const DashboardView: React.FC = () => {
       btnClass: 'mc-btn-redstone',
       badgeBg: 'bg-red-500 text-white',
       icon: '🎁',
+      features: ['🎁 Secret Drops', '✨ 2x Modifiers', '🎲 Chaos Cards'],
+      samplePrompt: 'Secret Mission: Answer only using rhyming words this turn!',
       rules: [
         'Unexpected chaos cards and secret operative assignments',
         'Surprise double-XP multipliers and coin showers',
         'Wildcard dare penalties for the boldest players'
       ],
-      xpReward: '2x Random Multiplier'
+      xpReward: '2x Multiplier • +80 🟩'
     },
     {
       id: 'draw_guess',
@@ -486,29 +496,31 @@ export const DashboardView: React.FC = () => {
       btnClass: 'mc-btn-emerald',
       badgeBg: 'bg-emerald-400 text-slate-950',
       icon: '🎨',
+      features: ['🎨 Live Doodle', '💬 Speed Chat', '⚡ Guess Bonus'],
+      samplePrompt: 'Draw an Enderman eating pizza in under 30 seconds!',
       rules: [
         'Synced live drawing canvas with vibrant pixel colors',
         'Fastest correct guessers win maximum speed bonus emeralds',
         'Doodles can be saved as Dare completion proof'
       ],
-      xpReward: '+35 XP & +50 🟩'
+      xpReward: '+35 XP • +50 🟩'
     }
   ];
 
   return (
-    <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 sm:space-y-12 font-pixel select-none">
+    <div className="relative z-10 w-full max-w-6xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-10 font-pixel select-none">
       
-      {/* 1. Authentic Minecraft Player HUD */}
-      <div className="mc-panel p-6 sm:p-8">
-        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+      {/* 1. Authentic Minecraft Player HUD (Perfect Mobile & Desktop Fit) */}
+      <div className="mc-panel p-3.5 sm:p-6 lg:p-8">
+        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
           
           {/* Avatar & Player Info */}
-          <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left flex-1">
+          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-center sm:text-left w-full lg:w-auto flex-1">
             <div 
               onClick={() => handleNav('profile')}
               className="relative cursor-pointer group shrink-0"
             >
-              <div className="mc-slot w-24 h-24 p-1.5 bg-[#222]">
+              <div className="mc-slot w-20 h-20 sm:w-24 sm:h-24 p-1.5 bg-[#222]">
                 <img
                   src="/socrates/socrates_minecraft.png"
                   alt="Minecraft Socrates"
@@ -518,47 +530,47 @@ export const DashboardView: React.FC = () => {
                   }}
                 />
               </div>
-              <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 bg-[#2ecc71] text-black font-mc text-[10px] uppercase font-bold border border-black shadow">
+              <span className="absolute -bottom-2 -right-2 px-2 py-0.5 bg-[#2ecc71] text-black font-mc text-[9px] sm:text-[10px] uppercase font-bold border border-black shadow">
                 LVL {user.level}
               </span>
             </div>
 
-            <div className="space-y-3 max-w-xl">
+            <div className="space-y-2.5 sm:space-y-3 w-full max-w-xl">
               <div>
-                <div className="flex items-center gap-2.5 justify-center sm:justify-start">
-                  <h1 className="font-mc text-xl sm:text-2xl text-yellow-300 mc-text-shadow">
+                <div className="flex items-center gap-2 justify-center sm:justify-start">
+                  <h1 className="font-mc text-lg sm:text-2xl text-yellow-300 mc-text-shadow truncate">
                     HERO: {user.username.toUpperCase()}
                   </h1>
                 </div>
 
                 {/* Minecraft 10 Pixel Health Hearts */}
-                <div className="flex items-center gap-1 justify-center sm:justify-start pt-1 text-sm">
+                <div className="flex items-center gap-1 justify-center sm:justify-start pt-1 text-xs sm:text-sm">
                   <span title="Full Health">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</span>
                 </div>
 
-                <p className="text-xs text-emerald-400 font-pixel mt-1">
+                <p className="text-[11px] sm:text-xs text-emerald-400 font-pixel mt-1">
                   Rank: <strong className="text-white">{currentLevelData.name}</strong> • Biome {currentLevelData.zoneId}
                 </p>
               </div>
 
               {/* Minecraft Bubble Speech */}
-              <div className="mc-bubble px-4 py-2 text-xs text-yellow-200 font-pixel flex items-center gap-2 max-w-md">
-                <span className="text-emerald-400 text-sm">⚔️</span>
+              <div className="mc-bubble px-3 py-2 text-[11px] sm:text-xs text-yellow-200 font-pixel flex items-center gap-2 max-w-md mx-auto sm:mx-0">
+                <span className="text-emerald-400 text-sm shrink-0">⚔️</span>
                 <span className="line-clamp-2">"{typedText}"</span>
               </div>
 
               {/* Minecraft XP Bar HUD */}
               <div className="w-full sm:w-80 pt-1">
-                <div className="flex justify-between text-[11px] text-slate-300 mb-1 font-pixel">
+                <div className="flex justify-between text-[10px] sm:text-[11px] text-slate-300 mb-1 font-pixel">
                   <span>{user.xp.toLocaleString()} XP</span>
                   <span className="text-emerald-400">+{user.xpToNextLevel} XP to Level {user.level + 1}</span>
                 </div>
-                <div className="relative w-full h-4 bg-[#111] border-2 border-[#333] p-0.5 shadow-inner">
+                <div className="relative w-full h-3.5 sm:h-4 bg-[#111] border-2 border-[#333] p-0.5 shadow-inner">
                   <div
                     className="h-full bg-[#55FF55] transition-all duration-500 shadow-[0_0_8px_#55FF55]"
                     style={{ width: `${progressPercent}%` }}
                   />
-                  <span className="absolute inset-0 flex items-center justify-center font-mc text-[9px] text-[#55FF55] mc-text-shadow">
+                  <span className="absolute inset-0 flex items-center justify-center font-mc text-[8px] sm:text-[9px] text-[#55FF55] mc-text-shadow">
                     {user.level}
                   </span>
                 </div>
@@ -567,31 +579,31 @@ export const DashboardView: React.FC = () => {
           </div>
 
           {/* Stats & Actions */}
-          <div className="flex flex-col sm:flex-row lg:flex-col items-center lg:items-end gap-4 shrink-0">
+          <div className="flex flex-col sm:flex-row lg:flex-col items-center lg:items-end gap-3 sm:gap-4 w-full sm:w-auto shrink-0">
             {/* Emeralds & Win Streak */}
-            <div className="flex items-center gap-3">
-              <div className="mc-slot px-4 py-2 bg-[#2b2b2b] flex items-center gap-2.5">
-                <span className="text-xl">🟩</span>
+            <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center sm:gap-3">
+              <div className="mc-slot px-3 py-2 bg-[#2b2b2b] flex items-center justify-center sm:justify-start gap-2">
+                <span className="text-lg">🟩</span>
                 <div>
-                  <span className="block text-[9px] uppercase font-mc text-emerald-400 leading-tight">Emeralds</span>
-                  <span className="font-mc text-sm text-yellow-300 mc-text-shadow">{user.coins.toLocaleString()}</span>
+                  <span className="block text-[8px] uppercase font-mc text-emerald-400 leading-tight">Emeralds</span>
+                  <span className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow">{user.coins.toLocaleString()}</span>
                 </div>
               </div>
 
-              <div className="mc-slot px-4 py-2 bg-[#2b2b2b] flex items-center gap-2.5">
-                <span className="text-xl">🔥</span>
+              <div className="mc-slot px-3 py-2 bg-[#2b2b2b] flex items-center justify-center sm:justify-start gap-2">
+                <span className="text-lg">🔥</span>
                 <div>
-                  <span className="block text-[9px] uppercase font-mc text-rose-400 leading-tight">Streak</span>
-                  <span className="font-mc text-sm text-rose-300 mc-text-shadow">{user.stats.currentStreak} WINS</span>
+                  <span className="block text-[8px] uppercase font-mc text-rose-400 leading-tight">Streak</span>
+                  <span className="font-mc text-xs sm:text-sm text-rose-300 mc-text-shadow">{user.stats.currentStreak} WINS</span>
                 </div>
               </div>
             </div>
 
             {/* Minecraft Action Buttons */}
-            <div className="flex items-center gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-2 w-full sm:w-auto pt-1">
               <button
                 onClick={() => handleNav('create_room')}
-                className="mc-btn-emerald px-5 py-3 text-xs font-mc tracking-wider uppercase flex items-center gap-2"
+                className="mc-btn-emerald px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs font-mc tracking-wider uppercase flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4 stroke-[4]" />
                 <span>CRAFT ROOM</span>
@@ -599,7 +611,7 @@ export const DashboardView: React.FC = () => {
 
               <button
                 onClick={() => handleNav('join_room')}
-                className="mc-btn-diamond px-5 py-3 text-xs font-mc tracking-wider uppercase"
+                className="mc-btn-diamond px-4 py-2.5 sm:py-3 text-[11px] sm:text-xs font-mc tracking-wider uppercase flex items-center justify-center"
               >
                 <span>JOIN SERVER</span>
               </button>
@@ -609,40 +621,40 @@ export const DashboardView: React.FC = () => {
       </div>
 
       {/* 2. ★ THE HOT SEAT CRAFTING TABLE (WITH REDSTONE LIE DETECTOR) ★ */}
-      <div className="mc-panel p-6 sm:p-8">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+      <div className="mc-panel p-3.5 sm:p-6 lg:p-8">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
           
           {/* Machine Header & Draw Controls */}
-          <div className="space-y-4 max-w-sm text-center lg:text-left">
+          <div className="space-y-3 sm:space-y-4 w-full lg:max-w-sm text-center lg:text-left">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-red-600 text-white text-[10px] font-mc uppercase tracking-wider mb-2 border border-black shadow">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-red-600 text-white text-[9px] sm:text-[10px] font-mc uppercase tracking-wider mb-2 border border-black shadow">
                 <span>🔴</span>
                 <span>REDSTONE LIE DETECTOR</span>
               </div>
-              <h2 className="font-mc text-xl sm:text-2xl text-yellow-300 mc-text-shadow">
+              <h2 className="font-mc text-lg sm:text-2xl text-yellow-300 mc-text-shadow">
                 HOT SEAT TABLE!
               </h2>
-              <p className="text-xs text-slate-300 mt-2 font-pixel leading-relaxed">
+              <p className="text-xs text-slate-300 mt-1.5 font-pixel leading-relaxed">
                 Draw a Truth or Dare! Submit your honest answer or proof to pass the lie detector and win emeralds! 🟩
               </p>
             </div>
 
             {/* Draw Buttons */}
-            <div className="flex flex-wrap items-center gap-3 justify-center lg:justify-start pt-1">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3 justify-center lg:justify-start pt-1">
               <button
                 onClick={() => drawRandomCard('truth')}
-                className="mc-btn-gold px-4 py-3 text-xs font-mc uppercase flex items-center gap-2"
+                className="mc-btn-gold px-2 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1 sm:gap-2"
               >
                 <span>🔥</span>
-                <span>DRAW TRUTH</span>
+                <span>TRUTH</span>
               </button>
 
               <button
                 onClick={() => drawRandomCard('dare')}
-                className="mc-btn-redstone px-4 py-3 text-xs font-mc uppercase flex items-center gap-2"
+                className="mc-btn-redstone px-2 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1 sm:gap-2"
               >
                 <span>⚡</span>
-                <span>DRAW DARE</span>
+                <span>DARE</span>
               </button>
 
               <button
@@ -650,10 +662,10 @@ export const DashboardView: React.FC = () => {
                   sound.playClick();
                   setIsWheelOpen(true);
                 }}
-                className="mc-btn-diamond px-4 py-3 text-xs font-mc uppercase flex items-center gap-2"
+                className="mc-btn-diamond px-2 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1 sm:gap-2"
               >
                 <span>🎡</span>
-                <span>SPIN WHEEL</span>
+                <span>SPIN</span>
               </button>
             </div>
           </div>
@@ -1081,15 +1093,15 @@ export const DashboardView: React.FC = () => {
           </span>
         </div>
 
-        {/* 6 Minecraft Mode Block Tiles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        {/* 6 Minecraft Mode Block Tiles Grid (Zero Empty Space & Mobile Responsive) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {gameModesList.map((mode) => {
             const isFlipped = !!flippedCards[mode.id];
 
             return (
               <div
                 key={mode.id}
-                className="perspective-1000 w-full h-[275px] select-none"
+                className="perspective-1000 w-full h-[320px] sm:h-[305px] select-none"
               >
                 <div 
                   className={`relative w-full h-full transform-style-preserve-3d transition-transform duration-500 ${
@@ -1099,17 +1111,27 @@ export const DashboardView: React.FC = () => {
                   
                   {/* FRONT: MINECRAFT TILE */}
                   <div 
-                    className="absolute inset-0 w-full h-full backface-hidden mc-panel p-5 flex flex-col justify-between cursor-pointer"
+                    className="absolute inset-0 w-full h-full backface-hidden mc-panel p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer"
                     onClick={() => handleQuickCreateMode(mode.id)}
                   >
-                    {/* Top Row: Icon + Badge + Rules Toggle */}
-                    <div className="flex items-center justify-between">
-                      <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
-                        {mode.icon}
+                    {/* Top Row: Icon + Title + Badge + Rules Toggle */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="mc-slot w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-xl sm:text-2xl bg-[#222] shrink-0">
+                          {mode.icon}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow truncate">
+                            {mode.title}
+                          </h3>
+                          <p className="text-[10px] text-emerald-400 font-pixel truncate">
+                            {mode.playerCount} • {mode.difficulty}
+                          </p>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <span className={`px-2.5 py-0.5 text-[9px] font-mc uppercase border border-black ${mode.badgeBg}`}>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className={`px-2 py-0.5 text-[8px] font-mc uppercase border border-black ${mode.badgeBg}`}>
                           {mode.badge}
                         </span>
 
@@ -1118,29 +1140,34 @@ export const DashboardView: React.FC = () => {
                           className="mc-btn p-1.5 text-xs"
                           title="Rules"
                         >
-                          <RotateCw className="w-3.5 h-3.5" />
+                          <RotateCw className="w-3 h-3" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Middle: Title & Highlight */}
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-mc text-base text-yellow-300 mc-text-shadow">
-                          {mode.title}
-                        </h3>
-                      </div>
-                      <p className="text-[11px] text-emerald-400 font-pixel mt-1">
-                        {mode.playerCount} • {mode.difficulty}
-                      </p>
-                      <p className="text-xs text-slate-300 mt-1 line-clamp-2 font-pixel">
-                        {mode.tagline}
-                      </p>
+                    {/* Middle: Tagline */}
+                    <p className="text-[11px] sm:text-xs text-slate-300 font-pixel line-clamp-2 leading-relaxed">
+                      {mode.tagline}
+                    </p>
+
+                    {/* Minecraft Feature Chips (Fills empty space with game perks) */}
+                    <div className="flex flex-wrap gap-1">
+                      {mode.features.map((feat, fIdx) => (
+                        <span key={fIdx} className="mc-slot px-2 py-0.5 text-[9px] font-pixel text-yellow-200 bg-[#1e1a1a]">
+                          {feat}
+                        </span>
+                      ))}
                     </div>
 
-                    {/* Bottom: Play Button */}
-                    <div className="pt-2 border-t border-[#444] flex items-center justify-between">
-                      <span className="text-[11px] font-mc text-emerald-400">
+                    {/* Sample Challenge Teaser (Fills card with live preview) */}
+                    <div className="mc-panel-dark px-2.5 py-1.5 text-[10px] text-slate-200 font-pixel border border-[#3b3535] flex items-center gap-1.5">
+                      <span className="text-yellow-400 font-mc text-[8px] shrink-0">SAMPLE:</span>
+                      <span className="truncate italic">"{mode.samplePrompt}"</span>
+                    </div>
+
+                    {/* Bottom: Reward & Play Button */}
+                    <div className="pt-2 border-t border-[#444] flex items-center justify-between gap-2">
+                      <span className="text-[10px] sm:text-[11px] font-mc text-emerald-400">
                         {mode.xpReward}
                       </span>
 
@@ -1149,17 +1176,17 @@ export const DashboardView: React.FC = () => {
                           e.stopPropagation();
                           handleQuickCreateMode(mode.id);
                         }}
-                        className={`${mode.btnClass} px-4 py-2 text-xs font-mc uppercase flex items-center gap-1.5`}
+                        className={`${mode.btnClass} px-3.5 py-2 text-[10px] font-mc uppercase flex items-center gap-1.5 shrink-0`}
                       >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>PLAY</span>
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>PLAY NOW</span>
                       </button>
                     </div>
                   </div>
 
                   {/* BACK: RULES QUICK PEEK */}
                   <div 
-                    className="absolute inset-0 w-full h-full backface-hidden rotate-y-180 mc-panel-dark p-5 flex flex-col justify-between"
+                    className="absolute inset-0 w-full h-full backface-hidden rotate-y-180 mc-panel-dark p-3.5 sm:p-4 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between pb-2 border-b border-[#444]">
@@ -1168,7 +1195,7 @@ export const DashboardView: React.FC = () => {
                         </span>
                         <button
                           onClick={(e) => toggleFlip(mode.id, e)}
-                          className="mc-btn px-2 py-0.5 text-[10px] font-mc"
+                          className="mc-btn px-2 py-0.5 text-[9px] font-mc"
                         >
                           Back
                         </button>
@@ -1178,7 +1205,7 @@ export const DashboardView: React.FC = () => {
                         {mode.rules.map((r, rIdx) => (
                           <div key={rIdx} className="flex items-start gap-1.5">
                             <span className="text-emerald-400 font-bold">✓</span>
-                            <span>{r}</span>
+                            <span className="text-[11px] leading-relaxed">{r}</span>
                           </div>
                         ))}
                       </div>
