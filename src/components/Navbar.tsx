@@ -28,13 +28,13 @@ export const Navbar: React.FC = () => {
   
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Playful cartoon navigation items
-  const navItems: { label: string; view: ViewType; icon: string }[] = [
-    { label: 'Party Hub', view: 'dashboard', icon: '🎮' },
-    { label: '100 Levels', view: 'levels', icon: '🎯' },
-    { label: 'Badges', view: 'achievements', icon: '🏆' },
-    { label: 'Friends', view: 'friends', icon: '👥' },
-    { label: 'Shop', view: 'shop', icon: '💎' },
+  // Crisp, modern game navigation items
+  const navItems: { label: string; view: ViewType; icon: React.ReactNode }[] = [
+    { label: 'Party Hub', view: 'dashboard', icon: <Gamepad2 className="w-3.5 h-3.5" /> },
+    { label: '100 Levels', view: 'levels', icon: <Layers className="w-3.5 h-3.5" /> },
+    { label: 'Badges', view: 'achievements', icon: <Trophy className="w-3.5 h-3.5" /> },
+    { label: 'Friends', view: 'friends', icon: <Users className="w-3.5 h-3.5" /> },
+    { label: 'Shop', view: 'shop', icon: <ShoppingBag className="w-3.5 h-3.5" /> },
   ];
 
   const handleNav = (view: ViewType) => {
@@ -66,8 +66,8 @@ export const Navbar: React.FC = () => {
             <span className="font-['Luckiest_Guy',cursive] font-black text-xl tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_2px_0_#78350f]">
               SOCRATES!
             </span>
-            <span className="text-[10px] font-black text-amber-300 tracking-wider uppercase -mt-1 hidden sm:block">
-              🎉 PARTY GAME
+            <span className="text-[10px] font-bold text-amber-300 tracking-wider uppercase -mt-0.5 hidden sm:block">
+              Party Arena
             </span>
           </div>
         </div>

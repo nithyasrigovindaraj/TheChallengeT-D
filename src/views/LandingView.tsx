@@ -72,17 +72,11 @@ export const LandingView: React.FC = () => {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden px-4 sm:px-6 lg:px-8 pt-6 pb-20 select-none">
       
-      {/* Playful Floating Glowing Orbs & Confetti Particles in BG */}
+      {/* Ambient Lighting Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[12%] left-[15%] w-80 h-80 rounded-full bg-amber-400/20 blur-[100px] animate-pulse" />
-        <div className="absolute bottom-[20%] right-[15%] w-96 h-96 rounded-full bg-pink-500/20 blur-[120px] animate-pulse" style={{ animationDuration: '6s' }} />
-        <div className="absolute top-[50%] right-[30%] w-72 h-72 rounded-full bg-cyan-400/20 blur-[90px] animate-pulse" style={{ animationDuration: '8s' }} />
-
-        {/* Floating Cartoon Emojis */}
-        <span className="absolute top-[12%] left-[8%] text-4xl animate-float" style={{ animationDuration: '7s' }}>🎉</span>
-        <span className="absolute top-[25%] right-[12%] text-4xl animate-float" style={{ animationDuration: '9s', animationDelay: '1s' }}>🔥</span>
-        <span className="absolute bottom-[25%] left-[15%] text-4xl animate-float" style={{ animationDuration: '8s', animationDelay: '2s' }}>🤪</span>
-        <span className="absolute bottom-[20%] right-[18%] text-4xl animate-float" style={{ animationDuration: '10s', animationDelay: '0.5s' }}>💘</span>
+        <div className="absolute top-[12%] left-[15%] w-80 h-80 rounded-full bg-amber-400/15 blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[20%] right-[15%] w-96 h-96 rounded-full bg-pink-500/15 blur-[130px] animate-pulse" style={{ animationDuration: '6s' }} />
+        <div className="absolute top-[50%] right-[30%] w-72 h-72 rounded-full bg-cyan-400/15 blur-[110px] animate-pulse" style={{ animationDuration: '8s' }} />
       </div>
 
       {/* Hero Cartoon Section */}
