@@ -13,7 +13,10 @@ import {
   Award,
   Play,
   CheckCircle2,
-  Smile
+  Smile,
+  Swords,
+  Pickaxe,
+  Box
 } from 'lucide-react';
 import { useGame, ViewType } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
@@ -22,12 +25,13 @@ import { PartyPostersGallery } from '../components/PartyPostersGallery';
 export const LandingView: React.FC = () => {
   const { setCurrentView } = useGame();
 
-  // Playful Cartoon Typewriter Captions in repeat mode
-  const cartoonCaptions = [
-    "Spill your funniest secrets or face crazy dares! 🤪",
-    "Truth or Dare with friends: No boring answers allowed! 🚀",
-    "Spin the wheel, climb the ranks, and earn gold coins! 🪙",
-    "100+ Wild Levels with cartoon Socrates! 🎉"
+  // Minecraft-style splash / typewriter captions
+  const minecraftCaptions = [
+    "Mine truths, craft wild dares, conquer the hot seat! ⚔️",
+    "Multiplayer Cuppid mode unlocked (2–10 players)! 💘",
+    "Redstone Lie Detector 3000: No fake answers allowed! 🔴",
+    "Spin the Chaos Wheel for Emeralds and Diamonds! 💎",
+    "100+ Levels with 3D Voxel Socrates! ⛏️"
   ];
 
   const [captionIndex, setCaptionIndex] = useState(0);
@@ -35,7 +39,7 @@ export const LandingView: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const currentFullText = cartoonCaptions[captionIndex];
+    const currentFullText = minecraftCaptions[captionIndex];
     let typingSpeed = isDeleting ? 20 : 45;
 
     if (!isDeleting && displayText === currentFullText) {
@@ -47,7 +51,7 @@ export const LandingView: React.FC = () => {
 
     if (isDeleting && displayText === '') {
       setIsDeleting(false);
-      setCaptionIndex((prev) => (prev + 1) % cartoonCaptions.length);
+      setCaptionIndex((prev) => (prev + 1) % minecraftCaptions.length);
       return;
     }
 
@@ -70,143 +74,160 @@ export const LandingView: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden px-4 sm:px-6 lg:px-8 pt-6 pb-20 select-none">
+    <div className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden px-4 sm:px-6 lg:px-8 pt-6 pb-20 select-none font-pixel">
       
-      {/* Ambient Lighting Background */}
+      {/* Minecraft Voxel Grid Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[12%] left-[15%] w-80 h-80 rounded-full bg-amber-400/15 blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[20%] right-[15%] w-96 h-96 rounded-full bg-pink-500/15 blur-[130px] animate-pulse" style={{ animationDuration: '6s' }} />
-        <div className="absolute top-[50%] right-[30%] w-72 h-72 rounded-full bg-cyan-400/15 blur-[110px] animate-pulse" style={{ animationDuration: '8s' }} />
+        <div 
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)
+            `,
+            backgroundSize: '32px 32px'
+          }}
+        />
+        <div className="absolute top-[12%] left-[15%] w-80 h-80 rounded-none bg-[#2ecc71]/15 blur-[120px]" />
+        <div className="absolute bottom-[20%] right-[15%] w-96 h-96 rounded-none bg-[#00e5ff]/15 blur-[130px]" />
       </div>
 
-      {/* Hero Cartoon Section */}
+      {/* Hero Minecraft Title Section */}
       <section className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center pt-6 sm:pt-10 pb-12">
         
-        {/* 3D Cartoon Socrates Mascot */}
+        {/* 3D Voxel Socrates Mascot */}
         <div 
           onClick={() => handleAction('dashboard')}
-          className="relative mb-4 group cursor-pointer animate-float"
+          className="relative mb-4 group cursor-pointer"
         >
-          <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 blur-2xl opacity-70 animate-pulse pointer-events-none" />
-          
-          <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-[38px] p-2 bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-500 shadow-[0_10px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] border-4 border-white overflow-hidden group-hover:scale-105 transition-transform duration-300">
+          <div className="mc-slot w-36 h-36 sm:w-44 sm:h-44 p-2 bg-[#222] shadow-2xl relative">
             <img
-              src="/socrates/socrates_cartoon.png"
-              alt="Cartoon Socrates"
-              className="w-full h-full object-cover rounded-[28px]"
+              src="/socrates/socrates_minecraft.png"
+              alt="Minecraft Socrates"
+              className="w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
               }}
             />
           </div>
 
-          {/* Comic Badge */}
-          <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-pink-500 text-white font-black text-xs shadow-[0_4px_0_#9f1239] border-2 border-white flex items-center gap-1.5 whitespace-nowrap">
-            <span>✨</span>
-            <span>CHIEF MASTER OF FUN</span>
-            <span>✨</span>
+          {/* Minecraft Name Tag */}
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/80 border border-white/20 text-white font-mc text-[10px] tracking-wider uppercase whitespace-nowrap mc-text-shadow">
+            [NPC] SOCRATES
+          </div>
+
+          {/* Minecraft Badge */}
+          <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#2ecc71] text-black font-mc text-[10px] uppercase font-bold tracking-wider shadow-md border-2 border-black whitespace-nowrap">
+            WORLD MASTER
           </div>
         </div>
 
-        {/* Playful Pill Badge */}
-        <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-[0_3px_0_#92400e] border-2 border-white mb-2">
-          <span>🎮</span>
-          <span>THE ULTIMATE MULTIPLAYER CARTOON PARTY GAME!</span>
+        {/* Server Status Pill */}
+        <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1 bg-black/60 border border-[#444] text-[#55FF55] font-mc text-[10px] uppercase tracking-wider mb-2">
+          <span>●</span>
+          <span>SOCRATES CRAFT • MULTIPLAYER PARTY SERVER</span>
         </div>
 
-        {/* Dynamic Typewriter Headline */}
-        <div className="min-h-[80px] sm:min-h-[100px] flex items-center justify-center max-w-4xl px-2">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-['Luckiest_Guy',cursive] tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_4px_0_#78350f] leading-tight">
-            {displayText}
-            <span className="inline-block w-2 h-8 sm:h-12 ml-1 bg-yellow-300 animate-pulse align-middle rounded-full" />
-          </h1>
+        {/* Minecraft Big Logo Title */}
+        <h1 className="font-mc text-4xl sm:text-6xl text-yellow-300 mc-text-shadow tracking-wider mt-1">
+          SOCRATES CRAFT
+        </h1>
+
+        {/* Dynamic Typewriter Yellow Splash */}
+        <div className="min-h-[50px] sm:min-h-[60px] flex items-center justify-center max-w-3xl px-2 mt-2">
+          <div className="transform -rotate-2">
+            <span className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow bg-black/70 px-3 py-1.5 border border-yellow-400/50">
+              {displayText}
+              <span className="inline-block w-1.5 h-3 ml-1 bg-yellow-300 animate-pulse align-middle" />
+            </span>
+          </div>
         </div>
 
-        {/* Playful Subtitle */}
-        <p className="mt-2 text-sm sm:text-base text-amber-200 font-bold max-w-2xl leading-relaxed">
-          Spin the wheel, dare your friends, and test your honesty with the Lie Detector 3000! Play online together with live video and fun challenges! 🚀
+        {/* Subtitle */}
+        <p className="mt-3 text-xs sm:text-sm text-slate-300 font-pixel max-w-2xl leading-relaxed">
+          Craft parties, dare your squad, and test your honesty with the Redstone Lie Detector! Real-time multiplayer with video, audio & canvas drawing!
         </p>
 
-        {/* Giant 3D Cartoon Action Buttons */}
+        {/* Big Minecraft Action Buttons */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <button
             onClick={() => handleAction('create_room')}
-            className="btn-toon-yellow px-8 py-4 text-sm tracking-wider uppercase flex items-center gap-2.5"
+            className="mc-btn-emerald px-6 py-4 text-xs font-mc tracking-wider uppercase flex items-center gap-2.5"
           >
-            <span className="text-xl">🚀</span>
-            <span>CREATE PARTY ROOM</span>
-            <ArrowRight className="w-5 h-5 stroke-[4]" />
+            <Swords className="w-4 h-4" />
+            <span>CRAFT PARTY ROOM</span>
+            <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
 
           <button
             onClick={() => handleAction('join_room')}
-            className="btn-toon-cyan px-7 py-4 text-sm tracking-wider uppercase flex items-center gap-2"
+            className="mc-btn-diamond px-6 py-4 text-xs font-mc tracking-wider uppercase flex items-center gap-2"
           >
-            <span className="text-xl">🔑</span>
-            <span>JOIN WITH CODE</span>
+            <span>🔑</span>
+            <span>JOIN SERVER</span>
           </button>
 
           <button
             onClick={() => handleAction('dashboard')}
-            className="btn-toon-pink px-7 py-4 text-sm tracking-wider uppercase flex items-center gap-2"
+            className="mc-btn-gold px-6 py-4 text-xs font-mc tracking-wider uppercase flex items-center gap-2"
           >
-            <span className="text-xl">⚡</span>
-            <span>PLAY DEMO NOW</span>
+            <span>⚡</span>
+            <span>SINGLEPLAYER DEMO</span>
           </button>
         </div>
 
-        {/* Cartoon Feature Badges */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs font-black">
-          <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-amber-400 text-amber-300 shadow-[0_3px_0_#92400e]">
-            <Disc className="w-4 h-4 text-amber-400" /> In-Game Spin Wheel
+        {/* Minecraft Item Badges */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-[11px] font-pixel">
+          <span className="flex items-center gap-1.5 px-3 py-1 mc-panel-dark text-yellow-300">
+            <Disc className="w-3.5 h-3.5 text-yellow-400" /> Chaos Wheel
           </span>
-          <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-cyan-400 text-cyan-300 shadow-[0_3px_0_#0e7490]">
-            <Send className="w-4 h-4 text-cyan-400" /> Lie Detector 3000
+          <span className="flex items-center gap-1.5 px-3 py-1 mc-panel-dark text-rose-400">
+            <Send className="w-3.5 h-3.5 text-rose-400" /> Redstone Lie Detector
           </span>
-          <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-pink-500 text-pink-300 shadow-[0_3px_0_#9f1239]">
-            <Camera className="w-4 h-4 text-pink-400" /> Dare Proof Cam & Video
+          <span className="flex items-center gap-1.5 px-3 py-1 mc-panel-dark text-cyan-300">
+            <Camera className="w-3.5 h-3.5 text-cyan-400" /> Dare Proof Cam & Mic
           </span>
-          <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#1d1238] border-2 border-emerald-400 text-emerald-300 shadow-[0_3px_0_#065f46]">
-            <Heart className="w-4 h-4 text-emerald-400" /> Cuppid Mode 💘
+          <span className="flex items-center gap-1.5 px-3 py-1 mc-panel-dark text-pink-300">
+            <Heart className="w-3.5 h-3.5 text-pink-400" /> Cuppid Multiplayer 💘
           </span>
         </div>
 
-        {/* 3 Cartoon Showcase Cards */}
+        {/* 3 Minecraft Showcase Blocks */}
         <div className="mt-12 w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6">
           
-          <div className="p-6 rounded-[28px] bg-[#1a0f35] border-4 border-amber-400 shadow-[0_8px_0_#92400e] text-left space-y-3 hover:translate-y-[-4px] transition-transform">
-            <div className="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-3xl shadow-[0_4px_0_#92400e] border-2 border-white">
+          <div className="mc-panel p-6 text-left space-y-3">
+            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
               🎡
             </div>
-            <h3 className="font-['Luckiest_Guy',cursive] text-xl text-white tracking-wide">
+            <h3 className="font-mc text-sm text-yellow-300 mc-text-shadow">
               IN-GAME SPIN WHEEL
             </h3>
-            <p className="text-xs text-amber-200 font-bold leading-relaxed">
-              Inside your game room, the wheel spins between connected players in real-time. No random picker on home, only live action!
+            <p className="text-xs text-slate-300 leading-relaxed font-pixel">
+              Inside your game room, the wheel spins between connected players in real-time. Only live action with your party squad!
             </p>
           </div>
 
-          <div className="p-6 rounded-[28px] bg-[#1a0f35] border-4 border-pink-500 shadow-[0_8px_0_#9f1239] text-left space-y-3 hover:translate-y-[-4px] transition-transform">
-            <div className="w-14 h-14 rounded-2xl bg-pink-500 text-white flex items-center justify-center text-3xl shadow-[0_4px_0_#9f1239] border-2 border-white">
-              🚨
+          <div className="mc-panel p-6 text-left space-y-3">
+            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
+              🔴
             </div>
-            <h3 className="font-['Luckiest_Guy',cursive] text-xl text-white tracking-wide">
-              REAL VERIFICATION!
+            <h3 className="font-mc text-sm text-yellow-300 mc-text-shadow">
+              REDSTONE VERIFICATION!
             </h3>
-            <p className="text-xs text-pink-200 font-bold leading-relaxed">
-              No free points! Truths go through our hilarious Lie Detector scan, and Dares require real photo proof or squad witness!
+            <p className="text-xs text-slate-300 leading-relaxed font-pixel">
+              No free points! Truths undergo verification checks, and Dares require real photo proof or player squad witness!
             </p>
           </div>
 
-          <div className="p-6 rounded-[28px] bg-[#1a0f35] border-4 border-cyan-400 shadow-[0_8px_0_#0e7490] text-left space-y-3 hover:translate-y-[-4px] transition-transform">
-            <div className="w-14 h-14 rounded-2xl bg-cyan-400 text-slate-950 flex items-center justify-center text-3xl shadow-[0_4px_0_#0e7490] border-2 border-white">
+          <div className="mc-panel p-6 text-left space-y-3">
+            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
               💘
             </div>
-            <h3 className="font-['Luckiest_Guy',cursive] text-xl text-white tracking-wide">
-              CUPPID & DRAW MODES
+            <h3 className="font-mc text-sm text-yellow-300 mc-text-shadow">
+              CUPPID MULTIPLAYER & DRAW
             </h3>
-            <p className="text-xs text-cyan-200 font-bold leading-relaxed">
-              Enjoy sweet & romantic Cuppid Mode, or jump into Scribble & Guess where you draw hilarious party doodles for friends to guess!
+            <p className="text-xs text-slate-300 leading-relaxed font-pixel">
+              Enjoy playful Cuppid Mode for 2 to 10 players, or jump into Skribbl Arena where you doodle pixel art for players to guess!
             </p>
           </div>
 
@@ -214,10 +235,10 @@ export const LandingView: React.FC = () => {
 
       </section>
 
-      {/* Decorative Showcase of Random Truth & Funny Dare Posters */}
+      {/* Decorative Showcase of Daily Cards */}
       <PartyPostersGallery 
-        title="TODAY'S POPULAR CARTOON PARTY POSTERS 🎉"
-        subtitle="Hilarious cards trending today! Tap to challenge your friends!"
+        title="TODAY'S POPULAR TRUTHS & WILD DARES ⚔️"
+        subtitle="Server cards & crazy dares, updated daily for non-stop laughs!"
       />
     </div>
   );

@@ -27,7 +27,10 @@ import {
   ShieldAlert,
   Loader2,
   Smile,
-  X
+  X,
+  Pickaxe,
+  Box,
+  Compass
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useGame, ViewType } from '../context/GameContext';
@@ -61,7 +64,7 @@ export const DashboardView: React.FC = () => {
   // 3D Flip Card state for Game Modes
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
 
-  // ==================== THE HOT SEAT MACHINE (WITH CARTOON LIE DETECTOR) ====================
+  // ==================== THE HOT SEAT CRAFTING TABLE (WITH REDSTONE LIE DETECTOR) ====================
   const [hotSeatCard, setHotSeatCard] = useState<{
     id: string;
     type: 'truth' | 'dare';
@@ -98,86 +101,93 @@ export const DashboardView: React.FC = () => {
     setCardFlipAnim(true);
     setTimeout(() => setCardFlipAnim(false), 300);
 
+    // Reset verification inputs
     setTruthAnswer('');
     setTruthSworn(false);
     setDareProofUploaded(false);
     setWitnessName('');
-    setIsVerifying(false);
     setVerificationSuccess(null);
 
-    const deck = type === 'truth' ? TRUTH_CARDS : DARE_CARDS;
-    const randomItem = deck[Math.floor(Math.random() * deck.length)];
-
-    setHotSeatCard({
-      id: `${type}-${Date.now()}`,
-      type,
-      category: randomItem.category,
-      description: randomItem.description,
-      xp: type === 'dare' ? 45 : 30,
-      coins: type === 'dare' ? 60 : 40
-    });
+    if (type === 'truth') {
+      const randomTruth = TRUTH_CARDS[Math.floor(Math.random() * TRUTH_CARDS.length)];
+      setHotSeatCard({
+        id: randomTruth.id,
+        type: 'truth',
+        category: randomTruth.category,
+        description: randomTruth.description,
+        xp: randomTruth.xpReward || 35,
+        coins: 50
+      });
+    } else {
+      const randomDare = DARE_CARDS[Math.floor(Math.random() * DARE_CARDS.length)];
+      setHotSeatCard({
+        id: randomDare.id,
+        type: 'dare',
+        category: randomDare.category,
+        description: randomDare.description,
+        xp: randomDare.xpReward || 50,
+        coins: 75
+      });
+    }
   };
 
-  // Submit Truth with Lie Detector Verification
+  // Truth Verification Handler
   const handleVerifyTruth = () => {
-    if (!truthAnswer.trim() || truthAnswer.trim().length < 4 || !truthSworn) return;
-    
-    sound.playClick();
+    if (!truthAnswer.trim() || truthAnswer.trim().length < 4 || !truthSworn) {
+      sound.playFail();
+      return;
+    }
+
     setIsVerifying(true);
+    sound.playClick();
 
     setTimeout(() => {
       setIsVerifying(false);
       sound.playSuccess();
-
       confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 }
+        particleCount: 50,
+        spread: 60,
+        origin: { y: 0.7 }
       });
-
       addXP(hotSeatCard.xp);
       addCoins(hotSeatCard.coins);
-
-      setVerificationSuccess(`🎉 100% TRUTH APPROVED! +${hotSeatCard.xp} XP • +${hotSeatCard.coins} 🪙`);
+      setVerificationSuccess(`Truth verified by Redstone! +${hotSeatCard.xp} XP & +${hotSeatCard.coins} Emeralds awarded!`);
     }, 1200);
   };
 
-  // Submit Dare with Proof Verification
+  // Dare Verification Handler
   const handleVerifyDare = () => {
     const hasProof = dareProofUploaded || (proofType === 'witness' && witnessName.trim().length > 0);
-    if (!hasProof) return;
+    if (!hasProof) {
+      sound.playFail();
+      return;
+    }
 
-    sound.playClick();
     setIsVerifying(true);
+    sound.playClick();
 
     setTimeout(() => {
       setIsVerifying(false);
       sound.playSuccess();
-
       confetti({
-        particleCount: 90,
-        spread: 75,
-        origin: { y: 0.6 }
+        particleCount: 70,
+        spread: 80,
+        origin: { y: 0.7 }
       });
-
       addXP(hotSeatCard.xp);
       addCoins(hotSeatCard.coins);
-
-      setVerificationSuccess(`🏆 SQUAD APPROVED DARE! +${hotSeatCard.xp} XP • +${hotSeatCard.coins} 🪙`);
+      setVerificationSuccess(`Dare completed! +${hotSeatCard.xp} XP & +${hotSeatCard.coins} Emeralds awarded!`);
     }, 1200);
   };
 
+  // Skip Penalty Handler
   const handleSkipPenalty = () => {
-    sound.playClick();
-    setTruthAnswer('');
-    setVerificationSuccess('Passed! No points given!');
-    setTimeout(() => {
-      drawRandomCard(hotSeatCard.type === 'truth' ? 'dare' : 'truth');
-    }, 1000);
+    sound.playFail();
+    drawRandomCard(hotSeatCard.type === 'truth' ? 'dare' : 'truth');
   };
 
-  const toggleFlip = (id: string, e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
+  const toggleFlip = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
     sound.playCardFlip();
     setFlippedCards(prev => ({
       ...prev,
@@ -185,32 +195,29 @@ export const DashboardView: React.FC = () => {
     }));
   };
 
-  // Playful Cartoon Phrases
-  const playfulPhrases = [
-    `Hey ${user.username.toUpperCase()}! Ready to party? Spin the wheel or draw a dare! 🚀`,
-    `Truth or Dare time! Spilled secrets & hilarious dares only! 😜`,
-    `Dare your squad, climb the leaderboards, and collect coins! 👑`,
-    `Will you speak the truth, or face a wild dare? 🔥`
+  // Playful Minecraft typewriter greeting
+  const socratesPhrases = [
+    `Welcome to the Server, ${user.username}! Let's craft some wild truths! ⚔️`,
+    "Never dig straight down, and never lie in the Hot Seat! ⛏️",
+    "Multiplayer Cuppid unlocked! Bring your friends and squad! 💘",
+    "Redstone circuits ready. Spin the Chaos Wheel for Emeralds! 💎"
   ];
-
-  const [phraseIndex, setPhraseIndex] = useState(0);
   const [typedText, setTypedText] = useState('');
+  const [phraseIndex, setPhraseIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const currentPhrase = playfulPhrases[phraseIndex];
-    const typingSpeed = isDeleting ? 20 : 40;
+    const currentPhrase = socratesPhrases[phraseIndex];
+    let typingSpeed = isDeleting ? 25 : 50;
 
     if (!isDeleting && typedText === currentPhrase) {
-      const pauseTimer = setTimeout(() => {
-        setIsDeleting(true);
-      }, 3000);
-      return () => clearTimeout(pauseTimer);
+      const timeout = setTimeout(() => setIsDeleting(true), 3000);
+      return () => clearTimeout(timeout);
     }
 
     if (isDeleting && typedText === '') {
       setIsDeleting(false);
-      setPhraseIndex(prev => (prev + 1) % playfulPhrases.length);
+      setPhraseIndex(prev => (prev + 1) % socratesPhrases.length);
       return;
     }
 
@@ -243,7 +250,7 @@ export const DashboardView: React.FC = () => {
       mode,
       selectedLevel: user.level || 1,
       categories: mode === 'couple' ? ['Couples & Romance', 'Love'] : ['Funny', 'Friendship', 'Performance', 'Creative'],
-      maxPlayers: mode === 'couple' ? 2 : mode === '1v1' ? 2 : 6,
+      maxPlayers: mode === '1v1' ? 2 : 6, // Cuppid and squad now support multiplayer up to 10 players!
       turnDuration: 60
     });
   };
@@ -254,20 +261,19 @@ export const DashboardView: React.FC = () => {
     Math.max(5, (user.xp / (user.xp + user.xpToNextLevel)) * 100)
   );
 
-  // 6 Cartoon Game Mode Tiles
+  // 6 Minecraft Game Mode Tiles (with Cuppid Multiplayer)
   const gameModesList = [
     {
       id: 'classic',
       emoji: '🔥',
-      badge: 'POPULAR CHOICE',
+      badge: 'POPULAR SERVER',
       title: 'CLASSIC PARTY',
       tagline: 'The timeless Truth or Dare battle! Alternate turns, laugh, and challenge friends.',
-      highlight: '5 Questions per Level • 2 Free Skips • Fun Voting',
+      highlight: '5 Questions per Level • 2 Free Skips • Squad Voting',
       difficulty: 'Party Mild',
       playerCount: '2–10 Players',
       theme: 'amber',
-      border: 'border-amber-400',
-      btnClass: 'btn-toon-yellow',
+      btnClass: 'mc-btn-gold',
       badgeBg: 'bg-amber-400 text-slate-950',
       icon: '🔥',
       rules: [
@@ -275,28 +281,27 @@ export const DashboardView: React.FC = () => {
         '2 Free Skips per game if a challenge is too wild',
         'Squad approves completion with Accept or Disagree (-20 Pts)'
       ],
-      xpReward: '+30 XP & +50 🪙'
+      xpReward: '+30 XP & +50 🟩'
     },
     {
       id: 'couple',
       emoji: '💘',
-      badge: 'CUPPID SPECIAL',
+      badge: 'CUPPID MULTIPLAYER',
       title: 'CUPPID MODE',
-      tagline: 'Cute crush confessions, sweet memories, playful romance dares & giggles!',
-      highlight: 'Cute Memories • Romantic Laughs • 2 Players',
-      difficulty: 'Sweet & Romantic',
-      playerCount: '2 Players',
+      tagline: 'Cute confessions, playful romance dares & squad giggles! Multiplayer unlocked (2–10 players)!',
+      highlight: 'Multiplayer Romance • Squad Laughs • 2–10 Players',
+      difficulty: 'Sweet & Playful',
+      playerCount: '2–10 Players (Multiplayer)',
       theme: 'pink',
-      border: 'border-pink-500',
-      btnClass: 'btn-toon-pink',
+      btnClass: 'mc-btn-cupid',
       badgeBg: 'bg-pink-500 text-white',
       icon: '💘',
       rules: [
         'Cute romantic memories, first impression giggles & compliments',
-        'Both players agree to playful romantic fun',
+        'Supports multiplayer groups, double dates & squad romance (2–10 players)',
         'Voice memos and photo uploads supported'
       ],
-      xpReward: '+40 XP & +60 🪙'
+      xpReward: '+40 XP & +60 🟩'
     },
     {
       id: 'squad',
@@ -308,8 +313,7 @@ export const DashboardView: React.FC = () => {
       difficulty: 'Squad Fun',
       playerCount: '3–10 Players',
       theme: 'cyan',
-      border: 'border-cyan-400',
-      btnClass: 'btn-toon-cyan',
+      btnClass: 'mc-btn-diamond',
       badgeBg: 'bg-cyan-400 text-slate-950',
       icon: '🤪',
       rules: [
@@ -317,7 +321,7 @@ export const DashboardView: React.FC = () => {
         'High-energy comedy, group raps, and funny impressions',
         'Bonus XP when the entire room votes 100% approval'
       ],
-      xpReward: '+50 XP & +75 🪙'
+      xpReward: '+50 XP & +75 🟩'
     },
     {
       id: '1v1',
@@ -329,30 +333,28 @@ export const DashboardView: React.FC = () => {
       difficulty: 'High Stakes',
       playerCount: '2 Combatants',
       theme: 'purple',
-      border: 'border-purple-400',
-      btnClass: 'btn-toon-purple',
-      badgeBg: 'bg-purple-500 text-white',
+      btnClass: 'mc-btn-emerald',
+      badgeBg: 'bg-emerald-400 text-slate-950',
       icon: '⚔️',
       rules: [
         'Both combatants tackle the identical truth or dare',
         '45-second lightning response timer',
         'Audience and spectators cast votes to crown the victor'
       ],
-      xpReward: '+60 XP & +100 🪙'
+      xpReward: '+60 XP & +100 🟩'
     },
     {
       id: 'mystery',
       emoji: '🎁',
-      badge: 'SURPRISE BOX',
+      badge: 'ENDER CHEST',
       title: 'MYSTERY BOX',
       tagline: 'Random surprises, undercover secret missions, and 2x XP multipliers!',
       highlight: 'Secret Missions • Surprise Modifiers • 2x XP Multipliers',
       difficulty: 'Wildcard',
       playerCount: '2–10 Players',
       theme: 'fuchsia',
-      border: 'border-fuchsia-400',
-      btnClass: 'btn-toon-pink',
-      badgeBg: 'bg-fuchsia-500 text-white',
+      btnClass: 'mc-btn-redstone',
+      badgeBg: 'bg-red-500 text-white',
       icon: '🎁',
       rules: [
         'Unexpected chaos cards and secret operative assignments',
@@ -371,24 +373,23 @@ export const DashboardView: React.FC = () => {
       difficulty: 'Creative & Fun',
       playerCount: '2–10 Players',
       theme: 'emerald',
-      border: 'border-emerald-400',
-      btnClass: 'btn-toon-green',
+      btnClass: 'mc-btn-emerald',
       badgeBg: 'bg-emerald-400 text-slate-950',
       icon: '🎨',
       rules: [
-        'Synced live drawing canvas with vibrant neon colors',
-        'Fastest correct guessers win maximum speed bonus coins',
+        'Synced live drawing canvas with vibrant pixel colors',
+        'Fastest correct guessers win maximum speed bonus emeralds',
         'Doodles can be saved as Dare completion proof'
       ],
-      xpReward: '+35 XP & +50 🪙'
+      xpReward: '+35 XP & +50 🟩'
     }
   ];
 
   return (
-    <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 sm:space-y-12">
+    <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 sm:space-y-12 font-pixel select-none">
       
-      {/* 1. Neat & Spacious Hero Player HUD */}
-      <div className="relative rounded-3xl p-6 sm:p-8 bg-[#1a0e36]/75 backdrop-blur-xl border-2 border-amber-400/50 shadow-2xl overflow-hidden">
+      {/* 1. Authentic Minecraft Player HUD */}
+      <div className="mc-panel p-6 sm:p-8">
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
           
           {/* Avatar & Player Info */}
@@ -397,17 +398,17 @@ export const DashboardView: React.FC = () => {
               onClick={() => handleNav('profile')}
               className="relative cursor-pointer group shrink-0"
             >
-              <div className="relative w-24 h-24 rounded-3xl bg-gradient-to-b from-yellow-300 to-amber-500 p-1 shadow-lg border-3 border-white group-hover:scale-105 transition-transform overflow-hidden">
+              <div className="mc-slot w-24 h-24 p-1.5 bg-[#222]">
                 <img
-                  src="/socrates/socrates_cartoon.png"
-                  alt="Cartoon Socrates"
-                  className="w-full h-full object-cover rounded-2xl"
+                  src="/socrates/socrates_minecraft.png"
+                  alt="Minecraft Socrates"
+                  className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
                   }}
                 />
               </div>
-              <span className="absolute -bottom-2 -right-2 px-3 py-1 rounded-full bg-pink-500 text-white font-black text-[11px] shadow-md border-2 border-white uppercase">
+              <span className="absolute -bottom-2 -right-2 px-2.5 py-0.5 bg-[#2ecc71] text-black font-mc text-[10px] uppercase font-bold border border-black shadow">
                 LVL {user.level}
               </span>
             </div>
@@ -415,34 +416,41 @@ export const DashboardView: React.FC = () => {
             <div className="space-y-3 max-w-xl">
               <div>
                 <div className="flex items-center gap-2.5 justify-center sm:justify-start">
-                  <span className="text-3xl animate-bounce">👋</span>
-                  <h1 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_2px_0_#78350f] tracking-wide">
-                    HEY {user.username.toUpperCase()}!
+                  <h1 className="font-mc text-xl sm:text-2xl text-yellow-300 mc-text-shadow">
+                    HERO: {user.username.toUpperCase()}
                   </h1>
                 </div>
 
-                <p className="text-xs text-amber-300 font-black mt-1">
-                  Party Rank: <strong className="text-white">{currentLevelData.name}</strong> • Zone {currentLevelData.zoneId}
+                {/* Minecraft 10 Pixel Health Hearts */}
+                <div className="flex items-center gap-1 justify-center sm:justify-start pt-1 text-sm">
+                  <span title="Full Health">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</span>
+                </div>
+
+                <p className="text-xs text-emerald-400 font-pixel mt-1">
+                  Rank: <strong className="text-white">{currentLevelData.name}</strong> • Biome {currentLevelData.zoneId}
                 </p>
               </div>
 
-              {/* Clean Speech Bubble */}
-              <div className="speech-bubble px-4 py-2.5 text-xs text-amber-200 font-bold flex items-center gap-2 shadow-sm max-w-md">
-                <span className="text-amber-400 text-base">💬</span>
+              {/* Minecraft Bubble Speech */}
+              <div className="mc-bubble px-4 py-2 text-xs text-yellow-200 font-pixel flex items-center gap-2 max-w-md">
+                <span className="text-emerald-400 text-sm">⚔️</span>
                 <span className="line-clamp-2">"{typedText}"</span>
               </div>
 
-              {/* Clean XP Progress Bar */}
+              {/* Minecraft XP Bar HUD */}
               <div className="w-full sm:w-80 pt-1">
-                <div className="flex justify-between text-xs text-slate-200 mb-1.5 font-black">
+                <div className="flex justify-between text-[11px] text-slate-300 mb-1 font-pixel">
                   <span>{user.xp.toLocaleString()} XP</span>
-                  <span className="text-amber-300">+{user.xpToNextLevel} XP to Level {user.level + 1}</span>
+                  <span className="text-emerald-400">+{user.xpToNextLevel} XP to Level {user.level + 1}</span>
                 </div>
-                <div className="w-full h-3.5 rounded-full bg-slate-950/80 border border-amber-400/60 overflow-hidden p-0.5 shadow-inner">
+                <div className="relative w-full h-4 bg-[#111] border-2 border-[#333] p-0.5 shadow-inner">
                   <div
-                    className="h-full bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 transition-all duration-500 rounded-full shadow-[0_0_10px_rgba(245,158,11,0.6)]"
+                    className="h-full bg-[#55FF55] transition-all duration-500 shadow-[0_0_8px_#55FF55]"
                     style={{ width: `${progressPercent}%` }}
                   />
+                  <span className="absolute inset-0 flex items-center justify-center font-mc text-[9px] text-[#55FF55] mc-text-shadow">
+                    {user.level}
+                  </span>
                 </div>
               </div>
             </div>
@@ -450,62 +458,62 @@ export const DashboardView: React.FC = () => {
 
           {/* Stats & Actions */}
           <div className="flex flex-col sm:flex-row lg:flex-col items-center lg:items-end gap-4 shrink-0">
-            {/* Coins & Fire Streak */}
+            {/* Emeralds & Win Streak */}
             <div className="flex items-center gap-3">
-              <div className="px-4 py-2.5 rounded-2xl bg-amber-400/90 border-2 border-yellow-200 text-slate-950 font-black flex items-center gap-2.5 shadow-md">
-                <span className="text-2xl">🪙</span>
+              <div className="mc-slot px-4 py-2 bg-[#2b2b2b] flex items-center gap-2.5">
+                <span className="text-xl">🟩</span>
                 <div>
-                  <span className="block text-[10px] uppercase font-bold text-slate-800 leading-tight">Coins</span>
-                  <span className="text-base font-black">{user.coins.toLocaleString()}</span>
+                  <span className="block text-[9px] uppercase font-mc text-emerald-400 leading-tight">Emeralds</span>
+                  <span className="font-mc text-sm text-yellow-300 mc-text-shadow">{user.coins.toLocaleString()}</span>
                 </div>
               </div>
 
-              <div className="px-4 py-2.5 rounded-2xl bg-rose-500/90 border-2 border-pink-300 text-white font-black flex items-center gap-2.5 shadow-md">
-                <span className="text-2xl animate-flame">🔥</span>
+              <div className="mc-slot px-4 py-2 bg-[#2b2b2b] flex items-center gap-2.5">
+                <span className="text-xl">🔥</span>
                 <div>
-                  <span className="block text-[10px] uppercase font-bold text-pink-100 leading-tight">Streak</span>
-                  <span className="text-base font-black">{user.stats.currentStreak} WINS</span>
+                  <span className="block text-[9px] uppercase font-mc text-rose-400 leading-tight">Streak</span>
+                  <span className="font-mc text-sm text-rose-300 mc-text-shadow">{user.stats.currentStreak} WINS</span>
                 </div>
               </div>
             </div>
 
-            {/* Playful Multiplayer Buttons */}
+            {/* Minecraft Action Buttons */}
             <div className="flex items-center gap-3 pt-1">
               <button
                 onClick={() => handleNav('create_room')}
-                className="btn-toon-yellow px-6 py-3.5 text-xs tracking-wider uppercase flex items-center gap-2"
+                className="mc-btn-emerald px-5 py-3 text-xs font-mc tracking-wider uppercase flex items-center gap-2"
               >
-                <Plus className="w-5 h-5 stroke-[4]" />
-                <span>CREATE PARTY ROOM</span>
+                <Plus className="w-4 h-4 stroke-[4]" />
+                <span>CRAFT ROOM</span>
               </button>
 
               <button
                 onClick={() => handleNav('join_room')}
-                className="btn-toon-cyan px-5 py-3.5 text-xs tracking-wider uppercase"
+                className="mc-btn-diamond px-5 py-3 text-xs font-mc tracking-wider uppercase"
               >
-                <span>JOIN ROOM</span>
+                <span>JOIN SERVER</span>
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. ★ THE HOT SEAT VERIFIER MACHINE (SPACIOUS & NEAT) ★ */}
-      <div className="relative rounded-3xl p-6 sm:p-8 bg-[#170e30]/80 backdrop-blur-xl border-2 border-amber-400/50 shadow-2xl">
+      {/* 2. ★ THE HOT SEAT CRAFTING TABLE (WITH REDSTONE LIE DETECTOR) ★ */}
+      <div className="mc-panel p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
           
           {/* Machine Header & Draw Controls */}
           <div className="space-y-4 max-w-sm text-center lg:text-left">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider mb-2 shadow-sm">
-                <span>🚨</span>
-                <span>HOT SEAT LIE DETECTOR</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-red-600 text-white text-[10px] font-mc uppercase tracking-wider mb-2 border border-black shadow">
+                <span>🔴</span>
+                <span>REDSTONE LIE DETECTOR</span>
               </div>
-              <h2 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-white tracking-wide">
-                THE HOT SEAT!
+              <h2 className="font-mc text-xl sm:text-2xl text-yellow-300 mc-text-shadow">
+                HOT SEAT TABLE!
               </h2>
-              <p className="text-xs sm:text-sm text-amber-200/90 mt-1 font-bold leading-relaxed">
-                Draw a Truth or Dare! Submit your honest answer or proof to pass the lie detector and win coins! 🪙
+              <p className="text-xs text-slate-300 mt-2 font-pixel leading-relaxed">
+                Draw a Truth or Dare! Submit your honest answer or proof to pass the lie detector and win emeralds! 🟩
               </p>
             </div>
 
@@ -513,7 +521,7 @@ export const DashboardView: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 justify-center lg:justify-start pt-1">
               <button
                 onClick={() => drawRandomCard('truth')}
-                className="btn-toon-yellow px-5 py-3 text-xs tracking-wider uppercase flex items-center gap-2"
+                className="mc-btn-gold px-4 py-3 text-xs font-mc uppercase flex items-center gap-2"
               >
                 <span>🔥</span>
                 <span>DRAW TRUTH</span>
@@ -521,7 +529,7 @@ export const DashboardView: React.FC = () => {
 
               <button
                 onClick={() => drawRandomCard('dare')}
-                className="btn-toon-pink px-5 py-3 text-xs tracking-wider uppercase flex items-center gap-2"
+                className="mc-btn-redstone px-4 py-3 text-xs font-mc uppercase flex items-center gap-2"
               >
                 <span>⚡</span>
                 <span>DRAW DARE</span>
@@ -532,7 +540,7 @@ export const DashboardView: React.FC = () => {
                   sound.playClick();
                   setIsWheelOpen(true);
                 }}
-                className="btn-toon-purple px-5 py-3 text-xs tracking-wider uppercase flex items-center gap-2"
+                className="mc-btn-diamond px-4 py-3 text-xs font-mc uppercase flex items-center gap-2"
               >
                 <span>🎡</span>
                 <span>SPIN WHEEL</span>
@@ -542,58 +550,54 @@ export const DashboardView: React.FC = () => {
 
           {/* Active Card with Real Verification Interface */}
           <div className="w-full lg:max-w-xl">
-            <div className={`relative rounded-3xl p-6 sm:p-7 bg-slate-950/85 backdrop-blur-md border-3 ${
-              hotSeatCard.type === 'truth' 
-                ? 'border-amber-400 shadow-[0_8px_0_#92400e]' 
-                : 'border-pink-500 shadow-[0_8px_0_#9f1239]'
-            } transition-all duration-300 ${cardFlipAnim ? 'scale-95 opacity-50' : 'scale-100 opacity-100'}`}>
+            <div className={`mc-panel-dark p-6 transition-all duration-300 ${cardFlipAnim ? 'scale-95 opacity-50' : 'scale-100 opacity-100'}`}>
               
               {/* Card Header Stamp */}
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
+                <span className={`px-2.5 py-1 text-[10px] font-mc uppercase tracking-wider border border-black ${
                   hotSeatCard.type === 'truth'
-                    ? 'bg-amber-400 text-slate-950 shadow-[0_2px_0_#92400e]'
-                    : 'bg-pink-500 text-white shadow-[0_2px_0_#9f1239]'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-rose-600 text-white'
                 }`}>
                   {hotSeatCard.type === 'truth' ? '🔥 HOT SEAT TRUTH' : '⚡ WILD HOT SEAT DARE'}
                 </span>
 
-                <span className="text-xs font-black text-amber-300">
-                  REWARD: +{hotSeatCard.xp} XP • +{hotSeatCard.coins} 🪙
+                <span className="text-[11px] font-mc text-emerald-400 mc-text-shadow">
+                  REWARD: +{hotSeatCard.xp} XP • +{hotSeatCard.coins} 🟩
                 </span>
               </div>
 
               {/* Challenge Description */}
-              <p className="text-base sm:text-lg font-black text-white leading-relaxed min-h-[50px]">
+              <p className="text-sm sm:text-base font-pixel text-white leading-relaxed min-h-[50px]">
                 "{hotSeatCard.description}"
               </p>
 
               {/* VERIFICATION FORM: TRUTH OR DARE */}
-              <div className="mt-4 pt-3 border-t-2 border-white/10 space-y-3">
+              <div className="mt-4 pt-3 border-t-2 border-[#444] space-y-3">
                 {hotSeatCard.type === 'truth' ? (
                   /* ================= TRUTH VERIFICATION ================= */
                   <div className="space-y-2.5">
-                    <label className="block text-xs font-black text-amber-300">
-                      ✍️ Type Your Truth Confession (Required for Points):
+                    <label className="block text-[11px] font-mc text-yellow-300">
+                      ✍️ Type Your Truth Confession:
                     </label>
                     <textarea
                       rows={2}
                       value={truthAnswer}
                       onChange={(e) => setTruthAnswer(e.target.value)}
-                      placeholder="Type your honest answer here... (No lying allowed! 🤥)"
-                      className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border-2 border-amber-400 text-white text-xs font-bold placeholder:text-slate-500 focus:outline-none focus:border-yellow-300 transition-colors resize-none"
+                      placeholder="Type your honest answer here... (Redstone detects lies!)"
+                      className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none focus:border-yellow-400 resize-none"
                     />
 
                     {/* Honesty Sworn Checkbox */}
-                    <label className="flex items-center gap-2.5 cursor-pointer select-none bg-slate-900/60 p-2 rounded-xl border border-white/10">
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none bg-[#111] p-2 border border-[#333]">
                       <input
                         type="checkbox"
                         checked={truthSworn}
                         onChange={(e) => setTruthSworn(e.target.checked)}
-                        className="w-4 h-4 accent-amber-400 rounded cursor-pointer"
+                        className="w-4 h-4 accent-emerald-500 rounded cursor-pointer"
                       />
-                      <span className="text-xs text-slate-200 font-bold">
-                        ✋ I swear on my gaming honor this is 100% true!
+                      <span className="text-xs text-slate-300 font-pixel">
+                        ✋ I swear on my gaming inventory this is 100% true!
                       </span>
                     </label>
 
@@ -602,20 +606,20 @@ export const DashboardView: React.FC = () => {
                       <button
                         onClick={handleVerifyTruth}
                         disabled={isVerifying || !truthAnswer.trim() || truthAnswer.trim().length < 4 || !truthSworn}
-                        className={`flex-1 py-3 text-xs tracking-wider uppercase flex items-center justify-center gap-2 ${
+                        className={`flex-1 py-3 text-xs font-mc uppercase flex items-center justify-center gap-2 ${
                           !truthAnswer.trim() || truthAnswer.trim().length < 4 || !truthSworn
-                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border-2 border-white/10 rounded-2xl'
-                            : 'btn-toon-yellow'
+                            ? 'bg-[#333] text-slate-500 cursor-not-allowed border-2 border-[#444]'
+                            : 'mc-btn-emerald'
                         }`}
                       >
                         {isVerifying ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
-                            <span>TESTING CANDOR ON LIE DETECTOR...</span>
+                            <Loader2 className="w-4 h-4 animate-spin text-black" />
+                            <span>TESTING REDSTONE CIRCUITS...</span>
                           </>
                         ) : (
                           <>
-                            <Check className="w-5 h-5 stroke-[4]" />
+                            <Check className="w-4 h-4 stroke-[4]" />
                             <span>VERIFY TRUTH & CLAIM +{hotSeatCard.xp} XP!</span>
                           </>
                         )}
@@ -623,7 +627,7 @@ export const DashboardView: React.FC = () => {
 
                       <button
                         onClick={handleSkipPenalty}
-                        className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black transition-all"
+                        className="mc-btn px-4 py-3 text-xs font-mc"
                       >
                         Pass
                       </button>
@@ -632,26 +636,26 @@ export const DashboardView: React.FC = () => {
                 ) : (
                   /* ================= DARE VERIFICATION ================= */
                   <div className="space-y-2.5">
-                    <span className="block text-xs font-black text-pink-300">
-                      📸 Dare Proof Verification (Required to Score):
+                    <span className="block text-[11px] font-mc text-rose-400">
+                      📸 Dare Proof Verification:
                     </span>
 
                     {/* Proof Type Tabs */}
-                    <div className="grid grid-cols-3 gap-2 text-xs font-black">
+                    <div className="grid grid-cols-3 gap-2 text-xs font-pixel">
                       <button
                         onClick={() => {
                           setProofType('photo');
                           setDareProofUploaded(true);
                           sound.playClick();
                         }}
-                        className={`py-2 px-2.5 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2 border-2 flex items-center justify-center gap-1.5 transition-all ${
                           proofType === 'photo' && dareProofUploaded
-                            ? 'bg-pink-500 text-white border-pink-300 shadow-md'
-                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500'
+                            ? 'mc-btn-emerald'
+                            : 'mc-btn'
                         }`}
                       >
                         <Camera className="w-3.5 h-3.5" />
-                        <span>{dareProofUploaded && proofType === 'photo' ? 'Photo Ready ✓' : 'Add Photo'}</span>
+                        <span>{dareProofUploaded && proofType === 'photo' ? 'Photo ✓' : 'Add Photo'}</span>
                       </button>
 
                       <button
@@ -660,14 +664,14 @@ export const DashboardView: React.FC = () => {
                           setDareProofUploaded(true);
                           sound.playClick();
                         }}
-                        className={`py-2 px-2.5 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2 border-2 flex items-center justify-center gap-1.5 transition-all ${
                           proofType === 'audio' && dareProofUploaded
-                            ? 'bg-pink-500 text-white border-pink-300 shadow-md'
-                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500'
+                            ? 'mc-btn-emerald'
+                            : 'mc-btn'
                         }`}
                       >
                         <Mic className="w-3.5 h-3.5" />
-                        <span>{dareProofUploaded && proofType === 'audio' ? 'Audio Ready ✓' : 'Voice Memo'}</span>
+                        <span>{dareProofUploaded && proofType === 'audio' ? 'Audio ✓' : 'Voice Memo'}</span>
                       </button>
 
                       <button
@@ -675,10 +679,10 @@ export const DashboardView: React.FC = () => {
                           setProofType('witness');
                           sound.playClick();
                         }}
-                        className={`py-2 px-2.5 rounded-xl border-2 flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2 border-2 flex items-center justify-center gap-1.5 transition-all ${
                           proofType === 'witness'
-                            ? 'bg-pink-500 text-white border-pink-300 shadow-md'
-                            : 'bg-slate-900 text-slate-300 border-white/10 hover:border-pink-500'
+                            ? 'mc-btn-emerald'
+                            : 'mc-btn'
                         }`}
                       >
                         <Users className="w-3.5 h-3.5" />
@@ -692,8 +696,8 @@ export const DashboardView: React.FC = () => {
                         type="text"
                         value={witnessName}
                         onChange={(e) => setWitnessName(e.target.value)}
-                        placeholder="Enter friend's name who saw you do it..."
-                        className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border-2 border-pink-500 text-white text-xs font-bold placeholder:text-slate-500 focus:outline-none"
+                        placeholder="Enter player's name who witnessed you..."
+                        className="w-full px-3.5 py-2 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none"
                       />
                     )}
 
@@ -702,10 +706,10 @@ export const DashboardView: React.FC = () => {
                       <button
                         onClick={handleVerifyDare}
                         disabled={isVerifying || (!dareProofUploaded && !(proofType === 'witness' && witnessName.trim().length > 0))}
-                        className={`flex-1 py-3 text-xs tracking-wider uppercase flex items-center justify-center gap-2 ${
+                        className={`flex-1 py-3 text-xs font-mc uppercase flex items-center justify-center gap-2 ${
                           !dareProofUploaded && !(proofType === 'witness' && witnessName.trim().length > 0)
-                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed border-2 border-white/10 rounded-2xl'
-                            : 'btn-toon-pink'
+                            ? 'bg-[#333] text-slate-500 cursor-not-allowed border-2 border-[#444]'
+                            : 'mc-btn-redstone'
                         }`}
                       >
                         {isVerifying ? (
@@ -715,7 +719,7 @@ export const DashboardView: React.FC = () => {
                           </>
                         ) : (
                           <>
-                            <Check className="w-5 h-5 stroke-[4]" />
+                            <Check className="w-4 h-4 stroke-[4]" />
                             <span>VERIFY DARE & CLAIM +{hotSeatCard.xp} XP!</span>
                           </>
                         )}
@@ -723,7 +727,7 @@ export const DashboardView: React.FC = () => {
 
                       <button
                         onClick={handleSkipPenalty}
-                        className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black transition-all"
+                        className="mc-btn px-4 py-3 text-xs font-mc"
                       >
                         Pass
                       </button>
@@ -734,11 +738,11 @@ export const DashboardView: React.FC = () => {
 
               {/* Verified Result Banner */}
               {verificationSuccess && (
-                <div className="mt-3 p-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-black text-xs text-center shadow-lg animate-bounce flex items-center justify-between">
+                <div className="mt-3 p-3 bg-[#2ecc71] text-black font-mc text-xs text-center border-2 border-black flex items-center justify-between">
                   <span>{verificationSuccess}</span>
                   <button
                     onClick={() => drawRandomCard(hotSeatCard.type === 'truth' ? 'dare' : 'truth')}
-                    className="px-3 py-1 rounded-xl bg-slate-950 text-white font-black text-[11px] uppercase"
+                    className="mc-btn px-3 py-1 text-[10px] uppercase"
                   >
                     Next Card →
                   </button>
@@ -750,27 +754,29 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. SELECT GAME MODE: CARTOON ARCADE TILES */}
+      {/* 3. SELECT GAME MODE: MINECRAFT ITEM BLOCK TILES */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="text-3xl animate-bounce">🎮</span>
+          <div className="flex items-center gap-3">
+            <div className="mc-slot w-10 h-10 flex items-center justify-center bg-[#2b2b2b]">
+              <Gamepad2 className="w-5 h-5 text-yellow-300" />
+            </div>
             <div>
-              <h2 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-white tracking-wide">
+              <h2 className="font-mc text-xl sm:text-2xl text-yellow-300 mc-text-shadow">
                 SELECT GAME MODE
               </h2>
-              <p className="text-xs text-amber-300 font-bold">
-                Jump right in or check the rules! 🚀
+              <p className="text-xs text-emerald-400 font-pixel">
+                Choose a world type or flip to view rules! ⚔️
               </p>
             </div>
           </div>
 
-          <span className="text-xs text-slate-950 font-black px-3 py-1 rounded-xl bg-amber-400 shadow-[0_2px_0_#92400e]">
-            6 Fun Game Modes
+          <span className="font-mc text-[10px] text-slate-950 px-3 py-1 bg-amber-400 border border-black shadow">
+            6 GAME MODES
           </span>
         </div>
 
-        {/* 6 Playful Cartoon Arcade Tiles Grid */}
+        {/* 6 Minecraft Mode Block Tiles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {gameModesList.map((mode) => {
             const isFlipped = !!flippedCards[mode.id];
@@ -778,7 +784,7 @@ export const DashboardView: React.FC = () => {
             return (
               <div
                 key={mode.id}
-                className="perspective-1000 w-full h-[270px] select-none"
+                className="perspective-1000 w-full h-[275px] select-none"
               >
                 <div 
                   className={`relative w-full h-full transform-style-preserve-3d transition-transform duration-500 ${
@@ -786,28 +792,28 @@ export const DashboardView: React.FC = () => {
                   }`}
                 >
                   
-                  {/* FRONT: CARTOON TILE */}
+                  {/* FRONT: MINECRAFT TILE */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden toon-card p-5 bg-[#180e32]/80 backdrop-blur-xl border-4 ${mode.border} flex flex-col justify-between cursor-pointer`}
+                    className="absolute inset-0 w-full h-full backface-hidden mc-panel p-5 flex flex-col justify-between cursor-pointer"
                     onClick={() => handleQuickCreateMode(mode.id)}
                   >
                     {/* Top Row: Icon + Badge + Rules Toggle */}
                     <div className="flex items-center justify-between">
-                      <div className="w-13 h-13 rounded-2xl bg-slate-900 border-2 border-white/20 flex items-center justify-center text-3xl shadow-[0_4px_0_rgba(0,0,0,0.4)] animate-float">
+                      <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
                         {mode.icon}
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm ${mode.badgeBg}`}>
+                        <span className={`px-2.5 py-0.5 text-[9px] font-mc uppercase border border-black ${mode.badgeBg}`}>
                           {mode.badge}
                         </span>
 
                         <button
                           onClick={(e) => toggleFlip(mode.id, e)}
-                          className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-xs transition-colors"
+                          className="mc-btn p-1.5 text-xs"
                           title="Rules"
                         >
-                          <RotateCw className="w-4 h-4" />
+                          <RotateCw className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
@@ -815,22 +821,21 @@ export const DashboardView: React.FC = () => {
                     {/* Middle: Title & Highlight */}
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-2xl">{mode.emoji}</span>
-                        <h3 className="font-['Luckiest_Guy',cursive] text-2xl text-white tracking-wide">
+                        <h3 className="font-mc text-base text-yellow-300 mc-text-shadow">
                           {mode.title}
                         </h3>
                       </div>
-                      <p className="text-xs text-amber-300 font-black mt-0.5">
+                      <p className="text-[11px] text-emerald-400 font-pixel mt-1">
                         {mode.playerCount} • {mode.difficulty}
                       </p>
-                      <p className="text-xs text-slate-200 mt-1 line-clamp-1 font-bold">
+                      <p className="text-xs text-slate-300 mt-1 line-clamp-2 font-pixel">
                         {mode.tagline}
                       </p>
                     </div>
 
                     {/* Bottom: Play Button */}
-                    <div className="pt-2 border-t-2 border-white/10 flex items-center justify-between">
-                      <span className="text-xs font-black text-amber-300">
+                    <div className="pt-2 border-t border-[#444] flex items-center justify-between">
+                      <span className="text-[11px] font-mc text-emerald-400">
                         {mode.xpReward}
                       </span>
 
@@ -839,35 +844,35 @@ export const DashboardView: React.FC = () => {
                           e.stopPropagation();
                           handleQuickCreateMode(mode.id);
                         }}
-                        className={`${mode.btnClass} px-5 py-2 text-xs tracking-wider uppercase flex items-center gap-1.5`}
+                        className={`${mode.btnClass} px-4 py-2 text-xs font-mc uppercase flex items-center gap-1.5`}
                       >
-                        <Play className="w-4 h-4 fill-current" />
-                        <span>PLAY NOW</span>
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>PLAY</span>
                       </button>
                     </div>
                   </div>
 
                   {/* BACK: RULES QUICK PEEK */}
                   <div 
-                    className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 toon-card p-5 bg-[#140b28]/85 backdrop-blur-xl border-4 ${mode.border} flex flex-col justify-between`}
+                    className="absolute inset-0 w-full h-full backface-hidden rotate-y-180 mc-panel-dark p-5 flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center justify-between pb-2 border-b-2 border-white/10">
-                        <span className="text-xs font-black text-amber-300 uppercase">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#444]">
+                        <span className="text-xs font-mc text-yellow-300 uppercase">
                           {mode.title} RULES
                         </span>
                         <button
                           onClick={(e) => toggleFlip(mode.id, e)}
-                          className="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-black text-white"
+                          className="mc-btn px-2 py-0.5 text-[10px] font-mc"
                         >
-                          Flip Back
+                          Back
                         </button>
                       </div>
 
-                      <div className="mt-3 space-y-2 text-xs text-slate-200 font-bold">
+                      <div className="mt-3 space-y-2 text-xs text-slate-300 font-pixel">
                         {mode.rules.map((r, rIdx) => (
                           <div key={rIdx} className="flex items-start gap-1.5">
-                            <span className="text-amber-400 font-black">✓</span>
+                            <span className="text-emerald-400 font-bold">✓</span>
                             <span>{r}</span>
                           </div>
                         ))}
@@ -876,10 +881,10 @@ export const DashboardView: React.FC = () => {
 
                     <button
                       onClick={() => handleQuickCreateMode(mode.id)}
-                      className={`${mode.btnClass} w-full py-2.5 text-xs tracking-wider uppercase flex items-center justify-center gap-1.5`}
+                      className={`${mode.btnClass} w-full py-2.5 text-xs font-mc uppercase flex items-center justify-center gap-1.5`}
                     >
                       <Play className="w-4 h-4 fill-current" />
-                      <span>START THIS MODE</span>
+                      <span>START WORLD</span>
                     </button>
                   </div>
 
@@ -890,67 +895,67 @@ export const DashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Cartoon Daily Reward Boxes (Neat 3-Column Row) */}
+      {/* 4. Minecraft Daily Reward Blocks (Target Block, Redstone Clock, Ender Chest) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
         
-        {/* Daily Quest */}
-        <div className="p-5 rounded-3xl bg-[#170e30]/80 backdrop-blur-xl border-2 border-amber-400/40 shadow-lg flex items-center justify-between gap-4">
+        {/* Daily Quest (Target Block) */}
+        <div className="mc-panel p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-13 h-13 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 text-2xl shadow-md font-black">
+            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
               🎯
             </div>
             <div>
-              <span className="block text-[10px] font-black text-amber-400 uppercase tracking-wider">Daily Quest</span>
-              <h4 className="text-xs sm:text-sm font-black text-white line-clamp-1">{dailyChallenge.title}</h4>
+              <span className="block text-[9px] font-mc text-yellow-400 uppercase">Target Block</span>
+              <h4 className="text-xs font-pixel text-white line-clamp-1">{dailyChallenge.title}</h4>
             </div>
           </div>
           <button
             onClick={claimDailyChallenge}
             disabled={dailyChallenge.claimed || dailyRewardsRemaining <= 0}
-            className="btn-toon-yellow px-4 py-2.5 text-xs uppercase disabled:opacity-40 shrink-0"
+            className="mc-btn-gold px-3.5 py-2 text-[10px] font-mc uppercase disabled:opacity-40 shrink-0"
           >
             {dailyChallenge.claimed ? 'CLAIMED' : 'CLAIM'}
           </button>
         </div>
 
-        {/* Spin Wheel */}
+        {/* Spin Wheel (Redstone Clock) */}
         <div 
           onClick={() => {
             sound.playClick();
             setIsWheelOpen(true);
           }}
-          className="p-5 rounded-3xl bg-[#170e30]/80 backdrop-blur-xl border-2 border-purple-400/40 shadow-lg flex items-center justify-between gap-4 cursor-pointer hover:translate-y-[-2px] transition-all group"
+          className="mc-panel p-5 flex items-center justify-between gap-4 cursor-pointer hover:brightness-110 transition-all group"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-13 h-13 rounded-2xl bg-purple-500 text-white flex items-center justify-center shrink-0 text-2xl shadow-md group-hover:rotate-45 transition-transform">
+            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222] group-hover:rotate-45 transition-transform">
               🎡
             </div>
             <div>
-              <span className="block text-[10px] font-black text-purple-300 uppercase tracking-wider">Luck Wheel</span>
-              <h4 className="text-xs sm:text-sm font-black text-white">Spin Chaos Wheel</h4>
+              <span className="block text-[9px] font-mc text-cyan-400 uppercase">Redstone Clock</span>
+              <h4 className="text-xs font-pixel text-white">Spin Chaos Wheel</h4>
             </div>
           </div>
-          <ArrowRight className="w-5 h-5 text-purple-400 group-hover:translate-x-1 transition-transform shrink-0" />
+          <ArrowRight className="w-5 h-5 text-cyan-400 group-hover:translate-x-1 transition-transform shrink-0" />
         </div>
 
-        {/* Mystery Box */}
+        {/* Mystery Box (Ender Chest) */}
         <div 
           onClick={() => {
             sound.playClick();
             setIsMysteryBoxOpen(true);
           }}
-          className="p-5 rounded-3xl bg-[#170e30]/80 backdrop-blur-xl border-2 border-cyan-400/40 shadow-lg flex items-center justify-between gap-4 cursor-pointer hover:translate-y-[-2px] transition-all group"
+          className="mc-panel p-5 flex items-center justify-between gap-4 cursor-pointer hover:brightness-110 transition-all group"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-13 h-13 rounded-2xl bg-cyan-400 text-slate-950 flex items-center justify-center shrink-0 text-2xl shadow-md group-hover:scale-110 transition-transform">
+            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222] group-hover:scale-110 transition-transform">
               🎁
             </div>
             <div>
-              <span className="block text-[10px] font-black text-cyan-300 uppercase tracking-wider">Surprise Drop</span>
-              <h4 className="text-xs sm:text-sm font-black text-white">Open Mystery Box</h4>
+              <span className="block text-[9px] font-mc text-purple-400 uppercase">Ender Chest</span>
+              <h4 className="text-xs font-pixel text-white">Open Mystery Box</h4>
             </div>
           </div>
-          <ArrowRight className="w-5 h-5 text-cyan-400 group-hover:translate-x-1 transition-transform shrink-0" />
+          <ArrowRight className="w-5 h-5 text-purple-400 group-hover:translate-x-1 transition-transform shrink-0" />
         </div>
 
       </div>
@@ -967,7 +972,7 @@ export const DashboardView: React.FC = () => {
             mode: 'couple',
             selectedLevel: user.level || 1,
             categories: ['Couples & Romance', 'Love'],
-            maxPlayers: 2,
+            maxPlayers: 6, // Multiplayer enabled for Cupid Mode!
             turnDuration: 90
           });
         }}

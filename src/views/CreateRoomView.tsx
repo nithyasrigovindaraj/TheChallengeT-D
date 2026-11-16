@@ -64,7 +64,7 @@ export const CreateRoomView: React.FC = () => {
     sound.playClick();
     setSelectedMode(mode);
     if (mode === 'couple') {
-      setMaxPlayers(2);
+      setMaxPlayers(4); // Cuppid mode supports multiplayer (2 to 10 players!)
       setSelectedCategories(['Couples & Romance', 'Love', 'Deep and Personal']);
     } else if (mode === '1v1') {
       setMaxPlayers(2);
@@ -256,7 +256,7 @@ export const CreateRoomView: React.FC = () => {
                 min={2}
                 max={10}
                 value={maxPlayers}
-                disabled={selectedMode === 'couple' || selectedMode === '1v1'}
+                disabled={selectedMode === '1v1'}
                 onChange={(e) => setMaxPlayers(parseInt(e.target.value))}
                 className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg mt-2"
               />

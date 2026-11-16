@@ -259,8 +259,207 @@
   -webkit-text-stroke: 1.5px #0f0728;
 }
 
-.text-stroke-md {
-  -webkit-text-stroke: 2.5px #0f0728;
+/* ================= MINECRAFT UI / UX SYSTEM ================= */
+.font-mc {
+  font-family: 'Press Start 2P', monospace;
+}
+
+.font-pixel {
+  font-family: 'Silkscreen', monospace;
+}
+
+.mc-panel {
+  background: #262222;
+  border-top: 4px solid #5a5252;
+  border-left: 4px solid #5a5252;
+  border-right: 4px solid #121010;
+  border-bottom: 4px solid #121010;
+  box-shadow: 0 8px 0px rgba(0, 0, 0, 0.6), inset 2px 2px 0px rgba(255, 255, 255, 0.1);
+}
+
+.mc-panel-dark {
+  background: #181515;
+  border-top: 4px solid #3d3636;
+  border-left: 4px solid #3d3636;
+  border-right: 4px solid #0a0909;
+  border-bottom: 4px solid #0a0909;
+  box-shadow: 0 8px 0px rgba(0, 0, 0, 0.7);
+}
+
+.mc-slot {
+  background: #161313;
+  border-top: 3px solid #0d0b0b;
+  border-left: 3px solid #0d0b0b;
+  border-right: 3px solid #474040;
+  border-bottom: 3px solid #474040;
+  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.mc-slot:hover {
+  background: #242020;
+}
+
+.mc-text-shadow {
+  text-shadow: 2px 2px 0px #000000;
+}
+
+.mc-text-shadow-gold {
+  text-shadow: 2px 2px 0px #78350f;
+}
+
+.mc-text-shadow-green {
+  text-shadow: 2px 2px 0px #052e16;
+}
+
+.mc-btn {
+  background: #6e6e6e;
+  border-top: 3px solid #aaaaaa;
+  border-left: 3px solid #aaaaaa;
+  border-right: 3px solid #2b2b2b;
+  border-bottom: 5px solid #2b2b2b;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 2px 2px 0px #1e1e1e;
+  transition: all 0.08s ease;
+  user-select: none;
+}
+.mc-btn:hover {
+  background: #808080;
+  border-top-color: #cccccc;
+  border-left-color: #cccccc;
+}
+.mc-btn:active {
+  transform: translateY(2px);
+  border-top: 4px solid #2b2b2b;
+  border-left: 4px solid #2b2b2b;
+  border-right: 2px solid #aaaaaa;
+  border-bottom: 2px solid #aaaaaa;
+}
+
+.mc-btn-emerald {
+  background: #16a34a;
+  border-top: 3px solid #4ade80;
+  border-left: 3px solid #4ade80;
+  border-right: 3px solid #052e16;
+  border-bottom: 5px solid #052e16;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 2px 2px 0px #052e16;
+  transition: all 0.08s ease;
+}
+.mc-btn-emerald:hover {
+  background: #22c55e;
+  border-top-color: #86efac;
+  border-left-color: #86efac;
+}
+.mc-btn-emerald:active {
+  transform: translateY(2px);
+  border-top: 4px solid #052e16;
+  border-left: 4px solid #052e16;
+  border-right: 2px solid #4ade80;
+  border-bottom: 2px solid #4ade80;
+}
+
+.mc-btn-diamond {
+  background: #0284c7;
+  border-top: 3px solid #38bdf8;
+  border-left: 3px solid #38bdf8;
+  border-right: 3px solid #082f49;
+  border-bottom: 5px solid #082f49;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 2px 2px 0px #082f49;
+  transition: all 0.08s ease;
+}
+.mc-btn-diamond:hover {
+  background: #0ea5e9;
+  border-top-color: #7dd3fc;
+  border-left-color: #7dd3fc;
+}
+.mc-btn-diamond:active {
+  transform: translateY(2px);
+  border-top: 4px solid #082f49;
+  border-left: 4px solid #082f49;
+  border-right: 2px solid #38bdf8;
+  border-bottom: 2px solid #38bdf8;
+}
+
+.mc-btn-gold {
+  background: #d97706;
+  border-top: 3px solid #fde047;
+  border-left: 3px solid #fde047;
+  border-right: 3px solid #451a03;
+  border-bottom: 5px solid #451a03;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 2px 2px 0px #451a03;
+  transition: all 0.08s ease;
+}
+.mc-btn-gold:hover {
+  background: #f59e0b;
+  border-top-color: #fef08a;
+  border-left-color: #fef08a;
+}
+.mc-btn-gold:active {
+  transform: translateY(2px);
+  border-top: 4px solid #451a03;
+  border-left: 4px solid #451a03;
+  border-right: 2px solid #fde047;
+  border-bottom: 2px solid #fde047;
+}
+
+.mc-btn-cupid {
+  background: #db2777;
+  border-top: 3px solid #f472b6;
+  border-left: 3px solid #f472b6;
+  border-right: 3px solid #500724;
+  border-bottom: 5px solid #500724;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 2px 2px 0px #500724;
+  transition: all 0.08s ease;
+}
+.mc-btn-cupid:hover {
+  background: #ec4899;
+  border-top-color: #fbcfe8;
+  border-left-color: #fbcfe8;
+}
+.mc-btn-cupid:active {
+  transform: translateY(2px);
+  border-top: 4px solid #500724;
+  border-left: 4px solid #500724;
+  border-right: 2px solid #f472b6;
+  border-bottom: 2px solid #f472b6;
+}
+
+.mc-btn-redstone {
+  background: #dc2626;
+  border-top: 3px solid #f87171;
+  border-left: 3px solid #f87171;
+  border-right: 3px solid #450a0a;
+  border-bottom: 5px solid #450a0a;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  text-shadow: 2px 2px 0px #450a0a;
+  transition: all 0.08s ease;
+}
+.mc-btn-redstone:hover {
+  background: #ef4444;
+}
+.mc-btn-redstone:active {
+  transform: translateY(2px);
+  border-top: 4px solid #450a0a;
+  border-left: 4px solid #450a0a;
+  border-right: 2px solid #f87171;
+  border-bottom: 2px solid #f87171;
+}
+
+/* Minecraft Inset Speech Bubble */
+.mc-bubble {
+  position: relative;
+  background: #1e1a1a;
+  border: 3px solid #5a5252;
+  box-shadow: inset 2px 2px 0px rgba(255,255,255,0.08), 0 4px 0px #0a0909;
 }
 
 .btn-toon-yellow {

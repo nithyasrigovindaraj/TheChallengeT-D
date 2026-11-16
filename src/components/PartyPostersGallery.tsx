@@ -20,8 +20,8 @@ interface PartyPostersGalleryProps {
 }
 
 export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
-  title = "🎉 CARTOON PARTY POSTERS: TRUTHS & WILD DARES!",
-  subtitle = "Hilarious party cards & crazy dares, updated daily for non-stop laughs!",
+  title = "⚔️ MINECRAFT PARTY POSTERS: TRUTHS & WILD DARES!",
+  subtitle = "Hilarious server cards & crazy dares, updated daily for non-stop laughs!",
   limit
 }) => {
   const [filter, setFilter] = useState<'all' | 'truth' | 'dare'>('all');
@@ -49,93 +49,83 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
     switch (theme) {
       case 'pink':
         return {
-          glow: 'shadow-[0_8px_32px_rgba(255,0,128,0.25)] hover:shadow-[0_12px_45px_rgba(255,0,128,0.45)]',
-          border: 'border-pink-500/35 hover:border-pink-400',
-          badgeBg: 'bg-pink-500/20 text-pink-300 border-pink-500/40',
-          accentGradient: 'from-pink-500/10 via-purple-900/15 to-transparent',
+          border: 'border-pink-500/50',
+          badgeBg: 'bg-pink-500 text-white',
           tagText: 'text-pink-400'
         };
       case 'cyan':
         return {
-          glow: 'shadow-[0_8px_32px_rgba(0,245,212,0.25)] hover:shadow-[0_12px_45px_rgba(0,245,212,0.45)]',
-          border: 'border-cyan-500/35 hover:border-cyan-400',
-          badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
-          accentGradient: 'from-cyan-500/10 via-blue-900/15 to-transparent',
+          border: 'border-cyan-500/50',
+          badgeBg: 'bg-cyan-500 text-black',
           tagText: 'text-cyan-400'
         };
       case 'amber':
         return {
-          glow: 'shadow-[0_8px_32px_rgba(245,158,11,0.25)] hover:shadow-[0_12px_45px_rgba(245,158,11,0.45)]',
-          border: 'border-amber-500/35 hover:border-amber-400',
-          badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-          accentGradient: 'from-amber-500/10 via-orange-900/15 to-transparent',
+          border: 'border-amber-500/50',
+          badgeBg: 'bg-amber-500 text-black',
           tagText: 'text-amber-400'
         };
       case 'emerald':
         return {
-          glow: 'shadow-[0_8px_32px_rgba(16,185,129,0.25)] hover:shadow-[0_12px_45px_rgba(16,185,129,0.45)]',
-          border: 'border-emerald-500/35 hover:border-emerald-400',
-          badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-          accentGradient: 'from-emerald-500/10 via-teal-900/15 to-transparent',
+          border: 'border-emerald-500/50',
+          badgeBg: 'bg-emerald-500 text-black',
           tagText: 'text-emerald-400'
         };
       case 'purple':
       default:
         return {
-          glow: 'shadow-[0_8px_32px_rgba(168,85,247,0.25)] hover:shadow-[0_12px_45px_rgba(168,85,247,0.45)]',
-          border: 'border-purple-500/35 hover:border-purple-400',
-          badgeBg: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-          accentGradient: 'from-purple-500/10 via-violet-900/15 to-transparent',
+          border: 'border-purple-500/50',
+          badgeBg: 'bg-purple-500 text-white',
           tagText: 'text-purple-400'
         };
     }
   };
 
   return (
-    <section className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <section className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-pixel">
       {/* Section Header */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8 text-center md:text-left">
         <div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs font-semibold tracking-wider text-cyan-300 mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-black/60 border border-[#444] text-[10px] font-mc tracking-wider text-emerald-400 mb-2">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>FEATURED PARTY POSTERS</span>
+            <span>DAILY SERVER POSTERS</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-['Luckiest_Guy',cursive] text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 drop-shadow-[0_2px_0_#78350f] tracking-wide">
+          <h2 className="text-xl sm:text-2xl font-mc text-yellow-300 mc-text-shadow">
             {title}
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-300/80 max-w-xl">
+          <p className="mt-1 text-xs text-slate-300 max-w-xl font-pixel">
             {subtitle}
           </p>
         </div>
 
         {/* Filter Controls & Shuffle */}
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <div className="flex items-center bg-white/[0.04] p-1 rounded-full border border-white/[0.08] backdrop-blur-xl">
+          <div className="flex items-center gap-1.5 p-1 bg-black/60 border border-[#444]">
             <button
               onClick={() => {
                 sound.playClick();
                 setFilter('all');
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+              className={`px-3 py-1 text-[11px] font-mc transition-all ${
                 filter === 'all'
-                  ? 'bg-white/[0.14] text-white shadow-sm border border-white/20'
+                  ? 'bg-[#2ecc71] text-black'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              All Posters
+              All
             </button>
             <button
               onClick={() => {
                 sound.playClick();
                 setFilter('truth');
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 transition-all ${
+              className={`px-3 py-1 text-[11px] font-mc flex items-center gap-1 transition-all ${
                 filter === 'truth'
-                  ? 'bg-purple-600/30 text-purple-200 shadow-sm border border-purple-500/40'
+                  ? 'bg-amber-400 text-black'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Flame className="w-3 h-3 text-pink-400" />
+              <Flame className="w-3 h-3 text-red-500" />
               <span>Truths</span>
             </button>
             <button
@@ -143,20 +133,20 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
                 sound.playClick();
                 setFilter('dare');
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 transition-all ${
+              className={`px-3 py-1 text-[11px] font-mc flex items-center gap-1 transition-all ${
                 filter === 'dare'
-                  ? 'bg-cyan-600/30 text-cyan-200 shadow-sm border border-cyan-500/40'
+                  ? 'bg-rose-600 text-white'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               <Smile className="w-3 h-3 text-cyan-400" />
-              <span>Funny Dares</span>
+              <span>Dares</span>
             </button>
           </div>
 
           <button
             onClick={handleShuffle}
-            className="px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 active:scale-95 transition-all"
+            className="mc-btn px-3 py-1.5 text-[11px] font-mc flex items-center gap-1.5"
             title="Shuffle posters"
           >
             <Shuffle className="w-3.5 h-3.5 text-cyan-300" />
@@ -174,71 +164,67 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
           return (
             <div
               key={poster.id}
-              className={`relative group rounded-3xl p-6 backdrop-blur-2xl bg-[#12092B]/80 border ${styles.border} ${styles.glow} flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${poster.tilt}`}
+              className={`mc-panel-dark p-5 border-2 ${styles.border} flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 relative`}
             >
               {/* Decorative Corner Hologram Tape */}
-              <div className="absolute -top-2.5 left-6 px-3 py-0.5 rounded-full bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-[9px] font-mono text-amber-300 uppercase tracking-wider pointer-events-none shadow-sm flex items-center gap-1">
-                <span>🏛️</span>
-                <span>{poster.dailyDate || `POSTER #${poster.id.replace('post-', '')}`}</span>
+              <div className="absolute -top-2.5 left-4 px-2.5 py-0.5 bg-black border border-yellow-400/50 text-[9px] font-mc text-yellow-300 uppercase tracking-wider">
+                <span>{poster.dailyDate || `ITEM #${poster.id.replace('post-', '')}`}</span>
               </div>
 
-              {/* Background Ambient Glow */}
-              <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${styles.accentGradient} pointer-events-none`} />
-
               {/* Top Header with Badge & Rating */}
-              <div className="relative z-10">
+              <div className="relative z-10 pt-2">
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider border ${styles.badgeBg}`}>
+                  <span className={`px-2 py-0.5 text-[9px] font-mc uppercase border border-black ${styles.badgeBg}`}>
                     {poster.badge}
                   </span>
-                  <span className="text-[10px] text-amber-300 font-mono font-semibold flex items-center gap-1">
-                    <Zap className="w-3 h-3 text-amber-400 fill-amber-400" />
+                  <span className="text-[10px] text-emerald-400 font-mc flex items-center gap-1">
+                    <Zap className="w-3 h-3 text-yellow-400" />
                     +{poster.xpBonus} XP
                   </span>
                 </div>
 
-                <div className="text-[11px] font-mono text-slate-400 mb-1">
+                <div className="text-[10px] font-pixel text-slate-400 mb-1">
                   {poster.category} • <span className="font-semibold text-slate-200">{poster.difficulty}</span>
                 </div>
 
-                <h3 className="text-base font-bold font-['Orbitron'] text-white group-hover:text-cyan-200 transition-colors">
+                <h3 className="text-xs font-mc text-yellow-300 mc-text-shadow">
                   {poster.title}
                 </h3>
 
                 {/* Poster Challenge Content */}
-                <p className="mt-3 text-xs sm:text-[13px] text-slate-200 font-normal leading-relaxed min-h-[72px]">
+                <p className="mt-2 text-xs text-slate-200 font-pixel leading-relaxed min-h-[60px]">
                   "{poster.content}"
                 </p>
               </div>
 
               {/* Poster Bottom Card & Verification Details */}
-              <div className="relative z-10 mt-5 pt-3 border-t border-white/[0.08] space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono">
+              <div className="relative z-10 mt-4 pt-3 border-t border-[#444] space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-pixel">
                   <span className="text-slate-400">Squad Reaction:</span>
-                  <span className={`${styles.tagText} font-semibold`}>
+                  <span className={`${styles.tagText} font-bold`}>
                     {poster.squadRating}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-xl bg-black/40 border border-white/[0.06] text-[10px] text-slate-300 font-mono flex items-start gap-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                <div className="p-2 bg-black/60 border border-[#333] text-[10px] text-slate-300 font-pixel flex items-start gap-1.5">
+                  <ShieldAlert className="w-3.5 h-3.5 text-yellow-400 shrink-0 mt-0.5" />
                   <span className="leading-tight">{poster.penaltyOrProof}</span>
                 </div>
 
                 {/* Copy / Test Action */}
                 <button
                   onClick={() => handleCopyCard(poster)}
-                  className="w-full mt-2 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                  className="mc-btn w-full mt-2 py-2 text-[10px] font-mc flex items-center justify-center gap-1.5"
                 >
                   {isCopied ? (
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-300">Copied to Clipboard!</span>
+                      <span className="text-emerald-300">Copied!</span>
                     </>
                   ) : (
                     <>
                       <Volume2 className="w-3.5 h-3.5 text-cyan-300" />
-                      <span>Copy & Challenge Squad</span>
+                      <span>Copy Challenge</span>
                     </>
                   )}
                 </button>
