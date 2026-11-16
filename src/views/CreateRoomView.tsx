@@ -101,91 +101,91 @@ export const CreateRoomView: React.FC = () => {
   const levelInfo = getLevelData(selectedLevel);
 
   return (
-    <div className="relative z-10 w-full max-w-3xl mx-auto px-4 py-8 animate-fadeIn">
-      <div className="p-6 sm:p-8 rounded-[32px] bg-[#160d2e]/80 backdrop-blur-xl border-4 border-amber-400 shadow-[0_12px_0_#92400e,0_20px_40px_rgba(0,0,0,0.6)] space-y-6">
+    <div className="relative z-10 w-full max-w-3xl mx-auto px-2.5 sm:px-6 py-4 sm:py-8 font-pixel select-none animate-fadeIn">
+      <div className="mc-panel p-4 sm:p-7 space-y-6">
         
-        {/* Cartoon Header */}
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider mb-2 shadow-[0_2px_0_#92400e]">
-            <span>🎮</span>
-            <span>PARTY HOST CONSOLE</span>
+        {/* Minecraft Header */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#222] border border-[#444] text-[10px] font-mc text-emerald-400 uppercase tracking-wider mb-1">
+            <Swords className="w-3.5 h-3.5 text-emerald-400" />
+            <span>SERVER HOST CONSOLE</span>
           </div>
-          <h1 className="font-['Luckiest_Guy',cursive] text-3xl sm:text-4xl text-white tracking-wide">
-            CREATE A PARTY ROOM!
+          <h1 className="font-mc text-xl sm:text-3xl text-yellow-300 mc-text-shadow tracking-wide">
+            CRAFT A PARTY SERVER
           </h1>
-          <p className="text-xs text-amber-200 max-w-md mx-auto font-bold">
-            Pick a room name, choose your game mode, and invite your squad to play! 🎉
+          <p className="text-xs text-slate-300 max-w-md mx-auto font-pixel">
+            Configure your world settings, pick a game mode, and invite your squad! ⚔️
           </p>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs text-center">
+          <div className="p-3 bg-red-950/80 border-2 border-red-500 text-red-200 text-xs font-pixel text-center">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           
-          {/* Dual Inputs: Admin Name & Room Name (Per User Instruction #5) */}
+          {/* Dual Inputs: Host Name & Room Name */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* 1. Admin's Name */}
+            {/* 1. Host's Name */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Your Name (Admin / Host)</span>
+              <label className="block text-[11px] font-mc text-yellow-300 mb-1.5 flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Host Nickname</span>
               </label>
               <input
                 type="text"
                 required
                 value={adminName}
                 onChange={(e) => setAdminName(e.target.value)}
-                placeholder="Enter your name (e.g. Alex, Sam)..."
-                className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 transition-colors"
+                placeholder="Enter host nickname..."
+                className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
               />
             </div>
 
             {/* 2. Room Name */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Home className="w-3.5 h-3.5 text-purple-400" />
-                <span>Room Name</span>
+              <label className="block text-[11px] font-mc text-yellow-300 mb-1.5 flex items-center gap-1.5">
+                <Home className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Server Room Name</span>
               </label>
               <input
                 type="text"
                 required
                 value={roomName}
                 onChange={(e) => setRoomName(e.target.value)}
-                placeholder="Enter room name (e.g. Friday Squad, Truth Vault)..."
-                className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-purple-400 transition-colors"
+                placeholder="e.g. Squad Nether Hub, Truth Vault..."
+                className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
               />
             </div>
           </div>
 
-          {/* LEVEL SELECTOR (5 distinct questions per level) */}
-          <div className="p-5 rounded-2xl backdrop-blur-xl bg-white/[0.03] border border-white/10 space-y-3">
+          {/* LEVEL SELECTOR */}
+          <div className="mc-panel-dark p-4 space-y-3 border border-[#444]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Layers className="w-5 h-5 text-cyan-400" />
+                <Layers className="w-4 h-4 text-emerald-400" />
                 <div>
-                  <span className="block text-xs font-bold text-white tracking-wide">
-                    SELECT LEVEL TO CONQUER
+                  <span className="block text-xs font-mc text-yellow-300">
+                    TARGET BIOME LEVEL
                   </span>
-                  <span className="text-[11px] text-purple-300 font-mono">
-                    Each level delivers <strong>5 distinct questions</strong> (Truth or Dare per round).
+                  <span className="text-[10px] text-slate-300 font-pixel">
+                    Each level delivers <strong>5 distinct questions</strong> per match.
                   </span>
                 </div>
               </div>
 
-              <div className="px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono font-bold text-xs">
+              <div className="px-2.5 py-1 bg-[#1e1a1a] border border-[#555] text-[#55FF55] font-mc text-xs">
                 LEVEL {selectedLevel}
               </div>
             </div>
 
             {/* Slider & Quick Labels */}
             <div className="space-y-2">
-              <div className="flex justify-between text-[11px] text-slate-400 font-mono">
+              <div className="flex justify-between text-[10px] text-slate-400 font-pixel">
                 <span>{levelInfo.name}</span>
-                <span>Zone {levelInfo.zoneId}: {levelInfo.zoneName} ({levelInfo.difficulty})</span>
+                <span>Biome {levelInfo.zoneId}: {levelInfo.zoneName} ({levelInfo.difficulty})</span>
               </div>
               <input
                 type="range"
@@ -196,31 +196,30 @@ export const CreateRoomView: React.FC = () => {
                   sound.playClick();
                   setSelectedLevel(parseInt(e.target.value));
                 }}
-                className="w-full accent-amber-400 cursor-pointer h-2 bg-slate-800 rounded-lg"
+                className="w-full accent-emerald-500 cursor-pointer h-2 bg-[#111]"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+              <div className="flex justify-between text-[9px] text-slate-500 font-mc">
                 <span>Lvl 1</span>
                 <span>Lvl 50</span>
-                <span>Lvl 100 (Final Boss)</span>
-                <span className="text-amber-400 font-bold">Lvl 101–150 (Ascension)</span>
+                <span>Lvl 100</span>
+                <span className="text-yellow-400">Lvl 150</span>
               </div>
             </div>
           </div>
 
           {/* Mode Selector */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-2">
+            <label className="block text-[11px] font-mc text-yellow-300 mb-2">
               Select Game Mode
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {[
-                { id: 'classic', name: 'Classic Party', icon: <Flame className="w-4 h-4 text-amber-400" /> },
-                { id: 'couple', name: 'Cuppid Mode 💘', icon: <Heart className="w-4 h-4 text-pink-400 fill-pink-500" /> },
-                { id: 'squad', name: 'Squad Chaos', icon: <Users className="w-4 h-4 text-cyan-400" /> },
-                { id: '1v1', name: '1 vs 1 Duel', icon: <Swords className="w-4 h-4 text-purple-400" /> },
-                { id: 'mystery', name: 'Mystery Box', icon: <Dice5 className="w-4 h-4 text-fuchsia-400" /> },
-                { id: 'quick', name: 'Quick Play', icon: <Timer className="w-4 h-4 text-emerald-400" /> },
-                { id: 'draw_guess', name: 'Draw & Guess (Skribbl)', icon: <Palette className="w-4 h-4 text-cyan-300" /> },
+                { id: 'classic', name: 'Classic Party', icon: <Flame className="w-3.5 h-3.5 text-amber-400" /> },
+                { id: 'couple', name: 'Cuppid Mode 💘', icon: <Heart className="w-3.5 h-3.5 text-pink-400 fill-pink-500" /> },
+                { id: 'squad', name: 'Squad Chaos', icon: <Users className="w-3.5 h-3.5 text-cyan-400" /> },
+                { id: '1v1', name: '1 vs 1 Duel', icon: <Swords className="w-3.5 h-3.5 text-purple-400" /> },
+                { id: 'mystery', name: 'Mystery Box', icon: <Dice5 className="w-3.5 h-3.5 text-fuchsia-400" /> },
+                { id: 'draw_guess', name: 'Draw & Guess', icon: <Palette className="w-3.5 h-3.5 text-cyan-300" /> },
               ].map((m) => {
                 const isSelected = selectedMode === m.id;
                 return (
@@ -228,14 +227,14 @@ export const CreateRoomView: React.FC = () => {
                     key={m.id}
                     type="button"
                     onClick={() => handleModeChange(m.id as GameMode)}
-                    className={`p-3 rounded-2xl border text-left flex items-center gap-2.5 transition-all ${
+                    className={`p-2.5 text-left flex items-center gap-2 transition-all ${
                       isSelected
-                        ? 'border-cyan-400/50 bg-cyan-400/10 text-white shadow-[0_0_15px_rgba(0,245,212,0.25)]'
-                        : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'
+                        ? 'mc-panel bg-[#2a221b] border-2 border-yellow-400 text-yellow-300'
+                        : 'mc-panel-dark text-slate-300 hover:text-white'
                     }`}
                   >
                     {m.icon}
-                    <span className="text-xs font-bold font-['Plus_Jakarta_Sans']">{m.name}</span>
+                    <span className="text-[11px] font-pixel truncate">{m.name}</span>
                   </button>
                 );
               })}
@@ -244,12 +243,12 @@ export const CreateRoomView: React.FC = () => {
 
           {/* Max Players & Turn Duration */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div className="mc-panel-dark p-3.5 border border-[#444]">
               <div className="flex justify-between items-center mb-1 text-xs">
-                <span className="text-slate-300 flex items-center gap-1.5 font-medium">
-                  <Users className="w-3.5 h-3.5 text-cyan-400" /> Max Players
+                <span className="text-slate-300 flex items-center gap-1.5 font-pixel text-[11px]">
+                  <Users className="w-3.5 h-3.5 text-cyan-400" /> Max Players (Multiplayer)
                 </span>
-                <span className="font-mono text-cyan-400 font-bold">{maxPlayers} Players</span>
+                <span className="font-mc text-xs text-[#55FF55]">{maxPlayers} Players</span>
               </div>
               <input
                 type="range"
@@ -258,16 +257,16 @@ export const CreateRoomView: React.FC = () => {
                 value={maxPlayers}
                 disabled={selectedMode === '1v1'}
                 onChange={(e) => setMaxPlayers(parseInt(e.target.value))}
-                className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg mt-2"
+                className="w-full accent-cyan-400 cursor-pointer h-2 bg-[#111] mt-2"
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div className="mc-panel-dark p-3.5 border border-[#444]">
               <div className="flex justify-between items-center mb-1 text-xs">
-                <span className="text-slate-300 flex items-center gap-1.5 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-purple-400" /> Turn Duration
+                <span className="text-slate-300 flex items-center gap-1.5 font-pixel text-[11px]">
+                  <Clock className="w-3.5 h-3.5 text-yellow-400" /> Turn Duration
                 </span>
-                <span className="font-mono text-purple-300 font-bold">{turnDuration}s</span>
+                <span className="font-mc text-xs text-yellow-300">{turnDuration}s</span>
               </div>
               <input
                 type="range"
@@ -276,17 +275,17 @@ export const CreateRoomView: React.FC = () => {
                 step={15}
                 value={turnDuration}
                 onChange={(e) => setTurnDuration(parseInt(e.target.value))}
-                className="w-full accent-purple-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg mt-2"
+                className="w-full accent-yellow-400 cursor-pointer h-2 bg-[#111] mt-2"
               />
             </div>
           </div>
 
           {/* Categories Filter */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-2">
+            <label className="block text-[11px] font-mc text-yellow-300 mb-2">
               Deck Categories Included
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {allCategories.map((cat) => {
                 const isSelected = selectedCategories.includes(cat);
                 return (
@@ -294,13 +293,13 @@ export const CreateRoomView: React.FC = () => {
                     key={cat}
                     type="button"
                     onClick={() => handleToggleCategory(cat)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all ${
+                    className={`px-2.5 py-1 text-[10px] font-pixel flex items-center gap-1 transition-all ${
                       isSelected
-                        ? 'bg-purple-600/30 border border-purple-400/50 text-white shadow-sm'
-                        : 'bg-white/[0.03] border border-white/10 text-slate-400 hover:text-white'
+                        ? 'bg-[#2ecc71] text-black font-bold'
+                        : 'mc-panel-dark text-slate-400 hover:text-white'
                     }`}
                   >
-                    {isSelected && <Check className="w-3 h-3 text-cyan-300" />}
+                    {isSelected && <Check className="w-3 h-3 text-black" />}
                     <span>{cat}</span>
                   </button>
                 );
@@ -308,13 +307,13 @@ export const CreateRoomView: React.FC = () => {
             </div>
           </div>
 
-          {/* Submit Button (Juicy 3D Cartoon) */}
+          {/* Submit Button */}
           <button
             type="submit"
-            className="btn-toon-yellow w-full py-4 text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-95 transition-all mt-4"
+            className="mc-btn-emerald w-full py-4 text-xs font-mc tracking-wider uppercase flex items-center justify-center gap-2 mt-4"
           >
-            <span>CREATE PARTY ROOM & GET CODE! 🚀</span>
-            <ArrowRight className="w-5 h-5 stroke-[4]" />
+            <span>CRAFT SERVER & GET ROOM CODE ➔</span>
+            <ArrowRight className="w-4 h-4 stroke-[3]" />
           </button>
         </form>
       </div>
