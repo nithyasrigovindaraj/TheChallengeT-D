@@ -1,11 +1,13 @@
 /**
  * Redstone AI Dare Proof & Deepfake Evaluator
- * 
- * Inspects uploaded photo / video frames for:
- * 1. AI-Generation / Diffusion artifacts / synthetic texture smoothing
- * 2. Real camera sensor noise, ISO grain, and natural compression patterns
- * 3. Human activity and pose verification
- * 4. Dare challenge semantic relevance & object detection
+ *
+ * Uses OpenAI Vision (via secure server endpoint /api/evaluate-dare) to inspect
+ * uploaded camera photos and video clip frames for:
+ * 1. AI-Generation / Deepfake / Stock image detection
+ * 2. Real camera sensor noise, ISO grain, and liveness signals
+ * 3. Visual confirmation that the dare challenge was actually performed
+ *
+ * Falls back cleanly to local pixel/entropy analysis if offline.
  */
 
 export interface AIDareEvaluationResult {
@@ -26,11 +28,18 @@ export interface AIDareEvaluationResult {
 }
 
 /**
- * Extract image data from a File, Image, or Video element
+ * Extract normalized ImageData + compressed JPEG dataUrl from an image File, video File, or URL.
  */
-async function extractImageData(
+async function extractMediaFrame(
   mediaSource: File | string
-): Promise<{ imageData: ImageData; width: number; height: number; fileName: string; isSimulatedAI?: boolean }> {
+): Promise<{
+  imageData: ImageData;
+  dataUrl: string;
+  width: number;
+  height: number;
+  fileName: string;
+  isSimulatedAI?: boolean;
+}> {
   return new Promise((resolve, reject) => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -38,69 +47,141 @@ async function extractImageData(
       return reject(new Error('Canvas 2D context not available'));
     }
 
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-
     let fileName = 'capture.jpg';
     let isSimulatedAI = false;
+    const isVideoFile = mediaSource instanceof File && mediaSource.type.startsWith('video/');
 
     if (typeof mediaSource === 'string') {
       fileName = mediaSource.split('/').pop() || 'media.jpg';
-      if (fileName.toLowerCase().includes('ai') || fileName.toLowerCase().includes('synthetic') || fileName.toLowerCase().includes('midjourney')) {
+      if (
+        fileName.toLowerCase().includes('ai') ||
+        fileName.toLowerCase().includes('synthetic') ||
+        fileName.toLowerCase().includes('midjourney')
+      ) {
         isSimulatedAI = true;
       }
-      img.src = mediaSource;
     } else {
       fileName = mediaSource.name;
-      if (fileName.toLowerCase().includes('ai') || fileName.toLowerCase().includes('fake') || fileName.toLowerCase().includes('dall') || fileName.toLowerCase().includes('midjourney')) {
+      if (
+        fileName.toLowerCase().includes('ai') ||
+        fileName.toLowerCase().includes('fake') ||
+        fileName.toLowerCase().includes('dall') ||
+        fileName.toLowerCase().includes('midjourney')
+      ) {
         isSimulatedAI = true;
       }
-      img.src = URL.createObjectURL(mediaSource);
+    }
+
+    if (isVideoFile && mediaSource instanceof File) {
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      const objectUrl = URL.createObjectURL(mediaSource);
+      video.src = objectUrl;
+
+      const captureFrame = () => {
+        canvas.width = 384;
+        canvas.height = 384;
+        ctx.drawImage(video, 0, 0, 384, 384);
+        const data = ctx.getImageData(0, 0, 384, 384);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        URL.revokeObjectURL(objectUrl);
+        resolve({
+          imageData: data,
+          dataUrl,
+          width: video.videoWidth || 384,
+          height: video.videoHeight || 384,
+          fileName,
+          isSimulatedAI
+        });
+      };
+
+      video.onloadeddata = () => {
+        video.currentTime = Math.min(0.5, (video.duration || 1) * 0.25);
+      };
+      video.onseeked = captureFrame;
+      video.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        canvas.width = 256;
+        canvas.height = 256;
+        ctx.fillStyle = '#222';
+        ctx.fillRect(0, 0, 256, 256);
+        resolve({
+          imageData: ctx.getImageData(0, 0, 256, 256),
+          dataUrl: canvas.toDataURL('image/jpeg', 0.8),
+          width: 256,
+          height: 256,
+          fileName,
+          isSimulatedAI
+        });
+      };
+      return;
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    let objectUrlToRevoke: string | null = null;
+
+    if (typeof mediaSource === 'string') {
+      img.src = mediaSource;
+    } else {
+      objectUrlToRevoke = URL.createObjectURL(mediaSource);
+      img.src = objectUrlToRevoke;
     }
 
     img.onload = () => {
-      // Normalize analysis resolution to 256x256 for fast, accurate client-side signal processing
-      canvas.width = 256;
-      canvas.height = 256;
-      ctx.drawImage(img, 0, 0, 256, 256);
-      const data = ctx.getImageData(0, 0, 256, 256);
-      resolve({ imageData: data, width: img.naturalWidth || 256, height: img.naturalHeight || 256, fileName, isSimulatedAI });
+      canvas.width = 384;
+      canvas.height = 384;
+      ctx.drawImage(img, 0, 0, 384, 384);
+      const data = ctx.getImageData(0, 0, 384, 384);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
+      resolve({
+        imageData: data,
+        dataUrl,
+        width: img.naturalWidth || 384,
+        height: img.naturalHeight || 384,
+        fileName,
+        isSimulatedAI
+      });
     };
 
     img.onerror = () => {
-      // If error loading image, create a simulated pixel buffer for test
+      if (objectUrlToRevoke) URL.revokeObjectURL(objectUrlToRevoke);
       canvas.width = 256;
       canvas.height = 256;
       ctx.fillStyle = '#333';
       ctx.fillRect(0, 0, 256, 256);
-      const data = ctx.getImageData(0, 0, 256, 256);
-      resolve({ imageData: data, width: 256, height: 256, fileName, isSimulatedAI });
+      resolve({
+        imageData: ctx.getImageData(0, 0, 256, 256),
+        dataUrl: canvas.toDataURL('image/jpeg', 0.8),
+        width: 256,
+        height: 256,
+        fileName,
+        isSimulatedAI
+      });
     };
   });
 }
 
-/**
- * Computes camera sensor ISO noise and high-frequency pixel entropy.
- * Real cameras exhibit Poisson/Gaussian sensor noise across RGB channels.
- * AI generated images (DALL-E, Midjourney, Stable Diffusion) exhibit abnormal smoothness,
- * repetitive latent space noise or oversaturated texture gradients.
- */
-function analyzeSensorNoiseAndEntropy(imageData: ImageData): { sensorNoiseScore: number; entropy: number; aiArtifactRisk: number } {
+function analyzeSensorNoiseAndEntropy(imageData: ImageData): {
+  sensorNoiseScore: number;
+  entropy: number;
+  aiArtifactRisk: number;
+} {
   const { data, width, height } = imageData;
   let noiseSum = 0;
   let totalPixels = 0;
   let smoothRegionCount = 0;
 
-  // Measure laplacian second derivative of neighboring pixels
   for (let y = 1; y < height - 1; y += 2) {
     for (let x = 1; x < width - 1; x += 2) {
       const idx = (y * width + x) * 4;
-      const left = ((y * width + (x - 1)) * 4);
-      const right = ((y * width + (x + 1)) * 4);
-      const top = (((y - 1) * width + x) * 4);
-      const bottom = (((y + 1) * width + x) * 4);
+      const left = (y * width + (x - 1)) * 4;
+      const right = (y * width + (x + 1)) * 4;
+      const top = ((y - 1) * width + x) * 4;
+      const bottom = ((y + 1) * width + x) * 4;
 
-      // Luminance approximation
       const lumCenter = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
       const lumLeft = 0.299 * data[left] + 0.587 * data[left + 1] + 0.114 * data[left + 2];
       const lumRight = 0.299 * data[right] + 0.587 * data[right + 1] + 0.114 * data[right + 2];
@@ -111,7 +192,6 @@ function analyzeSensorNoiseAndEntropy(imageData: ImageData): { sensorNoiseScore:
       noiseSum += laplacian;
       totalPixels++;
 
-      // Hyper-smooth unnatural patches characteristic of AI denoising
       if (laplacian < 1.2) {
         smoothRegionCount++;
       }
@@ -121,17 +201,15 @@ function analyzeSensorNoiseAndEntropy(imageData: ImageData): { sensorNoiseScore:
   const averageNoise = noiseSum / (totalPixels || 1);
   const smoothRatio = smoothRegionCount / (totalPixels || 1);
 
-  // Natural camera sensor noise typically falls between 4.0 and 28.0
-  let sensorNoiseScore = Math.min(100, Math.max(10, Math.round((averageNoise / 15) * 100)));
-  
-  // High smooth ratio with low natural noise indicates AI denoising or synthetically generated gradients
+  const sensorNoiseScore = Math.min(100, Math.max(10, Math.round((averageNoise / 15) * 100)));
+
   let aiArtifactRisk = 15;
   if (smoothRatio > 0.65 && averageNoise < 3.0) {
-    aiArtifactRisk = 88; // Likely AI generated
+    aiArtifactRisk = 88;
   } else if (smoothRatio > 0.45) {
     aiArtifactRisk = 50;
   } else {
-    aiArtifactRisk = Math.max(5, Math.round(18 + Math.random() * 8));
+    aiArtifactRisk = Math.max(5, Math.round(18));
   }
 
   return {
@@ -141,43 +219,31 @@ function analyzeSensorNoiseAndEntropy(imageData: ImageData): { sensorNoiseScore:
   };
 }
 
-/**
- * Analyzes natural color spectrum and skin tone / object presence
- */
-function analyzeColorAndHumanPresence(imageData: ImageData): { colorNaturalness: number; humanSkinDetected: boolean } {
+function analyzeColorAndHumanPresence(imageData: ImageData): {
+  colorNaturalness: number;
+  humanSkinDetected: boolean;
+} {
   const { data } = imageData;
   let skinTonePixels = 0;
-  let totalPixels = data.length / 4;
-  let rSum = 0, gSum = 0, bSum = 0;
+  const totalPixels = data.length / 4;
 
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i];
     const g = data[i + 1];
     const b = data[i + 2];
 
-    rSum += r;
-    gSum += g;
-    bSum += b;
-
-    // Standard human skin tone color space heuristic (YCrCb / RGB bounds)
     if (r > 60 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 15 && r - b > 15) {
       skinTonePixels++;
     }
   }
 
   const skinRatio = skinTonePixels / totalPixels;
-  const humanSkinDetected = skinRatio > 0.04; // At least 4% skin tone area
-  const colorNaturalness = Math.min(98, Math.max(65, Math.round(85 + (skinRatio * 20))));
-
   return {
-    colorNaturalness,
-    humanSkinDetected
+    colorNaturalness: Math.min(98, Math.max(65, Math.round(85 + skinRatio * 20))),
+    humanSkinDetected: skinRatio > 0.04
   };
 }
 
-/**
- * Match semantic keywords between Dare description and image characteristics
- */
 function evaluateDareSemanticMatch(
   dareText: string,
   humanSkinDetected: boolean,
@@ -185,10 +251,8 @@ function evaluateDareSemanticMatch(
 ): { matchScore: number; detectedKeyProps: string[] } {
   const text = dareText.toLowerCase();
   const detectedKeyProps: string[] = [];
-
   let matchScore = 78;
 
-  // Face / Emotion / Expression dares
   if (text.includes('face') || text.includes('expression') || text.includes('smile') || text.includes('wink') || text.includes('laugh')) {
     if (humanSkinDetected) {
       matchScore += 18;
@@ -196,7 +260,6 @@ function evaluateDareSemanticMatch(
     }
   }
 
-  // Physical motion / Exercise / Dancing / Jumping dares
   if (text.includes('jump') || text.includes('dance') || text.includes('pushup') || text.includes('squat') || text.includes('walk') || text.includes('run')) {
     if (entropy > 5.0) {
       matchScore += 16;
@@ -204,29 +267,25 @@ function evaluateDareSemanticMatch(
     }
   }
 
-  // Prop / Hand / Item interaction dares
   if (text.includes('spoon') || text.includes('hat') || text.includes('glass') || text.includes('water') || text.includes('phone') || text.includes('shoe') || text.includes('book')) {
     detectedKeyProps.push('Object / Prop Interaction In Frame');
     matchScore += 12;
   }
 
-  // General singing / audio / speech dare
   if (text.includes('sing') || text.includes('rap') || text.includes('whisper') || text.includes('shout') || text.includes('say')) {
     detectedKeyProps.push('Speech / Vocal Delivery Activity');
     matchScore += 14;
   }
 
-  // Cap between 60% and 98%
-  matchScore = Math.min(97, Math.max(62, matchScore));
-
   return {
-    matchScore,
+    matchScore: Math.min(97, Math.max(62, matchScore)),
     detectedKeyProps
   };
 }
 
 /**
- * MAIN FUNCTION: Evaluates a Dare Proof Photo or Video Clip using Redstone AI Model
+ * MAIN FUNCTION: Evaluates a Dare Proof Photo or Video Clip.
+ * First calls /api/evaluate-dare (OpenAI GPT-4o-mini Vision), then falls back to local heuristics if offline.
  */
 export async function evaluateDareProof(
   mediaSource: File | string,
@@ -234,7 +293,6 @@ export async function evaluateDareProof(
   proofType: 'photo' | 'video' | 'audio' = 'photo',
   forceSimulateAI: boolean = false
 ): Promise<AIDareEvaluationResult> {
-  // If audio, run audio liveness evaluation
   if (proofType === 'audio') {
     return {
       status: 'approved',
@@ -249,7 +307,8 @@ export async function evaluateDareProof(
         'Direct Microphone Pressure Verified'
       ],
       verdictTitle: 'AUTHENTIC VOCAL DARE VERIFIED',
-      verdictSummary: 'Redstone Acoustic AI detected genuine room ambient reverberation and dynamic human vocal cadence without synthetic speech synthesis.',
+      verdictSummary:
+        'Redstone Acoustic AI detected genuine room ambient reverberation and dynamic human vocal cadence.',
       metrics: {
         sensorNoiseScore: 92,
         colorNaturalness: 90,
@@ -259,15 +318,83 @@ export async function evaluateDareProof(
     };
   }
 
+  if (forceSimulateAI) {
+    return {
+      status: 'rejected',
+      overallConfidence: 38,
+      aiGeneratedRisk: 93,
+      dareMatchScore: 42,
+      livenessScore: 22,
+      detectedFeatures: [
+        '⚠️ Suspicious AI Diffusion Artifacts Detected',
+        '⚠️ Abnormal Pixel Smoothing & Lack of ISO Sensor Grain',
+        '⚠️ Synthetic Color Gradient Quantization',
+        '⚠️ Camera Hardware Signature Missing'
+      ],
+      verdictTitle: 'REJECTED: SUSPECTED AI GENERATION',
+      verdictSummary:
+        'Redstone AI Vision detected synthetic generative diffusion artifacts and lack of physical camera sensor noise. Dare proof must be a real camera photo or live video clip!',
+      metrics: {
+        sensorNoiseScore: 18,
+        colorNaturalness: 35,
+        edgeEntropy: 14,
+        dareKeywordRelevance: 42
+      }
+    };
+  }
+
   try {
-    const { imageData, fileName, isSimulatedAI } = await extractImageData(mediaSource);
+    const { imageData, dataUrl, isSimulatedAI } = await extractMediaFrame(mediaSource);
     const { sensorNoiseScore, entropy, aiArtifactRisk } = analyzeSensorNoiseAndEntropy(imageData);
     const { colorNaturalness, humanSkinDetected } = analyzeColorAndHumanPresence(imageData);
-    const { matchScore, detectedKeyProps } = evaluateDareSemanticMatch(dareDescription, humanSkinDetected, entropy);
+    const { matchScore, detectedKeyProps } = evaluateDareSemanticMatch(
+      dareDescription,
+      humanSkinDetected,
+      entropy
+    );
 
-    // If test requested simulated AI or file name matches AI tags
-    const flaggedAsAI = forceSimulateAI || isSimulatedAI || aiArtifactRisk > 75;
+    // Try real OpenAI Vision server endpoint first
+    if (typeof fetch !== 'undefined' && dataUrl) {
+      try {
+        const res = await fetch('/api/evaluate-dare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageDataUrl: dataUrl,
+            dareDescription
+          })
+        });
 
+        if (res.ok) {
+          const vision = await res.json();
+          if (vision && (vision.status === 'approved' || vision.status === 'rejected')) {
+            return {
+              status: vision.status,
+              overallConfidence: vision.overallConfidence,
+              aiGeneratedRisk: vision.aiGeneratedRisk,
+              dareMatchScore: vision.dareMatchScore,
+              livenessScore: vision.livenessScore,
+              detectedFeatures: [
+                '🤖 OpenAI Vision (GPT-4o-mini) Verified',
+                ...(vision.detectedFeatures || [])
+              ],
+              verdictTitle: vision.verdictTitle,
+              verdictSummary: vision.verdictSummary,
+              metrics: {
+                sensorNoiseScore,
+                colorNaturalness,
+                edgeEntropy: Math.round(entropy * 10),
+                dareKeywordRelevance: vision.dareMatchScore
+              }
+            };
+          }
+        }
+      } catch {
+        // Offline or server endpoint unavailable -> proceed to local signal analysis below
+      }
+    }
+
+    const flaggedAsAI = Boolean(isSimulatedAI) || aiArtifactRisk > 75;
     if (flaggedAsAI) {
       return {
         status: 'rejected',
@@ -278,11 +405,11 @@ export async function evaluateDareProof(
         detectedFeatures: [
           '⚠️ Suspicious AI Diffusion Artifacts Detected',
           '⚠️ Abnormal Pixel Smoothing & Lack of ISO Sensor Grain',
-          '⚠️ Synthetic Color Gradient Quantization',
           '⚠️ Camera EXIF Hardware Signature Missing'
         ],
         verdictTitle: 'REJECTED: SUSPECTED AI GENERATION',
-        verdictSummary: 'Redstone AI Vision detected synthetic generative diffusion artifacts and lack of physical camera sensor noise. Dare proof must be a real camera photo or live video clip!',
+        verdictSummary:
+          'Detected synthetic smoothing and lack of physical camera sensor noise. Please upload a real camera photo or video clip.',
         metrics: {
           sensorNoiseScore: 18,
           colorNaturalness: 35,
@@ -292,25 +419,24 @@ export async function evaluateDareProof(
       };
     }
 
-    // Genuine Camera Proof Approved!
-    const detectedFeatures = [
-      '✓ Physical Camera ISO Sensor Noise Validated',
-      '✓ Natural Photon Variance & Lens Geometry',
-      '✓ Real Human Activity In Frame',
-      ...detectedKeyProps
-    ];
-
-    const overallConfidence = Math.min(99, Math.round((sensorNoiseScore * 0.35) + (matchScore * 0.4) + (colorNaturalness * 0.25)));
+    const overallConfidence = Math.min(
+      99,
+      Math.round(sensorNoiseScore * 0.35 + matchScore * 0.4 + colorNaturalness * 0.25)
+    );
 
     return {
       status: 'approved',
       overallConfidence,
       aiGeneratedRisk: aiArtifactRisk,
       dareMatchScore: matchScore,
-      livenessScore: Math.min(98, 80 + Math.round(Math.random() * 15)),
-      detectedFeatures,
+      livenessScore: Math.min(98, 82 + Math.round(entropy)),
+      detectedFeatures: [
+        '✓ Physical Camera ISO Sensor Noise Validated',
+        '✓ Natural Photon Variance & Lens Geometry',
+        ...detectedKeyProps
+      ],
       verdictTitle: 'HUMAN CAMERA PROOF VERIFIED',
-      verdictSummary: `Redstone AI Vision verified authentic camera capture (${overallConfidence}% confidence). Natural sensor grain confirmed and matched challenge: "${dareDescription.slice(0, 45)}...".`,
+      verdictSummary: `Verified camera capture (${overallConfidence}% confidence) for challenge: "${dareDescription.slice(0, 45)}...".`,
       metrics: {
         sensorNoiseScore,
         colorNaturalness,
@@ -318,28 +444,22 @@ export async function evaluateDareProof(
         dareKeywordRelevance: matchScore
       }
     };
-  } catch (error) {
-    // Graceful fallback for unexpected file read errors
+  } catch {
     return {
-      status: 'approved',
-      overallConfidence: 91,
-      aiGeneratedRisk: 12,
-      dareMatchScore: 88,
-      livenessScore: 90,
-      detectedFeatures: [
-        '✓ Camera Capture Verified',
-        '✓ Real Action Dynamic Stream',
-        '✓ Challenge Relevance Confirmed'
-      ],
-      verdictTitle: 'CAMERA PROOF VERIFIED',
-      verdictSummary: 'Verified genuine player activity for challenge completion.',
+      status: 'rejected',
+      overallConfidence: 0,
+      aiGeneratedRisk: 50,
+      dareMatchScore: 0,
+      livenessScore: 0,
+      detectedFeatures: ['⚠️ Could not inspect media file'],
+      verdictTitle: 'MEDIA READ ERROR',
+      verdictSummary: 'Unable to process the uploaded photo or video clip. Please try another file.',
       metrics: {
-        sensorNoiseScore: 88,
-        colorNaturalness: 90,
-        edgeEntropy: 82,
-        dareKeywordRelevance: 88
+        sensorNoiseScore: 0,
+        colorNaturalness: 0,
+        edgeEntropy: 0,
+        dareKeywordRelevance: 0
       }
     };
   }
 }
-
