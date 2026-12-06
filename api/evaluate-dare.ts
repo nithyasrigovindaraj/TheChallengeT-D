@@ -1,4 +1,4 @@
-import { evaluateWithOpenAIVision } from '../src/services/openaiVisionShared';
+import { evaluateDareImageOnServer } from '../src/services/openaiVisionShared';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
@@ -15,15 +15,17 @@ export default async function handler(req: any, res: any) {
       return;
     }
 
-    const keys = [
-      process.env.OPENAI_API_KEY || '',
-      process.env.OPENAI_API_KEY_FALLBACK || ''
-    ];
-
-    const outcome = await evaluateWithOpenAIVision({
+    const outcome = await evaluateDareImageOnServer({
       imageDataUrl,
       dareDescription: String(dareDescription || 'Party Dare Challenge'),
-      keys
+      geminiKeys: [
+        process.env.GEMINI_API_KEY || '',
+        process.env.GEMINI_API_KEY_FALLBACK || ''
+      ],
+      openaiKeys: [
+        process.env.OPENAI_API_KEY || '',
+        process.env.OPENAI_API_KEY_FALLBACK || ''
+      ]
     });
 
     if (!outcome.ok) {

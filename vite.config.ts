@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
-import { evaluateWithOpenAIVision } from './src/services/openaiVisionShared.ts';
+import { evaluateDareImageOnServer } from './src/services/openaiVisionShared.ts';
 
 function localAiDareApiPlugin(mode: string): Plugin {
   const env = loadEnv(mode, process.cwd(), '');
@@ -28,15 +28,17 @@ function localAiDareApiPlugin(mode: string): Plugin {
               return;
             }
 
-            const keys = [
-              env.OPENAI_API_KEY || process.env.OPENAI_API_KEY || '',
-              env.OPENAI_API_KEY_FALLBACK || process.env.OPENAI_API_KEY_FALLBACK || ''
-            ];
-
-            const outcome = await evaluateWithOpenAIVision({
+            const outcome = await evaluateDareImageOnServer({
               imageDataUrl,
               dareDescription: String(dareDescription || 'Party Dare Challenge'),
-              keys
+              geminiKeys: [
+                env.GEMINI_API_KEY || process.env.GEMINI_API_KEY || '',
+                env.GEMINI_API_KEY_FALLBACK || process.env.GEMINI_API_KEY_FALLBACK || ''
+              ],
+              openaiKeys: [
+                env.OPENAI_API_KEY || process.env.OPENAI_API_KEY || '',
+                env.OPENAI_API_KEY_FALLBACK || process.env.OPENAI_API_KEY_FALLBACK || ''
+              ]
             });
 
             res.setHeader('Content-Type', 'application/json');

@@ -863,14 +863,14 @@ export const DashboardView: React.FC = () => {
                                 <span>SELECT CAMERA PHOTO / VIDEO</span>
                               </label>
 
-                              {/* Quick Test Presets for Instant Verification & Anti-Cheat Demonstration */}
+                              {/* Quick Anti-Cheat Demo Buttons */}
                               <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[10px] font-pixel">
                                 <button
                                   type="button"
                                   onClick={handleLoadSampleRealPhoto}
-                                  className="px-2.5 py-1 bg-[#252525] border border-[#555] text-emerald-300 hover:bg-[#333] transition-colors"
+                                  className="px-2.5 py-1 bg-[#252525] border border-[#555] text-amber-300 hover:bg-[#333] transition-colors"
                                 >
-                                  📸 Use Real Photo Preset
+                                  🧱 Test 3D Render Sample
                                 </button>
                                 <button
                                   type="button"

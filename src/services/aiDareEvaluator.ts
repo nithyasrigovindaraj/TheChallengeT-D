@@ -368,6 +368,10 @@ export async function evaluateDareProof(
         if (res.ok) {
           const vision = await res.json();
           if (vision && (vision.status === 'approved' || vision.status === 'rejected')) {
+            const engineLabel =
+              vision.provider === 'gemini-vision'
+                ? '🤖 Google Gemini 2.5 Flash Vision Verified'
+                : '🤖 OpenAI Vision (GPT-4o-mini) Verified';
             return {
               status: vision.status,
               overallConfidence: vision.overallConfidence,
@@ -375,7 +379,7 @@ export async function evaluateDareProof(
               dareMatchScore: vision.dareMatchScore,
               livenessScore: vision.livenessScore,
               detectedFeatures: [
-                '🤖 OpenAI Vision (GPT-4o-mini) Verified',
+                engineLabel,
                 ...(vision.detectedFeatures || [])
               ],
               verdictTitle: vision.verdictTitle,

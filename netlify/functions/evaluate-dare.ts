@@ -1,4 +1,4 @@
-import { evaluateWithOpenAIVision } from '../../src/services/openaiVisionShared';
+import { evaluateDareImageOnServer } from '../../src/services/openaiVisionShared';
 
 export const handler = async (event: any) => {
   if (event.httpMethod !== 'POST') {
@@ -13,15 +13,17 @@ export const handler = async (event: any) => {
       return { statusCode: 400, body: JSON.stringify({ error: 'Missing imageDataUrl' }) };
     }
 
-    const keys = [
-      process.env.OPENAI_API_KEY || '',
-      process.env.OPENAI_API_KEY_FALLBACK || ''
-    ];
-
-    const outcome = await evaluateWithOpenAIVision({
+    const outcome = await evaluateDareImageOnServer({
       imageDataUrl,
       dareDescription: String(dareDescription || 'Party Dare Challenge'),
-      keys
+      geminiKeys: [
+        process.env.GEMINI_API_KEY || '',
+        process.env.GEMINI_API_KEY_FALLBACK || ''
+      ],
+      openaiKeys: [
+        process.env.OPENAI_API_KEY || '',
+        process.env.OPENAI_API_KEY_FALLBACK || ''
+      ]
     });
 
     if (!outcome.ok) {
