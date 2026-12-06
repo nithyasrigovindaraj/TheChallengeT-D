@@ -92,10 +92,10 @@ export const IntroView: React.FC = () => {
   return (
     <div 
       onClick={handleSkip}
-      className="fixed inset-0 w-full h-full min-h-screen bg-[#110e1a] text-slate-100 overflow-y-auto z-50 flex flex-col items-center justify-between p-4 sm:p-8 cursor-pointer select-none font-pixel"
+      className="relative w-full min-h-screen bg-[#110e1a] text-slate-100 overflow-x-hidden z-50 flex flex-col items-center justify-between px-3 py-4 sm:p-8 cursor-pointer select-none font-pixel"
     >
       {/* Minecraft Voxel Canvas Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
         {/* Pixel grid pattern */}
         <div 
           className="absolute inset-0 opacity-25"
@@ -139,12 +139,12 @@ export const IntroView: React.FC = () => {
             {isMuted ? (
               <>
                 <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-                <span className="hidden xs:inline">Muted</span>
+                <span className="hidden sm:inline">Muted</span>
               </>
             ) : (
               <>
                 <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-300 hidden xs:inline">Sound: ON</span>
+                <span className="text-emerald-300 hidden sm:inline">Sound: ON</span>
               </>
             )}
           </button>
@@ -163,11 +163,11 @@ export const IntroView: React.FC = () => {
       </div>
 
       {/* Center Showcase: Minecraft Title Screen & 3D Voxel Socrates */}
-      <div className="relative z-30 flex flex-col items-center text-center max-w-xl my-auto py-6 animate-fade-in shrink-0">
+      <div className="relative z-30 w-full flex flex-col items-center text-center max-w-xl my-auto py-3 sm:py-6 animate-fade-in shrink-0">
         
         {/* Minecraft 3D Voxel Socrates Mascot */}
-        <div className="relative mb-6">
-          <div className="mc-slot w-36 h-36 sm:w-44 sm:h-44 p-2 bg-[#1b1b1b] shadow-2xl relative">
+        <div className="relative mb-4 sm:mb-6">
+          <div className="mc-slot w-28 h-28 sm:w-40 sm:h-40 p-2 bg-[#1b1b1b] shadow-2xl relative">
             <img
               src="/socrates/socrates_minecraft.png"
               alt="Minecraft Socrates"
@@ -252,7 +252,7 @@ export const IntroView: React.FC = () => {
         </button>
 
         {/* Hotkey Hint */}
-        <div className="text-[11px] text-slate-400 font-pixel text-center flex items-center gap-1.5 justify-center">
+        <div className="text-[11px] text-slate-400 font-pixel text-center flex flex-wrap items-center gap-1.5 justify-center">
           <span>Press</span>
           <kbd className="px-2 py-0.5 bg-black border border-white/20 text-yellow-300 font-mono text-[10px]">ESC</kbd>
           <span>or</span>

@@ -79,7 +79,7 @@ export const LandingView: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full flex flex-col items-center justify-start overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 pb-4 select-none font-pixel">
+    <div className="relative w-full flex flex-col items-center justify-start overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 pb-0 select-none font-pixel">
       
       {/* Hero Minecraft Title Section */}
       <section className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center pt-3 sm:pt-8 pb-6 sm:pb-8">
@@ -184,11 +184,11 @@ export const LandingView: React.FC = () => {
         {/* 3 Minecraft Showcase Blocks */}
         <div className="mt-8 sm:mt-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           
-          <div className="mc-panel p-6 text-left space-y-3">
-            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
+          <div className="mc-panel p-4 sm:p-6 text-left space-y-3">
+            <div className="mc-slot w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-2xl bg-[#222]">
               🎡
             </div>
-            <h3 className="font-mc text-sm text-yellow-300 mc-text-shadow">
+            <h3 className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow leading-snug">
               IN-GAME SPIN WHEEL
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed font-pixel">
@@ -196,11 +196,11 @@ export const LandingView: React.FC = () => {
             </p>
           </div>
 
-          <div className="mc-panel p-6 text-left space-y-3">
-            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
+          <div className="mc-panel p-4 sm:p-6 text-left space-y-3">
+            <div className="mc-slot w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-2xl bg-[#222]">
               🔴
             </div>
-            <h3 className="font-mc text-sm text-yellow-300 mc-text-shadow">
+            <h3 className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow leading-snug">
               REDSTONE VERIFICATION!
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed font-pixel">
@@ -208,11 +208,11 @@ export const LandingView: React.FC = () => {
             </p>
           </div>
 
-          <div className="mc-panel p-6 text-left space-y-3">
-            <div className="mc-slot w-12 h-12 flex items-center justify-center text-2xl bg-[#222]">
+          <div className="mc-panel p-4 sm:p-6 text-left space-y-3">
+            <div className="mc-slot w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-2xl bg-[#222]">
               💘
             </div>
-            <h3 className="font-mc text-sm text-yellow-300 mc-text-shadow">
+            <h3 className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow leading-snug">
               CUPPID MULTIPLAYER & DRAW
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed font-pixel">

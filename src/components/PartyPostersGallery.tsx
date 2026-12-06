@@ -82,7 +82,7 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
   };
 
   return (
-    <section className="relative z-10 w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8 font-pixel">
+    <section className="relative z-10 w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-2 sm:pb-4 font-pixel">
       {/* Section Header */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 mb-5 sm:mb-7 text-center md:text-left">
         <div>
