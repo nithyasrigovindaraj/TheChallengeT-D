@@ -44,15 +44,15 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full pt-3 px-3 sm:px-6 pointer-events-none">
-      <nav className="max-w-5xl mx-auto mc-panel px-4 sm:px-5 h-16 flex items-center justify-between gap-3 pointer-events-auto transition-all">
+    <header className="sticky top-0 z-40 w-full pt-2 sm:pt-3 px-2 sm:px-6 pointer-events-none">
+      <nav className="max-w-5xl mx-auto mc-panel px-2.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 pointer-events-auto transition-all">
         
         {/* Socrates Minecraft Voxel Mascot & Logo */}
         <div 
           onClick={() => handleNav('dashboard')}
-          className="flex items-center gap-2.5 cursor-pointer group shrink-0"
+          className="flex items-center gap-2 cursor-pointer group min-w-0"
         >
-          <div className="mc-slot w-11 h-11 p-0.5 group-hover:scale-105 transition-transform overflow-hidden">
+          <div className="mc-slot w-9 h-9 sm:w-11 sm:h-11 p-0.5 group-hover:scale-105 transition-transform overflow-hidden shrink-0">
             <img
               src="/socrates/socrates_minecraft.png"
               alt="Minecraft Socrates"
@@ -62,11 +62,11 @@ export const Navbar: React.FC = () => {
               }}
             />
           </div>
-          <div className="flex flex-col text-left">
-            <span className="font-mc text-xs sm:text-sm text-[#facc15] mc-text-shadow-gold tracking-wide">
+          <div className="flex flex-col text-left min-w-0">
+            <span className="font-mc text-[10px] sm:text-sm text-[#facc15] mc-text-shadow-gold tracking-wide truncate">
               SOCRATES CRAFT
             </span>
-            <span className="text-[9px] font-pixel text-[#86efac] tracking-wider uppercase">
+            <span className="hidden sm:block text-[9px] font-pixel text-[#86efac] tracking-wider uppercase">
               ★ PIXEL PARTY ARENA
             </span>
           </div>
@@ -94,37 +94,37 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Right Utility Island */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Active Room Indicator */}
           {activeRoom && currentView !== 'game_room' && currentView !== 'waiting_room' && (
             <button
               onClick={() => handleNav(activeRoom.status === 'waiting' ? 'waiting_room' : 'game_room')}
-              className="mc-btn-emerald px-3 py-1.5 text-[10px] flex items-center gap-1.5 animate-pulse"
+              className="mc-btn-emerald px-2 sm:px-3 py-1 sm:py-1.5 text-[9px] sm:text-[10px] flex items-center gap-1 animate-pulse"
             >
               <span>⚔️</span>
-              <span>{activeRoom.code}</span>
+              <span className="max-w-[56px] sm:max-w-none truncate">{activeRoom.code}</span>
             </button>
           )}
 
           {/* Sound Toggle */}
           <button
             onClick={toggleMute}
-            className={`mc-btn p-2 text-xs transition-all ${
+            className={`mc-btn p-1.5 sm:p-2 text-xs transition-all ${
               isMuted ? 'opacity-50' : 'text-[#facc15]'
             }`}
             title={isMuted ? 'Muted' : 'Sound Active'}
           >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            {isMuted ? <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
           </button>
 
           {/* Minecraft Emerald Bank */}
           <div 
             onClick={() => handleNav('shop')}
-            className="mc-slot flex items-center gap-1.5 px-3 py-1.5 cursor-pointer hover:bg-[#282222] transition-colors"
+            className="mc-slot flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 cursor-pointer hover:bg-[#282222] transition-colors"
             title="Emeralds"
           >
-            <span className="text-xs">🟩</span>
-            <span className="font-mc text-[10px] text-[#55FF55] mc-text-shadow">
+            <span className="text-[11px] sm:text-xs">🟩</span>
+            <span className="font-mc text-[9px] sm:text-[10px] text-[#55FF55] mc-text-shadow">
               {user.coins.toLocaleString()}
             </span>
           </div>
@@ -132,7 +132,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden mc-btn p-2 text-xs"
+            className="md:hidden mc-btn p-1.5 text-xs"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>

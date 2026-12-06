@@ -114,37 +114,37 @@ export const IntroView: React.FC = () => {
       </div>
 
       {/* Top Header: Minecraft Server Status */}
-      <div className="relative z-30 w-full max-w-4xl flex items-center justify-between gap-3 shrink-0 py-2">
-        <div className="flex items-center gap-3">
-          <div className="mc-slot w-10 h-10 flex items-center justify-center bg-[#2b2b2b]">
-            <Swords className="w-5 h-5 text-emerald-400" />
+      <div className="relative z-30 w-full max-w-4xl flex flex-wrap items-center justify-between gap-2.5 shrink-0 py-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="mc-slot w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#2b2b2b] shrink-0">
+            <Swords className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
           </div>
-          <div>
-            <span className="font-mc text-sm sm:text-base text-yellow-300 mc-text-shadow block">
+          <div className="min-w-0">
+            <span className="font-mc text-xs sm:text-base text-yellow-300 mc-text-shadow block truncate">
               SOCRATES CRAFT
             </span>
-            <p className="text-[10px] text-emerald-400 font-pixel tracking-widest uppercase">
-              ● SERVER ONLINE • v1.20 PARTY EDITION
+            <p className="text-[9px] sm:text-[10px] text-emerald-400 font-pixel tracking-wider uppercase truncate">
+              ● SERVER ONLINE
             </p>
           </div>
         </div>
 
         {/* Sound & Skip Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={toggleSound}
-            className="mc-btn px-3 py-2 text-xs flex items-center gap-2"
+            className="mc-btn px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs flex items-center gap-1.5"
             title="Toggle Sound"
           >
             {isMuted ? (
               <>
                 <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-                <span>Muted</span>
+                <span className="hidden xs:inline">Muted</span>
               </>
             ) : (
               <>
                 <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-300">Sound: ON</span>
+                <span className="text-emerald-300 hidden xs:inline">Sound: ON</span>
               </>
             )}
           </button>
@@ -154,10 +154,10 @@ export const IntroView: React.FC = () => {
               e.stopPropagation();
               handleSkip();
             }}
-            className="mc-btn-emerald px-4 py-2 text-xs font-mc uppercase flex items-center gap-2"
+            className="mc-btn-emerald px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-mc uppercase flex items-center gap-1.5"
           >
             <span>SKIP ({secondsRemaining}s)</span>
-            <ArrowRight className="w-4 h-4 stroke-[3]" />
+            <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
           </button>
         </div>
       </div>
@@ -189,14 +189,14 @@ export const IntroView: React.FC = () => {
         </div>
 
         {/* Minecraft Title & Splash Text */}
-        <div className="space-y-2 relative">
-          <h1 className="font-mc text-3xl sm:text-5xl text-yellow-300 mc-text-shadow tracking-wider">
+        <div className="space-y-2 relative w-full max-w-full px-2">
+          <h1 className="font-mc text-xl sm:text-5xl text-yellow-300 mc-text-shadow tracking-wider break-words">
             SOCRATES CRAFT
           </h1>
 
           {/* Iconic Yellow Minecraft Splash Text (bouncing at -15 deg) */}
-          <div className="inline-block transform -rotate-6 animate-pulse">
-            <span className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow bg-black/60 px-3 py-1 border border-yellow-400/50">
+          <div className="inline-block sm:transform sm:-rotate-3 animate-pulse max-w-full">
+            <span className="inline-block font-mc text-[10px] sm:text-sm text-yellow-300 mc-text-shadow bg-black/60 px-2.5 sm:px-3 py-1 border border-yellow-400/50 break-words">
               {splashTexts[tipIndex % splashTexts.length]}
             </span>
           </div>

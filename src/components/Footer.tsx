@@ -12,7 +12,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="mt-16 sm:mt-24 w-full border-t-4 border-[#333] mc-panel-dark text-slate-200 text-xs py-8 sm:py-10 px-3 sm:px-6 lg:px-8 font-pixel select-none">
+    <footer className="mt-4 sm:mt-8 w-full border-t-4 border-[#333] mc-panel-dark text-slate-200 text-xs py-6 sm:py-8 px-3 sm:px-6 lg:px-8 font-pixel select-none">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8">
         
         {/* Brand & Voxel Socrates Motto */}

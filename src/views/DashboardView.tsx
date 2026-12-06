@@ -537,13 +537,13 @@ export const DashboardView: React.FC = () => {
             <div className="space-y-2.5 sm:space-y-3 w-full max-w-xl">
               <div>
                 <div className="flex items-center gap-2 justify-center sm:justify-start">
-                  <h1 className="font-mc text-lg sm:text-2xl text-yellow-300 mc-text-shadow truncate">
+                  <h1 className="font-mc text-base sm:text-2xl text-yellow-300 mc-text-shadow break-all sm:break-normal">
                     HERO: {user.username.toUpperCase()}
                   </h1>
                 </div>
 
                 {/* Minecraft 10 Pixel Health Hearts */}
-                <div className="flex items-center gap-1 justify-center sm:justify-start pt-1 text-xs sm:text-sm">
+                <div className="flex items-center gap-1 justify-center sm:justify-start pt-1 text-[10px] sm:text-sm tracking-tighter sm:tracking-normal">
                   <span title="Full Health">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</span>
                 </div>
 
@@ -639,21 +639,21 @@ export const DashboardView: React.FC = () => {
             </div>
 
             {/* Draw Buttons */}
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-3 justify-center lg:justify-start pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 justify-center lg:justify-start pt-1">
               <button
                 onClick={() => drawRandomCard('truth')}
-                className="mc-btn-gold px-2 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1 sm:gap-2"
+                className="mc-btn-gold px-3 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1.5"
               >
                 <span>🔥</span>
-                <span>TRUTH</span>
+                <span>DRAW TRUTH</span>
               </button>
 
               <button
                 onClick={() => drawRandomCard('dare')}
-                className="mc-btn-redstone px-2 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1 sm:gap-2"
+                className="mc-btn-redstone px-3 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1.5"
               >
                 <span>⚡</span>
-                <span>DARE</span>
+                <span>DRAW DARE</span>
               </button>
 
               <button
@@ -661,10 +661,10 @@ export const DashboardView: React.FC = () => {
                   sound.playClick();
                   setIsWheelOpen(true);
                 }}
-                className="mc-btn-diamond px-2 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1 sm:gap-2"
+                className="mc-btn-diamond px-3 sm:px-4 py-2.5 sm:py-3 text-[10px] sm:text-xs font-mc uppercase flex items-center justify-center gap-1.5"
               >
                 <span>🎡</span>
-                <span>SPIN</span>
+                <span>SPIN WHEEL</span>
               </button>
             </div>
           </div>
@@ -768,7 +768,7 @@ export const DashboardView: React.FC = () => {
                     </div>
 
                     {/* Proof Type Tabs */}
-                    <div className="grid grid-cols-3 gap-2 text-xs font-pixel">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-pixel">
                       <button
                         onClick={() => {
                           setProofType('photo');
@@ -1100,7 +1100,7 @@ export const DashboardView: React.FC = () => {
             return (
               <div
                 key={mode.id}
-                className="perspective-1000 w-full h-[320px] sm:h-[305px] select-none"
+                className="perspective-1000 w-full h-[340px] sm:h-[310px] select-none"
               >
                 <div 
                   className={`relative w-full h-full transform-style-preserve-3d transition-transform duration-500 ${

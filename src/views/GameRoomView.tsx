@@ -180,7 +180,7 @@ export const GameRoomView: React.FC = () => {
   };
 
   return (
-    <div className="relative z-10 w-full max-w-5xl mx-auto px-4 py-4 space-y-6 animate-fadeIn">
+    <div className="relative z-10 w-full max-w-5xl mx-auto px-2.5 sm:px-4 py-3 sm:py-4 space-y-4 sm:space-y-6 animate-fadeIn">
       
       {/* 1. Sleek Apple-Style Frosted Capsule Dock (HUD) */}
       <div className="p-3.5 sm:p-4 rounded-3xl backdrop-blur-2xl bg-white/[0.04] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex flex-wrap items-center justify-between gap-3">
@@ -752,7 +752,7 @@ export const GameRoomView: React.FC = () => {
                     ) : (
                       /* DARE SUBMISSION INTERFACE */
                       <div className="space-y-4">
-                        <div className="grid grid-cols-4 p-1 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-medium">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 p-1 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-medium gap-1">
                           {[
                             { id: 'live', label: 'Done Live' },
                             { id: 'photo', label: 'Photo Proof' },

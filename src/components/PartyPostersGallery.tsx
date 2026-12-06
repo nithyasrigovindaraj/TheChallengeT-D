@@ -82,9 +82,9 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
   };
 
   return (
-    <section className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-pixel">
+    <section className="relative z-10 w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8 font-pixel">
       {/* Section Header */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8 text-center md:text-left">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 mb-5 sm:mb-7 text-center md:text-left">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-black/60 border border-[#444] text-[10px] font-mc tracking-wider text-emerald-400 mb-2">
             <Sparkles className="w-3.5 h-3.5" />
@@ -156,7 +156,7 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
       </div>
 
       {/* Posters Exhibition Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {filtered.map((poster) => {
           const styles = getThemeStyles(poster.theme);
           const isCopied = copiedId === poster.id;
@@ -164,7 +164,7 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
           return (
             <div
               key={poster.id}
-              className={`mc-panel-dark p-5 border-2 ${styles.border} flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 relative`}
+              className={`mc-panel-dark p-4 sm:p-5 border-2 ${styles.border} flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 relative`}
             >
               {/* Decorative Corner Hologram Tape */}
               <div className="absolute -top-2.5 left-4 px-2.5 py-0.5 bg-black border border-yellow-400/50 text-[9px] font-mc text-yellow-300 uppercase tracking-wider">
@@ -173,7 +173,7 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
 
               {/* Top Header with Badge & Rating */}
               <div className="relative z-10 pt-2">
-                <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
                   <span className={`px-2 py-0.5 text-[9px] font-mc uppercase border border-black ${styles.badgeBg}`}>
                     {poster.badge}
                   </span>
@@ -192,16 +192,16 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
                 </h3>
 
                 {/* Poster Challenge Content */}
-                <p className="mt-2 text-xs text-slate-200 font-pixel leading-relaxed min-h-[60px]">
+                <p className="mt-2 text-xs text-slate-200 font-pixel leading-relaxed">
                   "{poster.content}"
                 </p>
               </div>
 
               {/* Poster Bottom Card & Verification Details */}
-              <div className="relative z-10 mt-4 pt-3 border-t border-[#444] space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-pixel">
+              <div className="relative z-10 mt-3 pt-3 border-t border-[#444] space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-pixel">
                   <span className="text-slate-400">Squad Reaction:</span>
-                  <span className={`${styles.tagText} font-bold`}>
+                  <span className={`${styles.tagText} font-bold text-right`}>
                     {poster.squadRating}
                   </span>
                 </div>
