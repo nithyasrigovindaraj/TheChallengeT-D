@@ -239,3 +239,4 @@ export const RoomCommsPanel: React.FC<RoomCommsPanelProps> = ({
     </div>
   );
 };
+
