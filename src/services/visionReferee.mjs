@@ -1,29 +1,4 @@
-export interface VisionEvaluationPayload {
-  status: 'approved' | 'rejected';
-  overallConfidence: number;
-  aiGeneratedRisk: number;
-  dareMatchScore: number;
-  livenessScore: number;
-  detectedFeatures: string[];
-  verdictTitle: string;
-  verdictSummary: string;
-  provider: 'gemini-vision' | 'openai-vision';
-}
-
-interface CallOpenAIVisionParams {
-  imageDataUrl: string;
-  dareDescription: string;
-  keys: string[];
-}
-
-interface CallServerDareEvaluationParams {
-  imageDataUrl: string;
-  dareDescription: string;
-  geminiKeys?: string[];
-  openaiKeys?: string[];
-}
-
-function buildRefereePrompt(dareDescription: string): string {
+function buildRefereePrompt(dareDescription) {
   return `You are the anti-cheat AI referee for a Truth or Dare party game ("Socrates Craft").
 Inspect the submitted camera photo or video frame against the assigned Dare challenge: "${dareDescription}".
 Detect:
@@ -43,16 +18,13 @@ Respond ONLY with strict JSON matching this exact schema:
 }`;
 }
 
-function parseDataUrl(imageDataUrl: string): { mimeType: string; base64Data: string } | null {
+function parseDataUrl(imageDataUrl) {
   const match = imageDataUrl.match(/^data:([^;]+);base64,(.+)$/);
   if (!match) return null;
   return { mimeType: match[1], base64Data: match[2] };
 }
 
-function normalizeVerdict(
-  parsed: any,
-  provider: 'gemini-vision' | 'openai-vision'
-): VisionEvaluationPayload {
+function normalizeVerdict(parsed, provider) {
   const aiRisk = Math.max(0, Math.min(100, Number(parsed.aiGeneratedRisk) || 0));
   const dareMatch = Math.max(0, Math.min(100, Number(parsed.dareMatchScore) || 0));
   const liveness = Math.max(0, Math.min(100, Number(parsed.livenessScore) || 0));
@@ -76,15 +48,8 @@ function normalizeVerdict(
   };
 }
 
-/**
- * Evaluates a dare proof image/video-frame using Google Gemini 2.5 Flash Vision.
- */
-export async function evaluateWithGeminiVision({
-  imageDataUrl,
-  dareDescription,
-  keys
-}: CallOpenAIVisionParams): Promise<{ ok: true; result: VisionEvaluationPayload } | { ok: false; error: string }> {
-  const validKeys = keys.map(k => k.trim()).filter(Boolean);
+export async function evaluateWithGeminiVision({ imageDataUrl, dareDescription, keys }) {
+  const validKeys = (keys || []).map(k => String(k || '').trim()).filter(Boolean);
   if (validKeys.length === 0) {
     return { ok: false, error: 'No Gemini API keys configured on server.' };
   }
@@ -131,12 +96,12 @@ export async function evaluateWithGeminiVision({
       );
 
       if (!response.ok) {
-        const errData = (await response.json().catch(() => ({}))) as any;
+        const errData = await response.json().catch(() => ({}));
         lastError = errData?.error?.message || `Gemini HTTP ${response.status}`;
         continue;
       }
 
-      const data = (await response.json()) as any;
+      const data = await response.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) {
         lastError = 'Empty Gemini Vision response.';
@@ -145,11 +110,8 @@ export async function evaluateWithGeminiVision({
 
       const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
       const parsed = JSON.parse(cleaned);
-      return {
-        ok: true,
-        result: normalizeVerdict(parsed, 'gemini-vision')
-      };
-    } catch (err: any) {
+      return { ok: true, result: normalizeVerdict(parsed, 'gemini-vision') };
+    } catch (err) {
       lastError = err?.message || 'Network error calling Gemini.';
     }
   }
@@ -157,15 +119,8 @@ export async function evaluateWithGeminiVision({
   return { ok: false, error: lastError };
 }
 
-/**
- * Evaluates a dare proof image/video-frame using OpenAI GPT-4o-mini Vision.
- */
-export async function evaluateWithOpenAIVision({
-  imageDataUrl,
-  dareDescription,
-  keys
-}: CallOpenAIVisionParams): Promise<{ ok: true; result: VisionEvaluationPayload } | { ok: false; error: string }> {
-  const validKeys = keys.map(k => k.trim()).filter(Boolean);
+export async function evaluateWithOpenAIVision({ imageDataUrl, dareDescription, keys }) {
+  const validKeys = (keys || []).map(k => String(k || '').trim()).filter(Boolean);
   if (validKeys.length === 0) {
     return { ok: false, error: 'No OpenAI API keys configured on server.' };
   }
@@ -197,10 +152,7 @@ export async function evaluateWithOpenAIVision({
                 },
                 {
                   type: 'image_url',
-                  image_url: {
-                    url: imageDataUrl,
-                    detail: 'low'
-                  }
+                  image_url: { url: imageDataUrl, detail: 'low' }
                 }
               ]
             }
@@ -209,12 +161,12 @@ export async function evaluateWithOpenAIVision({
       });
 
       if (!response.ok) {
-        const errData = (await response.json().catch(() => ({}))) as any;
+        const errData = await response.json().catch(() => ({}));
         lastError = errData?.error?.message || `OpenAI HTTP ${response.status}`;
         continue;
       }
 
-      const data = (await response.json()) as any;
+      const data = await response.json();
       const rawContent = data?.choices?.[0]?.message?.content;
       if (!rawContent) {
         lastError = 'Empty OpenAI Vision response.';
@@ -222,11 +174,8 @@ export async function evaluateWithOpenAIVision({
       }
 
       const parsed = JSON.parse(rawContent);
-      return {
-        ok: true,
-        result: normalizeVerdict(parsed, 'openai-vision')
-      };
-    } catch (err: any) {
+      return { ok: true, result: normalizeVerdict(parsed, 'openai-vision') };
+    } catch (err) {
       lastError = err?.message || 'Network error calling OpenAI.';
     }
   }
@@ -234,18 +183,15 @@ export async function evaluateWithOpenAIVision({
   return { ok: false, error: lastError };
 }
 
-/**
- * Tries Google Gemini 2.5 Flash Vision first, then falls back to OpenAI Vision if needed.
- */
 export async function evaluateDareImageOnServer({
   imageDataUrl,
   dareDescription,
   geminiKeys = [],
   openaiKeys = []
-}: CallServerDareEvaluationParams): Promise<{ ok: true; result: VisionEvaluationPayload } | { ok: false; error: string }> {
-  const errors: string[] = [];
+}) {
+  const errors = [];
 
-  if (geminiKeys.some(k => k.trim())) {
+  if (geminiKeys.some(k => String(k || '').trim())) {
     const gemRes = await evaluateWithGeminiVision({
       imageDataUrl,
       dareDescription,
@@ -255,7 +201,7 @@ export async function evaluateDareImageOnServer({
     errors.push(`Gemini: ${gemRes.error}`);
   }
 
-  if (openaiKeys.some(k => k.trim())) {
+  if (openaiKeys.some(k => String(k || '').trim())) {
     const oaiRes = await evaluateWithOpenAIVision({
       imageDataUrl,
       dareDescription,

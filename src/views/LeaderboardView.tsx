@@ -14,7 +14,6 @@ export const LeaderboardView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const loadLeaderboard = async () => {
-    if (!isSupabaseConfigured) return;
     setIsLoading(true);
     const rows = await fetchCloudLeaderboard(50);
     setCloudEntries(rows);

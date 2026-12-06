@@ -103,7 +103,22 @@ export async function signOutCloud() {
 }
 
 export async function upsertCloudProfile(profile: UserProfile): Promise<void> {
-  if (!supabase || !profile.username.trim()) return;
+  if (!profile.username.trim()) return;
+  if (!supabase) {
+    // Fallback to unified app server (/api/profiles)
+    if (typeof fetch !== 'undefined') {
+      try {
+        await fetch('/api/profiles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile })
+        });
+      } catch {
+        // ignore if pure static host without server
+      }
+    }
+    return;
+  }
   try {
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(profile.id);
     const payload: Record<string, any> = {
@@ -156,7 +171,20 @@ export async function fetchCloudProfile(userId: string): Promise<UserProfile | n
 }
 
 export async function fetchCloudLeaderboard(limit: number = 50): Promise<LeaderboardEntry[]> {
-  if (!supabase) return [];
+  if (!supabase) {
+    if (typeof fetch !== 'undefined') {
+      try {
+        const res = await fetch('/api/leaderboard');
+        if (res.ok) {
+          const data = await res.json();
+          return Array.isArray(data.entries) ? data.entries : [];
+        }
+      } catch {
+        // fallback to empty
+      }
+    }
+    return [];
+  }
   try {
     const { data, error } = await supabase
       .from('profiles')
@@ -181,7 +209,21 @@ export async function fetchCloudLeaderboard(limit: number = 50): Promise<Leaderb
 }
 
 export async function searchCloudPlayer(query: string): Promise<FriendEntry | null> {
-  if (!supabase || !query.trim()) return null;
+  if (!query.trim()) return null;
+  if (!supabase) {
+    if (typeof fetch !== 'undefined') {
+      try {
+        const res = await fetch(`/api/players/search?q=${encodeURIComponent(query.trim())}`);
+        if (res.ok) {
+          const data = await res.json();
+          return data.player || null;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return null;
+  }
   try {
     const clean = query.trim();
     const { data, error } = await supabase
@@ -209,7 +251,20 @@ export async function searchCloudPlayer(query: string): Promise<FriendEntry | nu
 // ==============================================================================
 
 export async function saveRoomToCloud(room: GameRoom): Promise<void> {
-  if (!supabase) return;
+  if (!supabase) {
+    if (typeof fetch !== 'undefined') {
+      try {
+        await fetch('/api/rooms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ room })
+        });
+      } catch {
+        // ignore if running pure offline
+      }
+    }
+    return;
+  }
   try {
     const code = room.code.trim().toUpperCase();
     await supabase.from('game_rooms').upsert(
@@ -237,9 +292,22 @@ export async function saveRoomToCloud(room: GameRoom): Promise<void> {
 }
 
 export async function fetchRoomFromCloud(code: string): Promise<GameRoom | null> {
-  if (!supabase) return null;
+  const cleanCode = code.trim().toUpperCase();
+  if (!supabase) {
+    if (typeof fetch !== 'undefined') {
+      try {
+        const res = await fetch(`/api/rooms/${encodeURIComponent(cleanCode)}`);
+        if (res.ok) {
+          const data = await res.json();
+          return (data.room as GameRoom) || null;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return null;
+  }
   try {
-    const cleanCode = code.trim().toUpperCase();
     const { data, error } = await supabase
       .from('game_rooms')
       .select('room_state')
@@ -293,8 +361,10 @@ class RealtimeRoomSync {
   public subscribeToRoom(roomCode: string, onUpdate: SyncCallback) {
     this.listeners.add(onUpdate);
     const cleanCode = roomCode.trim().toUpperCase();
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let lastSerialized = '';
 
-    // Listen to Supabase Realtime broadcast AND Postgres table updates for full cloud sync
+    // Listen to Supabase Realtime broadcast AND Postgres table updates if configured
     if (supabase) {
       if (this.supabaseChannel) {
         supabase.removeChannel(this.supabaseChannel);
@@ -321,10 +391,23 @@ class RealtimeRoomSync {
           }
         )
         .subscribe();
+    } else if (typeof window !== 'undefined') {
+      // Unified single-server polling sync (works cross-device on Render/Railway/VPS without Supabase)
+      pollTimer = setInterval(async () => {
+        const remote = await fetchRoomFromCloud(cleanCode);
+        if (remote) {
+          const serialized = JSON.stringify(remote);
+          if (serialized !== lastSerialized) {
+            lastSerialized = serialized;
+            this.notify(remote);
+          }
+        }
+      }, 2000);
     }
 
     return () => {
       this.listeners.delete(onUpdate);
+      if (pollTimer) clearInterval(pollTimer);
       if (supabase && this.supabaseChannel) {
         supabase.removeChannel(this.supabaseChannel);
         this.supabaseChannel = null;
@@ -353,16 +436,14 @@ class RealtimeRoomSync {
       // ignore
     }
 
-    // 4. Persist to Supabase Cloud Postgres + Broadcast to Supabase Realtime
-    if (supabase) {
-      void saveRoomToCloud(room);
-      if (this.supabaseChannel) {
-        this.supabaseChannel.send({
-          type: 'broadcast',
-          event: 'room_state',
-          payload: { room }
-        });
-      }
+    // 4. Persist to Cloud (Supabase OR Unified Server /api/rooms)
+    void saveRoomToCloud(room);
+    if (supabase && this.supabaseChannel) {
+      this.supabaseChannel.send({
+        type: 'broadcast',
+        event: 'room_state',
+        payload: { room }
+      });
     }
   }
 

@@ -1,4 +1,4 @@
-import { evaluateDareImageOnServer } from '../../src/services/openaiVisionShared';
+import { evaluateDareImageOnServer } from '../../src/services/visionReferee.mjs';
 
 export const handler = async (event: any) => {
   if (event.httpMethod !== 'POST') {

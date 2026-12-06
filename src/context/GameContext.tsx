@@ -200,10 +200,10 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
-  // Sync user state changes to local storage AND Supabase Cloud
+  // Sync user state changes to local storage AND Cloud/Unified Server
   useEffect(() => {
     saveStoredUser(user);
-    if (isSupabaseConfigured && user.username.trim()) {
+    if (user.username.trim()) {
       void upsertCloudProfile(user);
     }
   }, [user]);
@@ -472,9 +472,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setPreselectedMode(null);
     setActiveRoom(newRoom);
     saveRoomToCatalog(newRoom);
-    if (supabase) {
-      await saveRoomToCloud(newRoom);
-    }
+    await saveRoomToCloud(newRoom);
     realtimeSync.broadcastRoomUpdate(newRoom);
     setCurrentView('waiting_room');
     return code;
@@ -509,11 +507,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return false;
     }
 
-    // 1. Check Supabase Cloud first if configured (enables cross-device cloud multiplayer!)
-    let roomToJoin: GameRoom | null = null;
-    if (supabase) {
-      roomToJoin = await fetchRoomFromCloud(cleanCode);
-    }
+    // 1. Check Cloud / Unified Server first (enables cross-device multiplayer!)
+    let roomToJoin: GameRoom | null = await fetchRoomFromCloud(cleanCode);
 
     // 2. Fallback to local catalog or in-memory room
     if (!roomToJoin) {

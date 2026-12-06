@@ -30,18 +30,12 @@ export const FriendsView: React.FC = () => {
       return;
     }
 
-    // If Supabase Cloud is active, verify real registered player from cloud DB
-    if (isSupabaseConfigured) {
-      setIsSearching(true);
-      const foundCloud = await searchCloudPlayer(query);
-      setIsSearching(false);
+    // Look up registered player on Supabase or Unified App Server first
+    setIsSearching(true);
+    const foundCloud = await searchCloudPlayer(query);
+    setIsSearching(false);
 
-      if (!foundCloud) {
-        sound.playFail();
-        setError(`No registered cloud player found with name "${query}".`);
-        return;
-      }
-
+    if (foundCloud) {
       sound.playSuccess();
       const updatedDetails = [foundCloud, ...friendsList];
       updateProfile({
@@ -49,6 +43,12 @@ export const FriendsView: React.FC = () => {
         friendDetails: updatedDetails
       });
       setFriendTag('');
+      return;
+    }
+
+    if (isSupabaseConfigured) {
+      sound.playFail();
+      setError(`No registered cloud player found with name "${query}".`);
       return;
     }
 

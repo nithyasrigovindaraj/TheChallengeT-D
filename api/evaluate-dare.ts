@@ -1,4 +1,4 @@
-import { evaluateDareImageOnServer } from '../src/services/openaiVisionShared';
+import { evaluateDareImageOnServer } from '../src/services/visionReferee.mjs';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
