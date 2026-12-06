@@ -28,3 +28,4 @@ export function evaluateDareImageOnServer(params: {
   geminiKeys?: string[];
   openaiKeys?: string[];
 }): Promise<{ ok: true; result: VisionEvaluationPayload } | { ok: false; error: string }>;
+
