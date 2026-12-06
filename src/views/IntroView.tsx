@@ -38,7 +38,7 @@ export const IntroView: React.FC = () => {
     } catch {
       // ignore
     }
-    if (user.username && user.username !== 'CyberPilot') {
+    if (user.username && user.username.trim().length > 0) {
       setCurrentView('dashboard');
     } else {
       setCurrentView('landing');

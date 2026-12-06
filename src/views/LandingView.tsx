@@ -23,7 +23,7 @@ import { sound } from '../services/soundEngine';
 import { PartyPostersGallery } from '../components/PartyPostersGallery';
 
 export const LandingView: React.FC = () => {
-  const { setCurrentView } = useGame();
+  const { user, setCurrentView } = useGame();
 
   // Minecraft-style splash / typewriter captions
   const minecraftCaptions = [
@@ -70,6 +70,11 @@ export const LandingView: React.FC = () => {
 
   const handleAction = (view: ViewType) => {
     sound.playClick();
+    // Require explicit player identity before entering personal dashboard/rooms (no default/anonymous user)
+    if (!user.username.trim() && (view === 'dashboard' || view === 'create_room')) {
+      setCurrentView('login');
+      return;
+    }
     setCurrentView(view);
   };
 

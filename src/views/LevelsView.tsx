@@ -18,7 +18,7 @@ import { getDailySeed } from '../data/levelQuestions';
 import { sound } from '../services/soundEngine';
 
 export const LevelsView: React.FC = () => {
-  const { user, createRoom } = useGame();
+  const { user, setCurrentView } = useGame();
   const [selectedZone, setSelectedZone] = useState<number>(1);
   const [activeLevelModal, setActiveLevelModal] = useState<ReturnType<typeof getLevelData> | null>(null);
 
@@ -212,18 +212,12 @@ export const LevelsView: React.FC = () => {
               <button
                 onClick={() => {
                   sound.playClick();
-                  createRoom({
-                    name: `${user.username}'s Level ${activeLevelModal.level} Match`,
-                    mode: 'classic',
-                    selectedLevel: activeLevelModal.level,
-                    categories: ['Funny', 'Friendship', 'Performance', 'Creative'],
-                    maxPlayers: 6,
-                    turnDuration: 60
-                  });
+                  setActiveLevelModal(null);
+                  setCurrentView('create_room');
                 }}
                 className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black font-['Cinzel',serif] text-xs uppercase flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
               >
-                <span>CONVENE LVL {activeLevelModal.level}</span>
+                <span>CRAFT LVL {activeLevelModal.level} ROOM</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

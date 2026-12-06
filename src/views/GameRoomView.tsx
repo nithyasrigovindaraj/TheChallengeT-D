@@ -32,6 +32,7 @@ import { getCardForLevel } from '../data/levelQuestions';
 import { RANDOM_PARTY_POSTERS } from '../data/partyPosters';
 import { sound } from '../services/soundEngine';
 import { SubmissionType } from '../types/game';
+import { evaluateDareProof } from '../services/aiDareEvaluator';
 
 export const GameRoomView: React.FC = () => {
   const {
@@ -60,6 +61,9 @@ export const GameRoomView: React.FC = () => {
   const [selectedDareProofTab, setSelectedDareProofTab] = useState<'live' | 'photo' | 'draw' | 'audio'>('live');
   const [dareLiveNote, setDareLiveNote] = useState('');
   const [attachedPhotoProof, setAttachedPhotoProof] = useState<string | null>(null);
+  const [attachedPhotoFile, setAttachedPhotoFile] = useState<File | null>(null);
+  const [isCheckingPhotoAI, setIsCheckingPhotoAI] = useState(false);
+  const [photoAiError, setPhotoAiError] = useState<string | null>(null);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
   const [isRecordingAudio, setIsRecordingAudio] = useState(false);
   const [audioTimer, setAudioTimer] = useState(0);
@@ -134,7 +138,7 @@ export const GameRoomView: React.FC = () => {
   // Copy invitation link
   const copyRoomLink = () => {
     sound.playClick();
-    const shareUrl = `${window.location.origin}/join/${activeRoom.code}`;
+    const shareUrl = `${window.location.origin}?room=${activeRoom.code}`;
     navigator.clipboard.writeText(shareUrl);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
@@ -600,12 +604,16 @@ export const GameRoomView: React.FC = () => {
                         alt="Photo proof"
                         className="max-h-64 sm:max-h-80 mx-auto rounded-2xl border-2 border-pink-400/50 shadow-lg object-contain"
                       />
-                      <div className="flex items-center justify-center gap-2 pt-1">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#102416] border border-emerald-500/50 text-[10px] text-emerald-300 font-pixel">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>Redstone AI Verified: 96% Real Human Camera • 0% Deepfake Risk</span>
-                        </span>
-                      </div>
+                      {activeRoom.submittedAnswer.aiEvaluation && (
+                        <div className="flex items-center justify-center gap-2 pt-1">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#102416] border border-emerald-500/50 text-[10px] text-emerald-300 font-pixel">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>
+                              Redstone AI Verified: {activeRoom.submittedAnswer.aiEvaluation.overallConfidence}% Confidence • {activeRoom.submittedAnswer.aiEvaluation.aiGeneratedRisk}% AI Risk
+                            </span>
+                          </span>
+                        </div>
+                      )}
                       {activeRoom.submittedAnswer.note && (
                         <p className="text-xs text-slate-300 italic">"{activeRoom.submittedAnswer.note}"</p>
                       )}
@@ -796,6 +804,8 @@ export const GameRoomView: React.FC = () => {
                               onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) {
+                                  setAttachedPhotoFile(file);
+                                  setPhotoAiError(null);
                                   const reader = new FileReader();
                                   reader.onload = () => setAttachedPhotoProof(reader.result as string);
                                   reader.readAsDataURL(file);
@@ -803,15 +813,41 @@ export const GameRoomView: React.FC = () => {
                               }}
                               className="text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-500 file:text-white hover:file:bg-pink-400"
                             />
+                            {photoAiError && (
+                              <div className="p-2.5 bg-red-950/90 border border-red-500 text-red-200 text-xs rounded-xl">
+                                {photoAiError}
+                              </div>
+                            )}
                             {attachedPhotoProof && (
                               <div>
                                 <img src={attachedPhotoProof} alt="Proof" className="max-h-48 mx-auto rounded-xl border border-pink-400/50 mt-2" />
                                 <button
                                   type="button"
-                                  onClick={() => submitChallengerResponse('photo', attachedPhotoProof)}
+                                  disabled={isCheckingPhotoAI}
+                                  onClick={async () => {
+                                    setIsCheckingPhotoAI(true);
+                                    setPhotoAiError(null);
+                                    const evalRes = await evaluateDareProof(
+                                      attachedPhotoFile || attachedPhotoProof,
+                                      activeRoom.displayedQuestion?.text || '',
+                                      'photo'
+                                    );
+                                    setIsCheckingPhotoAI(false);
+                                    if (evalRes.status === 'rejected') {
+                                      sound.playFail();
+                                      setPhotoAiError(evalRes.verdictSummary);
+                                      return;
+                                    }
+                                    submitChallengerResponse('photo', attachedPhotoProof, undefined, {
+                                      status: evalRes.status,
+                                      overallConfidence: evalRes.overallConfidence,
+                                      aiGeneratedRisk: evalRes.aiGeneratedRisk,
+                                      verdictTitle: evalRes.verdictTitle
+                                    });
+                                  }}
                                   className="mt-3 w-full py-3 rounded-2xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs uppercase tracking-wider shadow-md active:scale-95 transition-all"
                                 >
-                                  Submit Photo Proof to Room
+                                  {isCheckingPhotoAI ? 'Running Redstone AI Check...' : 'Verify with AI & Submit Photo Proof'}
                                 </button>
                               </div>
                             )}

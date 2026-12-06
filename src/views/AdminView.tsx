@@ -45,13 +45,12 @@ export const AdminView: React.FC = () => {
   const [newCardDifficulty, setNewCardDifficulty] = useState<any>('Medium');
   const [newCardXP, setNewCardXP] = useState(25);
 
-  // Managed users
-  const [managedUsers, setManagedUsers] = useState([
-    { id: 'u_101', username: 'VortexQueen', level: 98, role: 'user', banned: false },
-    { id: 'u_102', username: 'QuantumGhost', level: 92, role: 'user', banned: false },
-    { id: 'u_103', username: 'NeonShadow', level: 24, role: 'user', banned: false },
-    { id: 'bad_user_9', username: 'TrollMaster99', level: 3, role: 'user', banned: true },
-  ]);
+  // Managed users (real current user only unless loaded from cloud)
+  const [managedUsers, setManagedUsers] = useState(() =>
+    user.username.trim()
+      ? [{ id: user.id, username: user.username, level: user.level, role: user.role, banned: false }]
+      : []
+  );
 
   const activeCards = cardTypeFilter === 'truth' ? customTruths : customDares;
   const filteredCards = activeCards.filter(c => 

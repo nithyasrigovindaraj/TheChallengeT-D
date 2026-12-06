@@ -1,75 +1,49 @@
-import { UserProfile, DailyChallenge, LeaderboardEntry, ReportItem, GameRoom } from '../types/game';
+import { UserProfile, DailyChallenge, ReportItem, GameRoom } from '../types/game';
 
 const USER_STORAGE_KEY = 'truthverse_current_user_profile';
+const USERS_BY_ID_KEY = 'truthverse_users_by_id';
 const REPORTS_STORAGE_KEY = 'truthverse_admin_reports';
 const ROOM_PREFIX = 'truthverse_room_';
 const ROOMS_LIST_KEY = 'truthverse_rooms_catalog';
 
-export const INITIAL_USER: UserProfile = {
-  id: 'user_' + Math.random().toString(36).substring(2, 9),
-  username: '',
-  email: '',
-  avatar: '/socrates/socrates_avatar.png',
-  frame: 'border-amber-400 shadow-[0_0_15px_#f59e0b]',
-  level: 1,
-  xp: 40,
-  xpToNextLevel: 100,
-  coins: 450,
-  stats: {
-    gamesPlayed: 0,
-    gamesWon: 0,
-    truthsCompleted: 0,
-    daresCompleted: 0,
-    skipsUsed: 0,
-    epicVotesReceived: 0,
-    currentStreak: 0,
-    highestStreak: 0,
-  },
-  completedLevels: [1],
-  unlockedAchievements: ['first_step'],
-  claimedAchievements: [],
-  inventory: ['avatar_socrates_bust', 'frame_laurel_wreath'],
-  friends: ['friend_1', 'friend_2', 'friend_3'],
-  role: 'user', // Default is regular player - no admin preview
-  createdAt: new Date().toISOString(),
-  gameHistory: [] // Real tracked game sessions only
-};
+/**
+ * Creates a clean, zero-mock profile for a specific player.
+ * Every stat starts at 0 so only that player's real earned progress is displayed.
+ */
+export function createFreshUser(username: string = '', email?: string, id?: string): UserProfile {
+  return {
+    id: id || ('user_' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID().slice(0, 12) : Date.now().toString(36) + Math.random().toString(36).substring(2, 6))),
+    username,
+    email: email || '',
+    avatar: '/socrates/socrates_minecraft.png',
+    frame: 'border-amber-400 shadow-[0_0_15px_#f59e0b]',
+    level: 1,
+    xp: 0,
+    xpToNextLevel: 100,
+    coins: 0,
+    stats: {
+      gamesPlayed: 0,
+      gamesWon: 0,
+      truthsCompleted: 0,
+      daresCompleted: 0,
+      skipsUsed: 0,
+      epicVotesReceived: 0,
+      currentStreak: 0,
+      highestStreak: 0,
+    },
+    completedLevels: [],
+    unlockedAchievements: [],
+    claimedAchievements: [],
+    inventory: ['avatar_socrates_bust', 'frame_laurel_wreath'],
+    friends: [],
+    friendDetails: [],
+    role: 'user',
+    createdAt: new Date().toISOString(),
+    gameHistory: []
+  };
+}
 
-export const MOCK_FRIENDS = [
-  {
-    id: 'friend_1',
-    username: 'NeonShadow',
-    avatar: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80',
-    level: 24,
-    status: 'online',
-    currentActivity: 'In Lobby'
-  },
-  {
-    id: 'friend_2',
-    username: 'LunaValkyrie',
-    avatar: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=80',
-    level: 42,
-    status: 'playing',
-    currentActivity: 'Level 5 - Question 3/5'
-  },
-  {
-    id: 'friend_3',
-    username: 'PixelSamurai',
-    avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80',
-    level: 16,
-    status: 'offline',
-    currentActivity: 'Last seen 2 hours ago'
-  }
-];
-
-export const MOCK_LEADERBOARD: LeaderboardEntry[] = [
-  { rank: 1, userId: 'u_101', username: 'VortexQueen', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80', level: 98, xp: 48900, coins: 14200, epicVotes: 89 },
-  { rank: 2, userId: 'u_102', username: 'QuantumGhost', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80', level: 92, xp: 43200, coins: 11800, epicVotes: 74 },
-  { rank: 3, userId: 'u_103', username: 'NeonShadow', avatar: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80', level: 24, xp: 6200, coins: 2100, epicVotes: 18, isFriend: true },
-  { rank: 4, userId: 'u_104', username: 'LunaValkyrie', avatar: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=80', level: 42, xp: 14800, coins: 4900, epicVotes: 32, isFriend: true },
-  { rank: 5, userId: 'u_105', username: 'CyberPilot', avatar: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=150&auto=format&fit=crop&q=80', level: 1, xp: 40, coins: 450, epicVotes: 2 },
-  { rank: 6, userId: 'u_106', username: 'PixelSamurai', avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80', level: 16, xp: 3400, coins: 1200, epicVotes: 11, isFriend: true }
-];
+export const INITIAL_USER: UserProfile = createFreshUser('');
 
 export const INITIAL_DAILY_CHALLENGE: DailyChallenge = {
   id: 'daily_' + new Date().toISOString().slice(0, 10),
@@ -92,23 +66,65 @@ export function loadStoredUser(): UserProfile {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.username === 'CyberPilot') {
-        parsed.username = '';
-      }
-      // Ensure user role is 'user'
-      return { ...parsed, role: 'user', completedLevels: parsed.completedLevels || [1] };
+      return {
+        ...createFreshUser(parsed.username || '', parsed.email || '', parsed.id),
+        ...parsed,
+        role: 'user',
+        completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+        unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
+        claimedAchievements: Array.isArray(parsed.claimedAchievements) ? parsed.claimedAchievements : [],
+        friends: Array.isArray(parsed.friends) ? parsed.friends : [],
+        friendDetails: Array.isArray(parsed.friendDetails) ? parsed.friendDetails : [],
+        gameHistory: Array.isArray(parsed.gameHistory) ? parsed.gameHistory : []
+      };
     }
   } catch (e) {
     console.error('Failed to load user profile from storage', e);
   }
-  return INITIAL_USER;
+  return createFreshUser('');
 }
 
 export function saveStoredUser(user: UserProfile) {
   try {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    if (user.id && user.username.trim()) {
+      const mapRaw = localStorage.getItem(USERS_BY_ID_KEY);
+      const map: Record<string, UserProfile> = mapRaw ? JSON.parse(mapRaw) : {};
+      map[user.id] = user;
+      localStorage.setItem(USERS_BY_ID_KEY, JSON.stringify(map));
+    }
   } catch (e) {
     console.error('Failed to save user profile', e);
+  }
+}
+
+export function findLocalUserByNameOrEmail(username: string, email?: string): UserProfile | null {
+  try {
+    const mapRaw = localStorage.getItem(USERS_BY_ID_KEY);
+    if (!mapRaw) return null;
+    const map: Record<string, UserProfile> = JSON.parse(mapRaw);
+    const normalizedName = username.trim().toLowerCase();
+    const normalizedEmail = email?.trim().toLowerCase();
+
+    for (const profile of Object.values(map)) {
+      if (normalizedEmail && profile.email?.toLowerCase() === normalizedEmail) {
+        return profile;
+      }
+      if (normalizedName && profile.username.toLowerCase() === normalizedName) {
+        return profile;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function clearStoredActiveUser() {
+  try {
+    localStorage.removeItem(USER_STORAGE_KEY);
+  } catch {
+    // ignore
   }
 }
 
@@ -130,14 +146,15 @@ export function saveStoredReports(reports: ReportItem[]) {
   }
 }
 
-// Global cross-tab Room storage helpers
+// Global cross-tab Room storage helpers (local fallback cache)
 export function saveRoomToCatalog(room: GameRoom) {
   try {
-    localStorage.setItem(`${ROOM_PREFIX}${room.code}`, JSON.stringify(room));
+    localStorage.setItem(`${ROOM_PREFIX}${room.code.trim().toUpperCase()}`, JSON.stringify(room));
     const listRaw = localStorage.getItem(ROOMS_LIST_KEY);
     const list: string[] = listRaw ? JSON.parse(listRaw) : [];
-    if (!list.includes(room.code)) {
-      list.push(room.code);
+    const normalizedCode = room.code.trim().toUpperCase();
+    if (!list.includes(normalizedCode)) {
+      list.push(normalizedCode);
       localStorage.setItem(ROOMS_LIST_KEY, JSON.stringify(list));
     }
   } catch (e) {

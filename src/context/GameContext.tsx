@@ -17,7 +17,9 @@ import {
 import { 
   loadStoredUser, 
   saveStoredUser, 
-  INITIAL_USER, 
+  createFreshUser,
+  findLocalUserByNameOrEmail,
+  clearStoredActiveUser,
   INITIAL_DAILY_CHALLENGE, 
   loadStoredReports, 
   saveStoredReports,
@@ -30,7 +32,16 @@ import { SHOP_ITEMS } from '../data/shopItems';
 import { getCardForLevel } from '../data/levelQuestions';
 import { getRandomWordChoices, generateWordHint } from '../data/skribblWords';
 import { sound } from '../services/soundEngine';
-import { realtimeSync } from '../services/supabase';
+import { 
+  realtimeSync,
+  supabase,
+  isSupabaseConfigured,
+  upsertCloudProfile,
+  fetchCloudProfile,
+  fetchRoomFromCloud,
+  saveRoomToCloud,
+  signOutCloud
+} from '../services/supabase';
 import { livekitService, VideoParticipant } from '../services/livekit';
 
 export type ViewType = 
@@ -56,6 +67,7 @@ interface GameContextType {
   user: UserProfile;
   currentView: ViewType;
   activeRoom: GameRoom | null;
+  preselectedMode: GameMode | null;
   dailyChallenge: DailyChallenge;
   reports: ReportItem[];
   isMuted: boolean;
@@ -65,7 +77,9 @@ interface GameContextType {
   isAudioOnly: boolean;
   isSpeakerMuted: boolean;
   setCurrentView: (view: ViewType) => void;
-  login: (username: string, email?: string, isGuest?: boolean) => void;
+  setPreselectedMode: (mode: GameMode | null) => void;
+  setAuthenticatedUser: (profile: UserProfile) => void;
+  login: (username: string, email?: string) => void;
   logout: () => void;
   updateProfile: (data: Partial<UserProfile>) => void;
   addXP: (amount: number) => void;
@@ -75,14 +89,15 @@ interface GameContextType {
   equipShopItem: (itemId: string) => void;
   createRoom: (config: { 
     name: string; 
+    customCode: string;
     mode: GameMode; 
     selectedLevel: number; 
     categories: CardCategory[]; 
     maxPlayers: number; 
     turnDuration: number;
     adminName?: string;
-  }) => string;
-  joinRoom: (codeOrUrl: string, playerName?: string) => boolean;
+  }) => Promise<string | null>;
+  joinRoom: (codeOrUrl: string, playerName?: string) => Promise<boolean>;
   leaveRoom: () => void;
   startGame: () => void;
   triggerSyncSpin: (targetPlayer: RoomPlayer, finalAngle: number) => void;
@@ -91,7 +106,8 @@ interface GameContextType {
   submitChallengerResponse: (
     type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion',
     content: string,
-    note?: string
+    note?: string,
+    aiEvaluation?: ChallengeSubmission['aiEvaluation']
   ) => void;
   markChallengeCompleted: (bonus?: boolean) => void;
   disagreeChallenge: (penaltyAmount?: number) => void;
@@ -129,6 +145,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [user, setUser] = useState<UserProfile>(loadStoredUser);
   const [currentView, setCurrentView] = useState<ViewType>('intro');
   const [activeRoom, setActiveRoom] = useState<GameRoom | null>(null);
+  const [preselectedMode, setPreselectedMode] = useState<GameMode | null>(null);
   const [dailyChallenge, setDailyChallenge] = useState<DailyChallenge>(INITIAL_DAILY_CHALLENGE);
   const [reports, setReports] = useState<ReportItem[]>(loadStoredReports);
   const [isMuted, setIsMuted] = useState<boolean>(sound.getMuted());
@@ -138,9 +155,57 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isAudioOnly, setIsAudioOnly] = useState<boolean>(false);
   const [isSpeakerMuted, setIsSpeakerMuted] = useState<boolean>(false);
 
-  // Sync user state changes to local storage
+  // Restore authenticated Supabase Cloud session & subscribe to auth state changes
+  useEffect(() => {
+    if (!supabase) return;
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      const authUser = data.session?.user;
+      if (authUser) {
+        const cloudProfile = await fetchCloudProfile(authUser.id);
+        if (cloudProfile) {
+          setUser(cloudProfile);
+        } else {
+          const metaName = (authUser.user_metadata?.username as string) || (authUser.user_metadata?.full_name as string) || '';
+          const fresh = createFreshUser(metaName, authUser.email || '', authUser.id);
+          setUser(fresh);
+          if (fresh.username) {
+            void upsertCloudProfile(fresh);
+          }
+        }
+      }
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session?.user) {
+        const cloudProfile = await fetchCloudProfile(session.user.id);
+        if (cloudProfile) {
+          setUser(cloudProfile);
+        } else {
+          const metaName = (session.user.user_metadata?.username as string) || (session.user.user_metadata?.full_name as string) || '';
+          const fresh = createFreshUser(metaName, session.user.email || '', session.user.id);
+          setUser(fresh);
+          if (fresh.username) {
+            await upsertCloudProfile(fresh);
+          }
+        }
+      } else if (event === 'SIGNED_OUT') {
+        clearStoredActiveUser();
+        setUser(createFreshUser(''));
+      }
+    });
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Sync user state changes to local storage AND Supabase Cloud
   useEffect(() => {
     saveStoredUser(user);
+    if (isSupabaseConfigured && user.username.trim()) {
+      void upsertCloudProfile(user);
+    }
   }, [user]);
 
   // Sync reports
@@ -250,22 +315,37 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }));
   };
 
-  const login = (username: string, email?: string, isGuest: boolean = false) => {
+  const setAuthenticatedUser = (profile: UserProfile) => {
+    setUser(profile);
+    saveStoredUser(profile);
+    if (profile.username.trim()) {
+      setCurrentView('dashboard');
+    } else {
+      setCurrentView('onboarding');
+    }
+  };
+
+  const login = (username: string, email?: string) => {
+    const cleanName = username.trim();
+    if (!cleanName) return;
     sound.playClick();
-    const newUser: UserProfile = {
-      ...INITIAL_USER,
-      id: isGuest ? 'guest_' + Math.random().toString(36).substring(2, 7) : 'user_' + Math.random().toString(36).substring(2, 8),
-      username: username || (isGuest ? 'Guest_TruthSeeker' : 'CyberPilot'),
-      email: email || (isGuest ? undefined : 'pilot@truthverse.io'),
-      createdAt: new Date().toISOString()
-    };
-    setUser(newUser);
+
+    // Load existing isolated profile for this specific player if available, otherwise start fresh at 0 XP/Coins
+    const existing = findLocalUserByNameOrEmail(cleanName, email);
+    const activeProfile = existing
+      ? { ...existing, email: email?.trim() || existing.email }
+      : createFreshUser(cleanName, email?.trim());
+
+    setUser(activeProfile);
     setCurrentView('dashboard');
   };
 
   const logout = () => {
     sound.playClick();
     livekitService.leave();
+    void signOutCloud();
+    clearStoredActiveUser();
+    setUser(createFreshUser(''));
     setActiveRoom(null);
     setCurrentView('landing');
   };
@@ -321,28 +401,40 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // ROOM ACTIONS
-  const createRoom = (config: {
+  const createRoom = async (config: {
     name: string;
+    customCode: string;
     mode: GameMode;
     selectedLevel: number;
     categories: CardCategory[];
     maxPlayers: number;
     turnDuration: number;
     adminName?: string;
-  }): string => {
+  }): Promise<string | null> => {
     sound.playClick();
-    const code = 'TV-' + Math.floor(1000 + Math.random() * 9000);
-    const chosenLevel = Math.max(1, Math.min(100, config.selectedLevel || 1));
-    const effectiveAdminName = config.adminName?.trim() || user.username || 'Host';
+    const effectiveAdminName = (config.adminName || user.username || '').trim();
+    const effectiveRoomName = config.name.trim();
+    const code = config.customCode.replace(/[^A-Za-z0-9-]/g, '').toUpperCase().trim();
 
-    if (config.adminName && config.adminName.trim()) {
-      setUser(prev => ({ ...prev, username: config.adminName!.trim() }));
+    if (!effectiveAdminName || !effectiveRoomName || !code) {
+      return null;
+    }
+
+    const chosenLevel = Math.max(1, Math.min(150, config.selectedLevel || 1));
+
+    if (config.adminName && config.adminName.trim() && config.adminName.trim() !== user.username) {
+      const matched = findLocalUserByNameOrEmail(effectiveAdminName);
+      if (matched) {
+        setUser(matched);
+      } else {
+        setUser(prev => ({ ...prev, username: effectiveAdminName }));
+      }
     }
 
     const newRoom: GameRoom = {
       id: 'room_' + Date.now(),
       code,
-      name: config.name.trim() || `${effectiveAdminName}'s Room`,
+      name: effectiveRoomName,
       hostId: user.id,
       mode: config.mode,
       selectedLevel: chosenLevel,
@@ -377,87 +469,97 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       createdAt: new Date().toISOString()
     };
 
+    setPreselectedMode(null);
     setActiveRoom(newRoom);
     saveRoomToCatalog(newRoom);
+    if (supabase) {
+      await saveRoomToCloud(newRoom);
+    }
     realtimeSync.broadcastRoomUpdate(newRoom);
     setCurrentView('waiting_room');
     return code;
   };
 
-  // Extracts clean room code from either raw "TV-1234" or URL "http://site.com/?room=TV-1234"
+  // Extracts clean room code from either raw code or URL "https://site.com/?room=CODE"
   const extractRoomCode = (input: string): string => {
     let raw = input.trim();
-    if (raw.includes('room=')) {
+    if (raw.includes('room=') || raw.includes('join=')) {
       try {
         const urlObj = new URL(raw.startsWith('http') ? raw : `http://dummy.io/${raw}`);
-        const found = urlObj.searchParams.get('room');
+        const found = urlObj.searchParams.get('room') || urlObj.searchParams.get('join');
         if (found) raw = found;
       } catch {
-        const parts = raw.split('room=');
+        const parts = raw.split(/room=|join=/);
         if (parts[1]) raw = parts[1].split('&')[0];
       }
     }
     return raw.replace(/[^A-Za-z0-9-]/g, '').toUpperCase();
   };
 
-  const joinRoom = (codeOrUrl: string, playerName?: string): boolean => {
+  const joinRoom = async (codeOrUrl: string, playerName?: string): Promise<boolean> => {
     sound.playClick();
     const cleanCode = extractRoomCode(codeOrUrl);
 
     if (!cleanCode) {
-      alert("Invalid room code or URL. Please verify the room invitation.");
       return false;
     }
 
-    // Update player name if provided
-    let joiningUsername = user.username;
-    if (playerName && playerName.trim()) {
-      joiningUsername = playerName.trim();
-      updateProfile({ username: joiningUsername });
+    const joiningUsername = (playerName || user.username || '').trim();
+    if (!joiningUsername) {
+      return false;
     }
 
-    // Search room in storage catalog or active sync
-    let roomToJoin: GameRoom | null = getRoomFromCatalog(cleanCode);
+    // 1. Check Supabase Cloud first if configured (enables cross-device cloud multiplayer!)
+    let roomToJoin: GameRoom | null = null;
+    if (supabase) {
+      roomToJoin = await fetchRoomFromCloud(cleanCode);
+    }
+
+    // 2. Fallback to local catalog or in-memory room
+    if (!roomToJoin) {
+      roomToJoin = getRoomFromCatalog(cleanCode);
+    }
     if (!roomToJoin && activeRoom?.code === cleanCode) {
       roomToJoin = activeRoom;
     }
 
     if (!roomToJoin) {
-      alert(`Room "${cleanCode}" was not found. Please verify the room code or link from the host.`);
       return false;
     }
 
     // Check player capacity
     if (roomToJoin.players.length >= roomToJoin.maxPlayers && !roomToJoin.players.some(p => p.id === user.id)) {
-      alert("This room is already at full capacity!");
       return false;
     }
 
-    // In multi-tab testing on the same browser, generate a distinct ID for the joining player
-    let effectivePlayerId = user.id;
-    if (roomToJoin.hostId === user.id) {
-      effectivePlayerId = 'guest_' + Math.random().toString(36).substring(2, 9);
-      setUser(prev => ({ ...prev, id: effectivePlayerId, username: joiningUsername }));
+    // Ensure joining user has their own isolated player identity if joining from a second tab as another person
+    let activeJoiningUser = user;
+    if (roomToJoin.hostId === user.id && joiningUsername.toLowerCase() !== (roomToJoin.players[0]?.username || '').toLowerCase()) {
+      const existingByName = findLocalUserByNameOrEmail(joiningUsername);
+      activeJoiningUser = existingByName || createFreshUser(joiningUsername);
+      setUser(activeJoiningUser);
+    } else if (user.username !== joiningUsername) {
+      activeJoiningUser = { ...user, username: joiningUsername };
+      setUser(activeJoiningUser);
     }
 
-    // Add or update current player
-    const existingIndex = roomToJoin.players.findIndex(p => p.id === effectivePlayerId);
-    let updatedPlayers = [...roomToJoin.players];
+    const existingIndex = roomToJoin.players.findIndex(p => p.id === activeJoiningUser.id);
+    const updatedPlayers = [...roomToJoin.players];
 
     if (existingIndex >= 0) {
       updatedPlayers[existingIndex] = {
         ...updatedPlayers[existingIndex],
         username: joiningUsername,
-        avatar: user.avatar,
+        avatar: activeJoiningUser.avatar,
         connected: true
       };
     } else {
       updatedPlayers.push({
-        id: effectivePlayerId,
+        id: activeJoiningUser.id,
         username: joiningUsername,
-        avatar: user.avatar,
-        frame: user.frame,
-        level: user.level,
+        avatar: activeJoiningUser.avatar,
+        frame: activeJoiningUser.frame,
+        level: activeJoiningUser.level,
         isHost: false,
         isReady: true,
         connected: true,
@@ -475,6 +577,9 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     setActiveRoom(updatedRoom);
     saveRoomToCatalog(updatedRoom);
+    if (supabase) {
+      await saveRoomToCloud(updatedRoom);
+    }
     realtimeSync.broadcastRoomUpdate(updatedRoom);
 
     if (updatedRoom.status === 'waiting') {
@@ -767,7 +872,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const submitChallengerResponse = (
     type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion',
     content: string,
-    note?: string
+    note?: string,
+    aiEvaluation?: ChallengeSubmission['aiEvaluation']
   ) => {
     if (!activeRoom || !activeRoom.displayedQuestion) return;
     sound.playSuccess();
@@ -775,11 +881,12 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const submission: ChallengeSubmission = {
       playerId: user.id,
-      playerName: user.username || 'Challenger',
+      playerName: user.username,
       type,
       content,
       note,
-      submittedAt: Date.now()
+      submittedAt: Date.now(),
+      aiEvaluation
     };
 
     const updatedRoom: GameRoom = {
@@ -1130,17 +1237,20 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
-  // Host advances match to next Level (e.g. Level 5 -> Level 6)
+  // Host advances match to next Level continuously (e.g. Level 100 -> Level 101+)
   const advanceToNextLevel = () => {
     if (!activeRoom) return;
     sound.playSuccess();
-    const nextLvl = Math.min(100, activeRoom.selectedLevel + 1);
+    const nextLvl = activeRoom.selectedLevel + 1;
 
     const updatedRoom: GameRoom = {
       ...activeRoom,
       selectedLevel: nextLvl,
       currentRound: 1, // Reset to Question 1 of 5
-      status: 'choosing',
+      status: 'wheel_spin',
+      targetPlayerId: null,
+      displayedQuestion: null,
+      submittedAnswer: null,
       currentCard: null,
       activeSubmission: null,
       votes: {},
@@ -1261,6 +1371,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         user,
         currentView,
         activeRoom,
+        preselectedMode,
         dailyChallenge,
         reports,
         isMuted,
@@ -1270,6 +1381,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isAudioOnly,
         isSpeakerMuted,
         setCurrentView,
+        setPreselectedMode,
+        setAuthenticatedUser,
         login,
         logout,
         updateProfile,

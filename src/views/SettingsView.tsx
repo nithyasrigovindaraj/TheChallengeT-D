@@ -147,10 +147,10 @@ export const SettingsView: React.FC = () => {
             />
             <div>
               <span className="block text-xs font-semibold text-white">
-                Romantic Couple Mode Content Enabled
+                Multiplayer Cuppid Mode Enabled
               </span>
               <span className="text-[11px] text-slate-400">
-                Allows participation in intimate Couple Mode challenges and questions.
+                Allows participation in sweet & playful multiplayer Cuppid challenges (2–10 players).
               </span>
             </div>
           </label>

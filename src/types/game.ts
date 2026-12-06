@@ -69,6 +69,15 @@ export interface GameSessionRecord {
   badge: string;
 }
 
+export interface FriendEntry {
+  id: string;
+  username: string;
+  avatar: string;
+  level: number;
+  status: 'online' | 'playing' | 'offline';
+  currentActivity?: string;
+}
+
 export interface UserProfile {
   id: string;
   username: string;
@@ -85,6 +94,7 @@ export interface UserProfile {
   claimedAchievements: string[];
   inventory: string[];
   friends: string[];
+  friendDetails?: FriendEntry[];
   role: 'user' | 'admin';
   is18Plus?: boolean;
   ageConfirmed?: boolean;
@@ -155,38 +165,12 @@ export interface ChallengeSubmission {
   content: string; // answer text, photo url/base64, audio url, or drawing dataUrl
   note?: string;
   submittedAt: number;
-}
-
-export interface DrawGuessGuess {
-  id: string;
-  playerId: string;
-  playerName: string;
-  text: string;
-  isCorrect: boolean;
-  timestamp: number;
-}
-
-export interface DrawGuessState {
-  drawerId: string;
-  drawerName: string;
-  phase: 'word_select' | 'drawing' | 'round_end';
-  wordChoices: string[];
-  selectedWord: string;
-  hintText: string;
-  currentStrokes: string | null;
-  roundDuration: number;
-  roundStartedAt: number;
-  guessedPlayerIds: string[];
-  guesses: DrawGuessGuess[];
-}
-
-export interface ChallengeSubmission {
-  playerId: string;
-  playerName: string;
-  type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion';
-  content: string; // answer text, photo url/base64, audio url, or drawing dataUrl
-  note?: string;
-  submittedAt: number;
+  aiEvaluation?: {
+    status: 'approved' | 'rejected' | 'flagged';
+    overallConfidence: number;
+    aiGeneratedRisk: number;
+    verdictTitle: string;
+  };
 }
 
 export interface GameRoom {

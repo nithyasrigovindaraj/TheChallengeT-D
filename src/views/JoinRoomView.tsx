@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, KeyRound, User, AlertCircle, Link as LinkIcon, Swords } from 'lucide-react';
+import { ArrowRight, User, AlertCircle, Link as LinkIcon, Swords, Loader2 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
 
@@ -9,33 +9,38 @@ export const JoinRoomView: React.FC = () => {
   const [playerName, setPlayerName] = useState(user.username || '');
   const [roomCodeOrUrl, setRoomCodeOrUrl] = useState('');
   const [error, setError] = useState('');
+  const [isJoining, setIsJoining] = useState(false);
 
-  // Check URL query param ?room=CODE
+  // Check URL query param ?room=CODE or ?join=CODE
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const roomParam = params.get('room');
+    const roomParam = params.get('room') || params.get('join');
     if (roomParam) {
       setRoomCodeOrUrl(roomParam.trim().toUpperCase());
     }
   }, []);
 
-  const handleJoin = (e: React.FormEvent) => {
+  const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     if (!playerName.trim()) {
-      setError('Please enter your player nickname!');
+      setError('Please enter your own player nickname.');
       return;
     }
 
     if (!roomCodeOrUrl.trim()) {
-      setError('Please enter a room code or paste the link!');
+      setError('Please enter the room code or paste the invite link.');
       return;
     }
 
-    const success = joinRoom(roomCodeOrUrl.trim(), playerName.trim());
+    setIsJoining(true);
+    const success = await joinRoom(roomCodeOrUrl.trim(), playerName.trim());
+    setIsJoining(false);
+
     if (!success) {
-      setError('Could not find that room. Check the code and try again!');
+      sound.playFail();
+      setError('Could not find that room or the room is full. Check the room code and try again.');
     }
   };
 
@@ -64,7 +69,7 @@ export const JoinRoomView: React.FC = () => {
             JOIN SERVER
           </h1>
           <p className="text-xs text-slate-300 mt-1 font-pixel">
-            Enter player nickname and room code to join friends! ⚔️
+            Enter your nickname and the room code shared by your host! ⚔️
           </p>
         </div>
 
@@ -81,14 +86,14 @@ export const JoinRoomView: React.FC = () => {
           <div>
             <label className="block text-[11px] font-mc text-yellow-300 mb-1.5 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Player Nickname</span>
+              <span>Your Player Name *</span>
             </label>
             <input
               type="text"
               required
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
-              placeholder="Enter player nickname..."
+              placeholder="Enter your name..."
               className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
             />
           </div>
@@ -98,7 +103,7 @@ export const JoinRoomView: React.FC = () => {
             <div className="flex justify-between items-center mb-1.5">
               <label className="text-[11px] font-mc text-yellow-300 flex items-center gap-1.5">
                 <LinkIcon className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Room Code / Link</span>
+                <span>Room Code or Invite Link *</span>
               </label>
               <button
                 type="button"
@@ -113,7 +118,7 @@ export const JoinRoomView: React.FC = () => {
               required
               value={roomCodeOrUrl}
               onChange={(e) => setRoomCodeOrUrl(e.target.value.toUpperCase())}
-              placeholder="e.g. SOC-8492 or invite link..."
+              placeholder="Enter room code or invite URL..."
               className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-mono font-bold placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
             />
           </div>
@@ -121,9 +126,17 @@ export const JoinRoomView: React.FC = () => {
           {/* Join Button */}
           <button
             type="submit"
+            disabled={isJoining}
             className="mc-btn-emerald w-full py-3.5 text-xs font-mc tracking-wider uppercase flex items-center justify-center gap-2 mt-3"
           >
-            <span>CONNECT TO SERVER ➔</span>
+            {isJoining ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                <span>CONNECT TO SERVER</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
       </div>

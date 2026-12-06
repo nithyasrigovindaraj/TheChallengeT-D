@@ -12,7 +12,8 @@ import {
   Edit3, 
   Share2,
   Calendar,
-  Heart
+  Heart,
+  LogOut
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
@@ -20,7 +21,7 @@ import { LEVELS } from '../data/levels';
 import { ACHIEVEMENTS } from '../data/achievements';
 
 export const ProfileView: React.FC = () => {
-  const { user, updateProfile, setCurrentView } = useGame();
+  const { user, updateProfile, setCurrentView, logout } = useGame();
   const [isEditing, setIsEditing] = useState(false);
   const [newUsername, setNewUsername] = useState(user.username);
 
@@ -104,7 +105,7 @@ export const ProfileView: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => {
               sound.playClick();
@@ -124,6 +125,16 @@ export const ProfileView: React.FC = () => {
             className="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 text-xs font-bold font-['Orbitron'] transition-colors"
           >
             Cosmetic Shop
+          </button>
+          <button
+            onClick={() => {
+              logout();
+              setCurrentView('login');
+            }}
+            className="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Switch Player / Sign Out</span>
           </button>
         </div>
       </div>

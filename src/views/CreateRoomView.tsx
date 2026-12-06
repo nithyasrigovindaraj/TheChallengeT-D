@@ -1,20 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   Flame, 
   Heart, 
   Swords, 
   Dice5, 
-  Timer, 
-  Check, 
-  Sparkles, 
   Clock, 
   Layers,
   ArrowRight,
   User,
   Home,
   Palette,
-  ShieldCheck 
+  Check,
+  KeyRound,
+  Loader2
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { GameMode, CardCategory } from '../types/game';
@@ -22,21 +21,30 @@ import { getLevelData } from '../data/levels';
 import { sound } from '../services/soundEngine';
 
 export const CreateRoomView: React.FC = () => {
-  const { user, createRoom } = useGame();
+  const { user, createRoom, preselectedMode, setPreselectedMode } = useGame();
 
   const [adminName, setAdminName] = useState(user.username || '');
   const [roomName, setRoomName] = useState('');
-  const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
+  const [roomCode, setRoomCode] = useState('');
+  const [selectedMode, setSelectedMode] = useState<GameMode>(preselectedMode || 'classic');
   const [selectedLevel, setSelectedLevel] = useState<number>(user.level || 1);
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [turnDuration, setTurnDuration] = useState(60);
   const [error, setError] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<CardCategory[]>([
     'Funny',
     'Friendship',
     'Performance',
     'Creative'
   ]);
+
+  useEffect(() => {
+    if (preselectedMode) {
+      handleModeChange(preselectedMode);
+      setPreselectedMode(null);
+    }
+  }, [preselectedMode]);
 
   const allCategories: CardCategory[] = [
     'Funny',
@@ -73,29 +81,42 @@ export const CreateRoomView: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     if (!adminName.trim()) {
-      setError('Please enter your name as the game admin');
+      setError('Please enter your own name as the game host.');
       return;
     }
 
     if (!roomName.trim()) {
-      setError('Please enter a name for your private room');
+      setError('Please enter a name for your room.');
       return;
     }
 
-    createRoom({
+    const cleanCode = roomCode.replace(/[^A-Za-z0-9-]/g, '').toUpperCase().trim();
+    if (!cleanCode || cleanCode.length < 2) {
+      setError('Please enter your Room Code / Number (at least 2 letters or numbers).');
+      return;
+    }
+
+    setIsCreating(true);
+    const createdCode = await createRoom({
       adminName: adminName.trim(),
       name: roomName.trim(),
+      customCode: cleanCode,
       mode: selectedMode,
       selectedLevel,
       categories: selectedCategories,
       maxPlayers,
       turnDuration
     });
+    setIsCreating(false);
+
+    if (!createdCode) {
+      setError('Unable to create room. Verify your host name, room name, and room code.');
+    }
   };
 
   const levelInfo = getLevelData(selectedLevel);
@@ -114,7 +135,7 @@ export const CreateRoomView: React.FC = () => {
             CRAFT A PARTY SERVER
           </h1>
           <p className="text-xs text-slate-300 max-w-md mx-auto font-pixel">
-            Configure your world settings, pick a game mode, and invite your squad! ⚔️
+            Set your own Room Name, Room Code / Number, game mode, and invite your squad! ⚔️
           </p>
         </div>
 
@@ -126,20 +147,20 @@ export const CreateRoomView: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           
-          {/* Dual Inputs: Host Name & Room Name */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Host Name, Room Name & Custom Room No / Code (Zero Default Strings!) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* 1. Host's Name */}
             <div>
               <label className="block text-[11px] font-mc text-yellow-300 mb-1.5 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Host Nickname</span>
+                <span>Your Name *</span>
               </label>
               <input
                 type="text"
                 required
                 value={adminName}
                 onChange={(e) => setAdminName(e.target.value)}
-                placeholder="Enter host nickname..."
+                placeholder="Enter your name..."
                 className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
               />
             </div>
@@ -148,15 +169,32 @@ export const CreateRoomView: React.FC = () => {
             <div>
               <label className="block text-[11px] font-mc text-yellow-300 mb-1.5 flex items-center gap-1.5">
                 <Home className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Server Room Name</span>
+                <span>Room Name *</span>
               </label>
               <input
                 type="text"
                 required
                 value={roomName}
                 onChange={(e) => setRoomName(e.target.value)}
-                placeholder="e.g. Squad Nether Hub, Truth Vault..."
+                placeholder="Enter room name..."
                 className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-pixel placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
+              />
+            </div>
+
+            {/* 3. Custom Room Code / Number */}
+            <div>
+              <label className="block text-[11px] font-mc text-yellow-300 mb-1.5 flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                <span>Room Code / No. *</span>
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={16}
+                value={roomCode}
+                onChange={(e) => setRoomCode(e.target.value.replace(/[^A-Za-z0-9-]/g, '').toUpperCase())}
+                placeholder="Enter your room code..."
+                className="w-full px-3.5 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs font-mono font-bold uppercase placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
               />
             </div>
           </div>
@@ -310,10 +348,17 @@ export const CreateRoomView: React.FC = () => {
           {/* Submit Button */}
           <button
             type="submit"
+            disabled={isCreating}
             className="mc-btn-emerald w-full py-4 text-xs font-mc tracking-wider uppercase flex items-center justify-center gap-2 mt-4"
           >
-            <span>CRAFT SERVER & GET ROOM CODE ➔</span>
-            <ArrowRight className="w-4 h-4 stroke-[3]" />
+            {isCreating ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                <span>CRAFT SERVER & OPEN LOBBY</span>
+                <ArrowRight className="w-4 h-4 stroke-[3]" />
+              </>
+            )}
           </button>
         </form>
       </div>

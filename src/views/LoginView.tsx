@@ -1,67 +1,118 @@
 import React, { useState } from 'react';
-import { Zap, Mail, Lock, User, ArrowRight, ShieldCheck, Check } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Cloud, AlertCircle, Swords, Loader2 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
+import {
+  isSupabaseConfigured,
+  signInWithCloud,
+  signUpWithCloud,
+  signInWithGoogleCloud
+} from '../services/supabase';
 
 export const LoginView: React.FC = () => {
-  const { login, setCurrentView } = useGame();
+  const { login, setAuthenticatedUser } = useGame();
   const [isRegister, setIsRegister] = useState(false);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [ageConfirmed, setAgeConfirmed] = useState(true);
+  const [safetyConfirmed, setSafetyConfirmed] = useState(true);
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim()) {
-      alert('Please enter a username');
+    setError('');
+
+    const cleanName = username.trim();
+    const cleanEmail = email.trim();
+
+    if (!cleanName && (isRegister || !isSupabaseConfigured)) {
+      setError('Please enter your own player name.');
       return;
     }
-    if (!ageConfirmed) {
-      alert('Please confirm you agree to Truthverse Community Safety & Age rules.');
+    if (!safetyConfirmed) {
+      setError('Please confirm you agree to Community Safety rules.');
       return;
     }
-    login(username.trim(), email.trim(), false);
+
+    // If Supabase Cloud Auth is configured and email/password provided, use real cloud auth
+    if (isSupabaseConfigured && cleanEmail && password) {
+      setIsLoading(true);
+      const res = isRegister
+        ? await signUpWithCloud(cleanEmail, password, cleanName)
+        : await signInWithCloud(cleanEmail, password);
+      setIsLoading(false);
+
+      if (res.error) {
+        sound.playFail();
+        setError(res.error);
+        return;
+      }
+      if (res.user) {
+        sound.playSuccess();
+        setAuthenticatedUser(res.user);
+        return;
+      }
+    }
+
+    // Direct local/session player sign-in (strictly uses the user's entered name, zero defaults)
+    if (!cleanName) {
+      setError('Please enter your player name to continue.');
+      return;
+    }
+    login(cleanName, cleanEmail || undefined);
   };
 
-  const handleGuestLogin = () => {
+  const handleGoogleAuth = async () => {
+    setError('');
     sound.playClick();
-    login('Guest_' + Math.floor(100 + Math.random() * 900), undefined, true);
-  };
-
-  const handleGoogleAuth = () => {
-    sound.playSuccess();
-    login('GoogleUser_' + Math.floor(10 + Math.random() * 90), 'user@gmail.com', false);
+    if (!isSupabaseConfigured) {
+      setError('Google Cloud Sign-In requires Supabase Cloud credentials in .env. Enter your Player Name above to continue.');
+      return;
+    }
+    setIsLoading(true);
+    const res = await signInWithGoogleCloud();
+    setIsLoading(false);
+    if (res.error) {
+      setError(res.error);
+    }
   };
 
   return (
-    <div className="relative z-10 min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md p-8 rounded-3xl bg-slate-900/80 backdrop-blur-2xl border border-purple-500/30 shadow-[0_0_50px_rgba(168,85,247,0.2)]">
+    <div className="relative z-10 min-h-[80vh] flex items-center justify-center px-4 py-10 font-pixel select-none">
+      <div className="w-full max-w-md mc-panel p-6 sm:p-8 space-y-5">
         {/* Header */}
-        <div className="text-center mb-6">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-purple-600 to-cyan-400 p-0.5 mb-3 shadow-glow-purple">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-              <Zap className="w-6 h-6 text-cyan-400" />
-            </div>
+        <div className="text-center space-y-2">
+          <div className="mc-slot w-14 h-14 mx-auto flex items-center justify-center bg-[#222]">
+            <Swords className="w-6 h-6 text-emerald-400" />
           </div>
-          <h2 className="text-2xl font-black font-['Orbitron'] text-white">
-            {isRegister ? 'JOIN THE TRUTHVERSE' : 'AUTHENTICATE'}
+          <h2 className="font-mc text-lg sm:text-xl text-yellow-300 mc-text-shadow">
+            {isRegister ? 'CREATE PLAYER PROFILE' : 'PLAYER SIGN IN'}
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            {isRegister ? 'Create your unique gamer identity and start climbing the ranks' : 'Log into your profile to continue your journey'}
+          <p className="text-xs text-slate-300">
+            {isRegister
+              ? 'Register your personal player profile so only your progress is tracked.'
+              : 'Sign in with your own name or cloud account to load your personal stats.'}
           </p>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#161616] border border-[#444] text-[10px]">
+            <Cloud className={`w-3.5 h-3.5 ${isSupabaseConfigured ? 'text-emerald-400' : 'text-amber-400'}`} />
+            <span className={isSupabaseConfigured ? 'text-emerald-400' : 'text-amber-300'}>
+              {isSupabaseConfigured ? 'Cloud Sync Active (Supabase)' : 'Local Profile Mode (Add Supabase API for Cloud Sync)'}
+            </span>
+          </div>
         </div>
 
         {/* Tab switch */}
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-950 border border-white/10 mb-6">
+        <div className="grid grid-cols-2 p-1 bg-[#141111] border border-[#444]">
           <button
             type="button"
             onClick={() => {
               sound.playClick();
               setIsRegister(false);
+              setError('');
             }}
-            className={`py-2 text-xs font-bold font-['Orbitron'] rounded-lg transition-all ${
-              !isRegister ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'
+            className={`py-2 text-[11px] font-mc transition-all ${
+              !isRegister ? 'bg-[#2ecc71] text-black' : 'text-slate-400 hover:text-white'
             }`}
           >
             SIGN IN
@@ -71,135 +122,128 @@ export const LoginView: React.FC = () => {
             onClick={() => {
               sound.playClick();
               setIsRegister(true);
+              setError('');
             }}
-            className={`py-2 text-xs font-bold font-['Orbitron'] rounded-lg transition-all ${
-              isRegister ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'
+            className={`py-2 text-[11px] font-mc transition-all ${
+              isRegister ? 'bg-[#2ecc71] text-black' : 'text-slate-400 hover:text-white'
             }`}
           >
             SIGN UP
           </button>
         </div>
 
+        {error && (
+          <div className="p-3 bg-red-950/80 border-2 border-red-500 text-red-200 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+            <span>{error}</span>
+          </div>
+        )}
+
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Gamer Username
+            <label className="block text-[11px] font-mc text-yellow-300 mb-1.5">
+              Your Player Name {(isRegister || !isSupabaseConfigured) ? '*' : '(Optional for Email Sign-In)'}
             </label>
             <div className="relative">
-              <User className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <User className="absolute left-3 top-3 w-4 h-4 text-emerald-400" />
               <input
                 type="text"
-                required
+                required={isRegister || !isSupabaseConfigured}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. CyberValkyrie"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-purple-500 transition-colors"
+                placeholder="Enter your real name or tag..."
+                className="w-full pl-10 pr-4 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Email Address
+            <label className="block text-[11px] font-mc text-yellow-300 mb-1.5">
+              Email Address {isSupabaseConfigured ? '*' : '(Optional)'}
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <Mail className="absolute left-3 top-3 w-4 h-4 text-cyan-400" />
               <input
                 type="email"
+                required={isSupabaseConfigured}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="pilot@truthverse.io"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-purple-500 transition-colors"
+                placeholder="Enter your email..."
+                className="w-full pl-10 pr-4 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-purple-500 transition-colors"
-              />
+          {isSupabaseConfigured && (
+            <div>
+              <label className="block text-[11px] font-mc text-yellow-300 mb-1.5">
+                Password *
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 w-4 h-4 text-rose-400" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password (min 6 chars)..."
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-yellow-400"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Age and safety checkbox */}
+          {/* Safety checkbox */}
           <label className="flex items-start gap-2 pt-1 cursor-pointer">
             <input
               type="checkbox"
-              checked={ageConfirmed}
-              onChange={(e) => setAgeConfirmed(e.target.checked)}
-              className="mt-0.5 w-4 h-4 accent-purple-500 rounded"
+              checked={safetyConfirmed}
+              onChange={(e) => setSafetyConfirmed(e.target.checked)}
+              className="mt-0.5 w-4 h-4 accent-emerald-500 rounded"
             />
-            <span className="text-[11px] text-slate-400">
-              I confirm I am of appropriate age and agree to TRUTHVERSE safety guidelines.
+            <span className="text-[11px] text-slate-300">
+              I agree to Community Safety Guidelines and fair-play verification rules.
             </span>
           </label>
 
           {/* Submit */}
           <button
             type="submit"
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-bold font-['Orbitron'] text-xs tracking-wider uppercase shadow-lg shadow-purple-600/30 transition-all flex items-center justify-center gap-2 active:scale-95"
+            disabled={isLoading}
+            className="mc-btn-emerald w-full py-3.5 text-xs font-mc tracking-wider uppercase flex items-center justify-center gap-2"
           >
-            <span>{isRegister ? 'CREATE ACCOUNT' : 'ENTER TRUTHVERSE'}</span>
-            <ArrowRight className="w-4 h-4" />
+            {isLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                <span>{isRegister ? 'CREATE MY PROFILE' : 'ENTER AS THIS PLAYER'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px bg-white/10 flex-1" />
-          <span className="text-[10px] text-slate-500 uppercase font-mono">or quick connect</span>
-          <div className="h-px bg-white/10 flex-1" />
-        </div>
+        {isSupabaseConfigured && (
+          <>
+            <div className="my-4 flex items-center gap-3">
+              <div className="h-px bg-[#444] flex-1" />
+              <span className="text-[10px] text-slate-400 uppercase font-mc">or</span>
+              <div className="h-px bg-[#444] flex-1" />
+            </div>
 
-        {/* Google Auth & Guest Mode */}
-        <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={handleGoogleAuth}
-            className="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-200 border border-white/10 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
-              <path
-                fill="#EA4335"
-                d="M12 5c1.7 0 3 .6 4 1.5l3-3C17.2 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"
-              />
-              <path
-                fill="#4285F4"
-                d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.8s.2-2.1.4-2.8L1.9 6.3C.7 8.7 0 10.3 0 12s.7 3.3 1.9 5.7l3.7-2.9z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.4-6.4-5.2L1.9 16C3.7 19.7 7.5 23 12 23z"
-              />
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleGuestLogin}
-            className="w-full py-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold font-['Orbitron'] flex items-center justify-center gap-2 transition-colors"
-          >
-            <Zap className="w-4 h-4 text-cyan-400" />
-            <span>PLAY INSTANTLY AS GUEST</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={handleGoogleAuth}
+              disabled={isLoading}
+              className="mc-btn w-full py-2.5 text-xs flex items-center justify-center gap-2"
+            >
+              <span>Continue with Google (Cloud)</span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
 };
-

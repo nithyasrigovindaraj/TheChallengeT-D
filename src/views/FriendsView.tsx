@@ -1,159 +1,221 @@
 import React, { useState } from 'react';
-import { Users, UserPlus, Play, MessageSquare, Signal, Copy, Check } from 'lucide-react';
+import { Users, UserPlus, Play, Copy, Check, Trash2, AlertCircle, Loader2 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
-import { MOCK_FRIENDS } from '../services/storage';
+import { FriendEntry } from '../types/game';
 import { sound } from '../services/soundEngine';
+import { isSupabaseConfigured, searchCloudPlayer } from '../services/supabase';
 
 export const FriendsView: React.FC = () => {
-  const { user, createRoom, setCurrentView } = useGame();
-  const [friendsList, setFriendsList] = useState(MOCK_FRIENDS);
+  const { user, updateProfile, setCurrentView } = useGame();
   const [friendTag, setFriendTag] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
+  const [error, setError] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
 
-  const handleAddFriend = (e: React.FormEvent) => {
+  const friendsList: FriendEntry[] = user.friendDetails || [];
+
+  const handleAddFriend = async (e: React.FormEvent) => {
     e.preventDefault();
-    sound.playSuccess();
-    if (!friendTag.trim()) return;
+    setError('');
+    const query = friendTag.trim();
+    if (!query) return;
 
-    const newFriend = {
+    if (query.toLowerCase() === user.username.toLowerCase()) {
+      setError("You cannot add yourself as a friend.");
+      return;
+    }
+
+    if (friendsList.some(f => f.username.toLowerCase() === query.toLowerCase())) {
+      setError(`${query} is already in your friends list.`);
+      return;
+    }
+
+    // If Supabase Cloud is active, verify real registered player from cloud DB
+    if (isSupabaseConfigured) {
+      setIsSearching(true);
+      const foundCloud = await searchCloudPlayer(query);
+      setIsSearching(false);
+
+      if (!foundCloud) {
+        sound.playFail();
+        setError(`No registered cloud player found with name "${query}".`);
+        return;
+      }
+
+      sound.playSuccess();
+      const updatedDetails = [foundCloud, ...friendsList];
+      updateProfile({
+        friends: updatedDetails.map(f => f.id),
+        friendDetails: updatedDetails
+      });
+      setFriendTag('');
+      return;
+    }
+
+    // Local session friend entry (strictly stores what this user added, zero mock avatars)
+    sound.playSuccess();
+    const newFriend: FriendEntry = {
       id: 'friend_' + Date.now(),
-      username: friendTag.trim(),
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      username: query,
+      avatar: '/socrates/socrates_minecraft.png',
       level: 1,
       status: 'online',
-      currentActivity: 'Just added'
+      currentActivity: 'Added by you'
     };
 
-    setFriendsList([newFriend, ...friendsList]);
+    const updatedDetails = [newFriend, ...friendsList];
+    updateProfile({
+      friends: updatedDetails.map(f => f.id),
+      friendDetails: updatedDetails
+    });
     setFriendTag('');
-    alert(`Friend request sent to ${newFriend.username}!`);
   };
 
-  const handleInviteToGame = (friendName: string) => {
+  const handleRemoveFriend = (friendId: string) => {
     sound.playClick();
-    createRoom({
-      name: `${user.username} & ${friendName}'s Room`,
-      mode: 'classic',
-      selectedLevel: user.level || 1,
-      categories: ['Funny', 'Friendship', 'Performance', 'Creative'],
-      maxPlayers: 4,
-      turnDuration: 60
+    const updatedDetails = friendsList.filter(f => f.id !== friendId);
+    updateProfile({
+      friends: updatedDetails.map(f => f.id),
+      friendDetails: updatedDetails
     });
   };
 
+  const handleInviteToGame = () => {
+    sound.playClick();
+    setCurrentView('create_room');
+  };
+
+  const myPlayerCode = user.id.slice(-6).toUpperCase();
+
   const handleCopyUserCode = () => {
     sound.playClick();
-    navigator.clipboard?.writeText(`TRUTH-${user.id.slice(-4).toUpperCase()}`);
+    navigator.clipboard?.writeText(myPlayerCode);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
   return (
-    <div className="relative z-10 w-full max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <div className="relative z-10 w-full max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6 font-pixel select-none">
       
       {/* Header */}
-      <div className="p-8 rounded-3xl bg-slate-900/80 border border-cyan-500/30 backdrop-blur-xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="mc-panel p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold uppercase mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#222] border border-[#444] text-emerald-400 text-[10px] font-mc uppercase mb-2">
             <Users className="w-3.5 h-3.5" />
-            <span>SQUAD COMPANION SYSTEM</span>
+            <span>PLAYER SQUAD LIST</span>
           </div>
-          <h1 className="text-3xl font-black font-['Orbitron'] text-white">
-            COMPANIONS & FRIENDS
+          <h1 className="font-mc text-xl sm:text-2xl text-yellow-300 mc-text-shadow">
+            YOUR FRIENDS ({friendsList.length})
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            See who is online, invite friends into games, and share your player code.
+          <p className="text-xs text-slate-300 mt-1">
+            Displays only the real friends added by {user.username || 'you'}.
           </p>
         </div>
 
         {/* User Friend Code Pill */}
         <div 
           onClick={handleCopyUserCode}
-          className="p-3.5 rounded-2xl bg-slate-950 border border-cyan-500/40 text-center cursor-pointer hover:border-cyan-400 transition-colors group"
+          className="mc-slot p-3.5 bg-[#1a1a1a] text-center cursor-pointer hover:border-yellow-400 transition-colors group"
         >
-          <span className="block text-[9px] text-slate-500 font-mono uppercase">Your Player Code</span>
-          <div className="flex items-center gap-1.5 font-['Orbitron'] text-base font-bold text-cyan-400">
-            <span>TRUTH-{user.id.slice(-4).toUpperCase()}</span>
-            {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-slate-500 group-hover:text-cyan-300" />}
+          <span className="block text-[9px] text-slate-400 font-mc uppercase">Your Player ID</span>
+          <div className="flex items-center gap-2 font-mc text-sm text-[#55FF55] mt-1">
+            <span>{myPlayerCode}</span>
+            {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-slate-400 group-hover:text-yellow-300" />}
           </div>
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 bg-red-950/80 border-2 border-red-500 text-red-200 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Add Friend Form */}
-      <form onSubmit={handleAddFriend} className="p-4 rounded-2xl bg-slate-900/60 border border-white/10 flex gap-3">
+      <form onSubmit={handleAddFriend} className="mc-panel-dark p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <input
             type="text"
             required
             value={friendTag}
             onChange={(e) => setFriendTag(e.target.value)}
-            placeholder="Enter friend username or player code..."
-            className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-400"
+            placeholder="Enter friend's exact player name..."
+            className="w-full px-4 py-2.5 bg-[#1a1a1a] border-2 border-[#555] text-white text-xs focus:outline-none focus:border-yellow-400"
           />
         </div>
         <button
           type="submit"
-          className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold font-['Orbitron'] text-xs flex items-center gap-2 active:scale-95 transition-all"
+          disabled={isSearching}
+          className="mc-btn-emerald px-5 py-2.5 font-mc text-xs flex items-center justify-center gap-2"
         >
-          <UserPlus className="w-4 h-4" />
+          {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
           <span>ADD FRIEND</span>
         </button>
       </form>
 
-      {/* Friends List */}
-      <div className="space-y-3">
-        {friendsList.map((friend) => (
-          <div
-            key={friend.id}
-            className="p-4 rounded-2xl bg-slate-900/60 border border-white/10 flex items-center justify-between transition-colors hover:border-cyan-500/30"
-          >
-            <div className="flex items-center gap-3.5">
-              <div className="relative">
-                <img
-                  src={friend.avatar}
-                  alt={friend.username}
-                  className="w-12 h-12 rounded-xl object-cover border border-white/10"
-                />
-                <span
-                  className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-slate-900 ${
-                    friend.status === 'online'
-                      ? 'bg-emerald-400'
-                      : friend.status === 'playing'
-                      ? 'bg-purple-400 animate-pulse'
-                      : 'bg-slate-600'
-                  }`}
-                />
-              </div>
+      {/* Real Friends List (Zero Fake Friends!) */}
+      {friendsList.length === 0 ? (
+        <div className="mc-panel-dark p-8 text-center space-y-2 border border-[#444]">
+          <span className="text-3xl block">👥</span>
+          <h4 className="font-mc text-sm text-yellow-300">
+            NO FRIENDS ADDED YET
+          </h4>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            Your friends list only shows real people you add. Enter a player name above or create a room and share your Room Code!
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {friendsList.map((friend) => (
+            <div
+              key={friend.id}
+              className="mc-panel-dark p-4 border-2 border-[#444] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="mc-slot w-11 h-11 p-0.5 bg-[#1a1a1a]">
+                  <img
+                    src={friend.avatar}
+                    alt={friend.username}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
 
-              <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="text-xs font-bold font-['Orbitron'] text-white">
-                    {friend.username}
-                  </h4>
-                  <span className="text-[10px] font-mono text-purple-300">
-                    Lvl {friend.level}
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-xs font-mc text-yellow-300">
+                      {friend.username}
+                    </h4>
+                    <span className="text-[10px] text-emerald-400">
+                      Lvl {friend.level}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-400">
+                    {friend.currentActivity || 'Friend'}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-mono">
-                  {friend.currentActivity}
-                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleInviteToGame}
+                  className="mc-btn-diamond px-3.5 py-2 font-mc text-[10px] flex items-center gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Craft Room</span>
+                </button>
+                <button
+                  onClick={() => handleRemoveFriend(friend.id)}
+                  className="mc-btn p-2 text-rose-400 hover:text-rose-300"
+                  title="Remove Friend"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
-
-            {/* Action buttons */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleInviteToGame(friend.username)}
-                className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold font-['Orbitron'] text-[11px] flex items-center gap-1.5 transition-colors shadow-sm"
-              >
-                <Play className="w-3.5 h-3.5 fill-white" />
-                <span>Invite to Match</span>
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
-

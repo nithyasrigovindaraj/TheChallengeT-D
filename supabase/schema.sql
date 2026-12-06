@@ -12,11 +12,21 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     user_id UUID UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
     username VARCHAR(50) UNIQUE NOT NULL,
     email VARCHAR(255),
-    avatar_url TEXT DEFAULT 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=150&auto=format&fit=crop&q=80',
-    frame_class TEXT DEFAULT 'border-cyan-400 shadow-[0_0_15px_#22d3ee]',
-    level INT DEFAULT 1 CHECK (level >= 1 AND level <= 100),
+    avatar_url TEXT DEFAULT '/socrates/socrates_minecraft.png',
+    frame_class TEXT DEFAULT 'border-amber-400 shadow-[0_0_15px_#f59e0b]',
+    level INT DEFAULT 1 CHECK (level >= 1 AND level <= 150),
     xp BIGINT DEFAULT 0 CHECK (xp >= 0),
-    coins INT DEFAULT 200 CHECK (coins >= 0),
+    xp_to_next_level BIGINT DEFAULT 100 CHECK (xp_to_next_level >= 0),
+    coins INT DEFAULT 0 CHECK (coins >= 0),
+    stats JSONB DEFAULT '{"gamesPlayed":0,"gamesWon":0,"truthsCompleted":0,"daresCompleted":0,"skipsUsed":0,"epicVotesReceived":0,"currentStreak":0,"highestStreak":0}'::jsonb,
+    completed_levels INT[] DEFAULT ARRAY[]::INT[],
+    unlocked_achievements TEXT[] DEFAULT ARRAY[]::TEXT[],
+    claimed_achievements TEXT[] DEFAULT ARRAY[]::TEXT[],
+    inventory TEXT[] DEFAULT ARRAY['avatar_socrates_bust', 'frame_laurel_wreath'],
+    friends TEXT[] DEFAULT ARRAY[]::TEXT[],
+    game_history JSONB DEFAULT '[]'::jsonb,
+    daily_rewards_claimed_count INT DEFAULT 0,
+    last_reward_date VARCHAR(20),
     is_18_plus BOOLEAN DEFAULT false,
     role VARCHAR(20) DEFAULT 'user' CHECK (role IN ('user', 'moderator', 'admin')),
     is_banned BOOLEAN DEFAULT false,
@@ -34,23 +44,33 @@ CREATE TABLE IF NOT EXISTS public.friends (
     UNIQUE(user_id, friend_id)
 );
 
--- 3. GAME ROOMS TABLE
+-- 3. GAME ROOMS TABLE (Full Cloud State + Realtime Sync)
 CREATE TABLE IF NOT EXISTS public.game_rooms (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    code VARCHAR(10) UNIQUE NOT NULL,
+    code VARCHAR(20) UNIQUE NOT NULL,
     name VARCHAR(100) NOT NULL,
-    host_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
-    mode VARCHAR(30) DEFAULT 'classic' CHECK (mode IN ('classic', 'couple', 'squad', '1v1', 'mystery', 'quick')),
+    host_id TEXT,
+    mode VARCHAR(30) DEFAULT 'classic' CHECK (mode IN ('classic', 'couple', 'squad', '1v1', 'mystery', 'quick', 'draw_guess')),
+    selected_level INT DEFAULT 1,
     categories TEXT[] DEFAULT ARRAY['Funny', 'Friendship', 'Performance', 'Creative'],
     max_players INT DEFAULT 6 CHECK (max_players >= 2 AND max_players <= 10),
-    total_rounds INT DEFAULT 10,
+    total_rounds INT DEFAULT 5,
     current_round INT DEFAULT 1,
     turn_duration INT DEFAULT 60,
-    status VARCHAR(30) DEFAULT 'waiting' CHECK (status IN ('waiting', 'choosing', 'card_reveal', 'submission', 'voting', 'results', 'ended')),
-    current_turn_player_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+    status VARCHAR(30) DEFAULT 'waiting' CHECK (status IN ('waiting', 'wheel_spin', 'question_select', 'answering', 'choosing', 'card_reveal', 'submission', 'voting', 'results', 'level_completed', 'ended')),
+    current_turn_player_id TEXT,
+    room_state JSONB,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Enable Supabase Realtime on game_rooms & profiles
+DO $$
+BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.game_rooms;
+EXCEPTION WHEN duplicate_object THEN
+    NULL;
+END $$;
 
 -- 4. ROOM PLAYERS TABLE
 CREATE TABLE IF NOT EXISTS public.room_players (

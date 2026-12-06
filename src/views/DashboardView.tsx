@@ -53,12 +53,10 @@ export const DashboardView: React.FC = () => {
   const { 
     user, 
     setCurrentView, 
-    activeRoom, 
+    setPreselectedMode,
     dailyChallenge, 
     claimDailyChallenge,
     dailyRewardsRemaining,
-    maxDailyRewards,
-    createRoom,
     addXP,
     addCoins
   } = useGame();
@@ -66,6 +64,13 @@ export const DashboardView: React.FC = () => {
   const [isWheelOpen, setIsWheelOpen] = useState(false);
   const [isMysteryBoxOpen, setIsMysteryBoxOpen] = useState(false);
   const [isConsentOpen, setIsConsentOpen] = useState(false);
+
+  // If no specific player is signed in yet, prompt login so zero anonymous/default data is displayed
+  useEffect(() => {
+    if (!user.username.trim()) {
+      setCurrentView('login');
+    }
+  }, [user.username, setCurrentView]);
 
   // 3D Flip Card state for Game Modes
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
@@ -355,14 +360,8 @@ export const DashboardView: React.FC = () => {
       setIsConsentOpen(true);
       return;
     }
-    createRoom({
-      name: `${user.username}'s ${mode === 'couple' ? 'CUPPID' : mode.toUpperCase()} Room`,
-      mode,
-      selectedLevel: user.level || 1,
-      categories: mode === 'couple' ? ['Couples & Romance', 'Love'] : ['Funny', 'Friendship', 'Performance', 'Creative'],
-      maxPlayers: mode === '1v1' ? 2 : 6, // Cuppid and squad now support multiplayer up to 10 players!
-      turnDuration: 60
-    });
+    setPreselectedMode(mode);
+    setCurrentView('create_room');
   };
 
   const currentLevelData = getLevelData(user.level || 1);
@@ -522,11 +521,11 @@ export const DashboardView: React.FC = () => {
             >
               <div className="mc-slot w-20 h-20 sm:w-24 sm:h-24 p-1.5 bg-[#222]">
                 <img
-                  src="/socrates/socrates_minecraft.png"
-                  alt="Minecraft Socrates"
+                  src={user.avatar || '/socrates/socrates_minecraft.png'}
+                  alt={user.username}
                   className="w-full h-full object-cover"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/socrates/socrates_avatar.png';
+                    (e.target as HTMLImageElement).src = '/socrates/socrates_minecraft.png';
                   }}
                 />
               </div>
@@ -1299,14 +1298,8 @@ export const DashboardView: React.FC = () => {
         isOpen={isConsentOpen}
         onConfirm={() => {
           setIsConsentOpen(false);
-          createRoom({
-            name: `${user.username}'s Cuppid Room 💘`,
-            mode: 'couple',
-            selectedLevel: user.level || 1,
-            categories: ['Couples & Romance', 'Love'],
-            maxPlayers: 6, // Multiplayer enabled for Cupid Mode!
-            turnDuration: 90
-          });
+          setPreselectedMode('couple');
+          setCurrentView('create_room');
         }}
         onCancel={() => setIsConsentOpen(false)}
       />
