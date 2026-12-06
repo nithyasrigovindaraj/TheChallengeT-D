@@ -91,7 +91,8 @@ interface GameContextType {
     name: string; 
     customCode: string;
     mode: GameMode; 
-    selectedLevel: number; 
+    selectedLevel: number;
+    maxLevel?: number;
     categories: CardCategory[]; 
     maxPlayers: number; 
     turnDuration: number;
@@ -100,9 +101,9 @@ interface GameContextType {
   joinRoom: (codeOrUrl: string, playerName?: string) => Promise<boolean>;
   leaveRoom: () => void;
   startGame: () => void;
-  triggerSyncSpin: (targetPlayer: RoomPlayer, finalAngle: number) => void;
-  spinPlayerWheelResult: (targetPlayer: RoomPlayer) => void;
-  sendQuestionToPlayer: (type: 'truth' | 'dare', customText?: string) => void;
+  triggerSyncSpin: (targetPlayer: RoomPlayer, giverPlayer: RoomPlayer, finalAngle: number) => void;
+  spinPlayerWheelResult: (targetPlayer: RoomPlayer, giverPlayer: RoomPlayer) => void;
+  sendQuestionToPlayer: (type: 'truth' | 'dare' | 'tf', customText?: string) => void;
   submitChallengerResponse: (
     type: 'text' | 'voice' | 'photo' | 'drawing' | 'completion',
     content: string,
@@ -113,6 +114,11 @@ interface GameContextType {
   disagreeChallenge: (penaltyAmount?: number) => void;
   recordCompletedSession: (room: GameRoom) => void;
   nextRoundWheel: () => void;
+  sendRoomMessage: (type: 'voice' | 'text', content: string, durationSec?: number) => void;
+  sendEmojiReaction: (emoji: string) => void;
+  selectTicTacDareCell: (cellIndex: number) => void;
+  claimTicTacDareCell: (cellIndex: number, outcome: 'completed' | 'failed') => void;
+  resetTicTacDareBoard: () => void;
   startDrawGuessRound: () => void;
   selectDrawGuessWord: (word: string) => void;
   submitDrawGuess: (guess: string) => boolean;
@@ -406,6 +412,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     customCode: string;
     mode: GameMode;
     selectedLevel: number;
+    maxLevel?: number;
     categories: CardCategory[];
     maxPlayers: number;
     turnDuration: number;
@@ -420,7 +427,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return null;
     }
 
-    const chosenLevel = Math.max(1, Math.min(150, config.selectedLevel || 1));
+    const maxLvl = Math.max(1, Math.min(100, config.maxLevel || config.selectedLevel || 10));
+    const startLvl = 1;
 
     if (config.adminName && config.adminName.trim() && config.adminName.trim() !== user.username) {
       const matched = findLocalUserByNameOrEmail(effectiveAdminName);
@@ -437,12 +445,13 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       name: effectiveRoomName,
       hostId: user.id,
       mode: config.mode,
-      selectedLevel: chosenLevel,
-      categories: config.categories.length > 0 ? config.categories : ['Funny', 'Friendship', 'Performance', 'Creative'],
+      selectedLevel: startLvl,
+      maxLevel: maxLvl,
+      categories: config.categories.length > 0 ? config.categories : ['Funny', 'Friendship'],
       maxPlayers: Math.max(2, Math.min(10, config.maxPlayers)),
-      totalRounds: 5, // Exactly 5 questions per level!
+      totalRounds: 5, // Strictly 5 questions per level
       currentRound: 1, // Question 1 of 5
-      turnDuration: config.turnDuration || 60,
+      turnDuration: config.turnDuration || (config.mode === 'quick' ? 25 : 60),
       status: 'waiting',
       currentTurnPlayerId: user.id,
       currentCard: null,
@@ -466,6 +475,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       ],
       activeSubmission: null,
       votes: {},
+      messages: [],
+      reactions: [],
       createdAt: new Date().toISOString()
     };
 
@@ -609,6 +620,40 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setCurrentView('dashboard');
   };
 
+  const buildTicTacDareBoard = (
+    players: RoomPlayer[],
+    level: number,
+    categories: CardCategory[]
+  ) => {
+    const pX = players[0];
+    const pO = players[1] || players[0];
+    const promptTypes: ('truth' | 'dare' | 'tf')[] = [
+      'truth', 'tf', 'dare',
+      'dare', 'tf', 'truth',
+      'tf', 'truth', 'dare'
+    ];
+    const cells = promptTypes.map((promptType, idx) => {
+      const card = getCardForLevel(level, (idx % 5) + 1, promptType, categories, true);
+      return {
+        index: idx,
+        ownerId: null,
+        symbol: null,
+        promptType,
+        promptText: card.description
+      };
+    });
+    return {
+      playerXId: pX.id,
+      playerXName: pX.username,
+      playerOId: pO.id,
+      playerOName: pO.username,
+      currentTurnId: pX.id,
+      activeCellIndex: null,
+      cells,
+      winnerId: null
+    };
+  };
+
   const startGame = () => {
     if (!activeRoom) return;
     sound.playSuccess();
@@ -641,6 +686,24 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return;
     }
 
+    if (activeRoom.mode === 'tic_tac_dare') {
+      const updatedRoom: GameRoom = {
+        ...activeRoom,
+        status: 'game_room' as any,
+        currentRound: 1,
+        ticTacDareState: buildTicTacDareBoard(
+          activeRoom.players,
+          activeRoom.selectedLevel || 1,
+          activeRoom.categories
+        )
+      };
+      setActiveRoom(updatedRoom);
+      saveRoomToCatalog(updatedRoom);
+      realtimeSync.broadcastRoomUpdate(updatedRoom);
+      setCurrentView('game_room');
+      return;
+    }
+
     const updatedRoom: GameRoom = {
       ...activeRoom,
       status: 'wheel_spin',
@@ -662,15 +725,17 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setCurrentView('game_room');
   };
 
-  const triggerSyncSpin = (targetPlayer: RoomPlayer, finalAngle: number) => {
+  const triggerSyncSpin = (targetPlayer: RoomPlayer, giverPlayer: RoomPlayer, finalAngle: number) => {
     if (!activeRoom) return;
     const spinEvent = {
       isSpinning: true,
+      giverPlayerId: giverPlayer.id,
+      giverPlayerName: giverPlayer.username,
       targetPlayerId: targetPlayer.id,
       targetPlayerName: targetPlayer.username,
       finalAngle,
       startTime: Date.now(),
-      duration: 3800
+      duration: 3600
     };
     const updatedRoom: GameRoom = {
       ...activeRoom,
@@ -681,11 +746,12 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
-  const spinPlayerWheelResult = (targetPlayer: RoomPlayer) => {
+  const spinPlayerWheelResult = (targetPlayer: RoomPlayer, giverPlayer: RoomPlayer) => {
     if (!activeRoom) return;
     sound.playLevelUp();
     const updatedRoom: GameRoom = {
       ...activeRoom,
+      giverPlayerId: giverPlayer.id,
       targetPlayerId: targetPlayer.id,
       status: 'question_select',
       spinEvent: null
@@ -831,13 +897,21 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
-  const sendQuestionToPlayer = (type: 'truth' | 'dare', customText?: string) => {
+  const sendQuestionToPlayer = (type: 'truth' | 'dare' | 'tf', customText?: string) => {
     if (!activeRoom || !activeRoom.targetPlayerId) return;
     sound.playCardFlip();
     const giver = activeRoom.players.find(p => p.id === activeRoom.giverPlayerId) || activeRoom.players[0];
     const target = activeRoom.players.find(p => p.id === activeRoom.targetPlayerId) || activeRoom.players[1] || activeRoom.players[0];
 
-    const card = getCardForLevel(activeRoom.selectedLevel, activeRoom.currentRound, type);
+    const isRapid = activeRoom.mode === 'quick';
+    const card = getCardForLevel(
+      activeRoom.selectedLevel,
+      activeRoom.currentRound,
+      type,
+      activeRoom.categories,
+      isRapid,
+      activeRoom.usedCardIds
+    );
     const text = customText?.trim() || card.description;
 
     const displayedQuestion = {
@@ -848,12 +922,13 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       targetName: target.username,
       giverId: giver.id,
       targetId: target.id,
-      points: type === 'dare' ? 50 : 35
+      points: type === 'dare' ? 50 : type === 'tf' ? 30 : 35
     };
 
     const updatedRoom: GameRoom = {
       ...activeRoom,
       currentCard: card,
+      usedCardIds: [...(activeRoom.usedCardIds || []), card.id],
       displayedQuestion,
       submittedAnswer: null,
       status: 'answering',
@@ -1025,18 +1100,39 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!activeRoom) return;
     sound.playClick();
 
-    // If 5-round match completed, record real game session
+    // After 5 questions in the current level, either complete level or finish match at maxLevel
     if (activeRoom.currentRound >= 5) {
       recordCompletedSession(activeRoom);
-    }
+      sound.playLevelUp();
+      confetti({ particleCount: 140, spread: 85, origin: { y: 0.6 } });
 
-    // The wheel points to targetPlayerId: for the next round, ONLY that pointed player has access to spin the wheel!
-    const designatedNextSpinnerId = activeRoom.targetPlayerId || activeRoom.giverPlayerId;
+      setUser(prev => {
+        const completed = prev.completedLevels.includes(activeRoom.selectedLevel)
+          ? prev.completedLevels
+          : [...prev.completedLevels, activeRoom.selectedLevel];
+        return {
+          ...prev,
+          completedLevels: completed,
+          coins: prev.coins + (activeRoom.selectedLevel * 20),
+          xp: prev.xp + 150
+        };
+      });
+
+      const reachedMax = activeRoom.selectedLevel >= (activeRoom.maxLevel || 10);
+      const finishedLevelRoom: GameRoom = {
+        ...activeRoom,
+        status: reachedMax ? 'ended' : 'level_completed',
+        spinEvent: null
+      };
+      setActiveRoom(finishedLevelRoom);
+      realtimeSync.broadcastRoomUpdate(finishedLevelRoom);
+      return;
+    }
 
     const updatedRoom: GameRoom = {
       ...activeRoom,
-      currentRound: (activeRoom.currentRound % 5) + 1,
-      giverPlayerId: designatedNextSpinnerId,
+      currentRound: activeRoom.currentRound + 1,
+      giverPlayerId: activeRoom.hostId,
       targetPlayerId: null,
       displayedQuestion: null,
       submittedAnswer: null,
@@ -1048,12 +1144,146 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
-  // Draws distinct card for Level & Question
+  // Room Voice & Chat messages (available to all room members)
+  const sendRoomMessage = (type: 'voice' | 'text', content: string, durationSec?: number) => {
+    if (!activeRoom || !content) return;
+    const msg = {
+      id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      senderId: user.id,
+      senderName: user.username || 'Player',
+      senderAvatar: user.avatar,
+      type,
+      content,
+      durationSec,
+      timestamp: Date.now()
+    };
+    const nextMessages = [...(activeRoom.messages || []), msg].slice(-20);
+    const updatedRoom: GameRoom = { ...activeRoom, messages: nextMessages };
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  // Spectator & Room Live Emoji Reactions while 2 players play
+  const sendEmojiReaction = (emoji: string) => {
+    if (!activeRoom || !emoji) return;
+    const reaction = {
+      id: 'rx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      senderId: user.id,
+      senderName: user.username || 'Player',
+      emoji,
+      timestamp: Date.now()
+    };
+    const nextReactions = [...(activeRoom.reactions || []), reaction].slice(-12);
+    const updatedRoom: GameRoom = { ...activeRoom, reactions: nextReactions };
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const selectTicTacDareCell = (cellIndex: number) => {
+    if (!activeRoom?.ticTacDareState) return;
+    const board = activeRoom.ticTacDareState;
+    if (board.winnerId || board.activeCellIndex !== null || board.cells[cellIndex]?.symbol) return;
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      ticTacDareState: {
+        ...board,
+        activeCellIndex: cellIndex
+      }
+    };
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const claimTicTacDareCell = (cellIndex: number, outcome: 'completed' | 'failed') => {
+    if (!activeRoom?.ticTacDareState) return;
+    const board = activeRoom.ticTacDareState;
+    const turnId = board.currentTurnId;
+    const symbol: 'X' | 'O' = turnId === board.playerXId ? 'X' : 'O';
+    const nextTurnId = turnId === board.playerXId ? board.playerOId : board.playerXId;
+
+    const updatedCells = board.cells.map((c, idx) =>
+      idx === cellIndex && outcome === 'completed'
+        ? { ...c, ownerId: turnId, symbol }
+        : c
+    );
+
+    const winLines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    let winnerId: string | null = null;
+    for (const [a, b, c] of winLines) {
+      if (updatedCells[a].symbol && updatedCells[a].symbol === updatedCells[b].symbol && updatedCells[a].symbol === updatedCells[c].symbol) {
+        winnerId = updatedCells[a].ownerId;
+        break;
+      }
+    }
+    if (!winnerId && updatedCells.every(c => c.symbol !== null)) {
+      winnerId = 'draw';
+    }
+
+    if (winnerId && winnerId !== 'draw') {
+      sound.playLevelUp();
+      confetti({ particleCount: 90, spread: 75 });
+    } else if (outcome === 'completed') {
+      sound.playSuccess();
+    } else {
+      sound.playFail();
+    }
+
+    const updatedPlayers = activeRoom.players.map(p => {
+      if (winnerId && winnerId !== 'draw' && p.id === winnerId) {
+        return { ...p, score: p.score + 100 };
+      }
+      if (outcome === 'completed' && p.id === turnId) {
+        return { ...p, score: p.score + 20 };
+      }
+      return p;
+    });
+
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      players: updatedPlayers,
+      ticTacDareState: {
+        ...board,
+        cells: updatedCells,
+        activeCellIndex: null,
+        currentTurnId: nextTurnId,
+        winnerId
+      }
+    };
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  const resetTicTacDareBoard = () => {
+    if (!activeRoom) return;
+    const updatedRoom: GameRoom = {
+      ...activeRoom,
+      ticTacDareState: buildTicTacDareBoard(
+        activeRoom.players,
+        activeRoom.selectedLevel || 1,
+        activeRoom.categories
+      )
+    };
+    setActiveRoom(updatedRoom);
+    realtimeSync.broadcastRoomUpdate(updatedRoom);
+  };
+
+  // Draws distinct card strictly for Room Categories, Level & Mode
   const selectCardType = (type: CardType) => {
     if (!activeRoom) return;
     sound.playCardFlip();
 
-    const card = getCardForLevel(activeRoom.selectedLevel, activeRoom.currentRound, type);
+    const card = getCardForLevel(
+      activeRoom.selectedLevel,
+      activeRoom.currentRound,
+      type,
+      activeRoom.categories,
+      activeRoom.mode === 'quick',
+      activeRoom.usedCardIds
+    );
 
     const updatedRoom: GameRoom = {
       ...activeRoom,
@@ -1232,17 +1462,28 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     realtimeSync.broadcastRoomUpdate(updatedRoom);
   };
 
-  // Host advances match to next Level continuously (e.g. Level 100 -> Level 101+)
+  // Host advances match to next Level up to maxLevel
   const advanceToNextLevel = () => {
     if (!activeRoom) return;
     sound.playSuccess();
+    const maxLvl = activeRoom.maxLevel || 10;
+    if (activeRoom.selectedLevel >= maxLvl) {
+      const endedRoom: GameRoom = { ...activeRoom, status: 'ended' };
+      setActiveRoom(endedRoom);
+      realtimeSync.broadcastRoomUpdate(endedRoom);
+      return;
+    }
     const nextLvl = activeRoom.selectedLevel + 1;
 
     const updatedRoom: GameRoom = {
       ...activeRoom,
       selectedLevel: nextLvl,
       currentRound: 1, // Reset to Question 1 of 5
-      status: 'wheel_spin',
+      status: activeRoom.mode === 'tic_tac_dare' ? ('game_room' as any) : 'wheel_spin',
+      ticTacDareState:
+        activeRoom.mode === 'tic_tac_dare'
+          ? buildTicTacDareBoard(activeRoom.players, nextLvl, activeRoom.categories)
+          : activeRoom.ticTacDareState,
       targetPlayerId: null,
       displayedQuestion: null,
       submittedAnswer: null,
@@ -1398,6 +1639,11 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         disagreeChallenge,
         recordCompletedSession,
         nextRoundWheel,
+        sendRoomMessage,
+        sendEmojiReaction,
+        selectTicTacDareCell,
+        claimTicTacDareCell,
+        resetTicTacDareBoard,
         startDrawGuessRound,
         selectDrawGuessWord,
         submitDrawGuess,

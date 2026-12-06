@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { VideoGrid } from '../components/VideoGrid';
+import { RoomCommsPanel } from '../components/RoomCommsPanel';
 import { sound } from '../services/soundEngine';
 
 export const WaitingRoomView: React.FC = () => {
@@ -136,16 +137,16 @@ export const WaitingRoomView: React.FC = () => {
                 👑 Host: {activeRoom.players[0]?.username || 'Leader'}
               </span>
               <span className="mc-slot px-2.5 py-0.5 text-emerald-400 bg-[#1e1a1a]">
-                LEVEL {activeRoom.selectedLevel || 1}
+                MAX LEVEL {activeRoom.maxLevel || 10}
               </span>
               <span className="mc-slot px-2.5 py-0.5 text-cyan-300 bg-[#1e1a1a] uppercase">
                 {activeRoom.mode} MODE
               </span>
               <span className="mc-slot px-2.5 py-0.5 text-slate-300 bg-[#1e1a1a]">
-                ⏱️ {activeRoom.turnDuration}s Turns
+                ⏱️ {activeRoom.turnDuration}s
               </span>
               <span className="mc-slot px-2.5 py-0.5 text-slate-300 bg-[#1e1a1a]">
-                🎯 5 Rounds Match
+                🎯 5 Qs/Lvl
               </span>
             </div>
           </div>
@@ -286,14 +287,14 @@ export const WaitingRoomView: React.FC = () => {
               {/* Inset Configuration List */}
               <div className="mc-panel-dark p-3 space-y-2.5 text-[11px] font-pixel border border-[#3b3535]">
                 <div className="flex justify-between items-center pb-1.5 border-b border-[#333]">
-                  <span className="text-slate-400">Target Level:</span>
+                  <span className="text-slate-400">Max Level:</span>
                   <span className="font-mc text-xs text-yellow-300">
-                    Level {activeRoom.selectedLevel || 1}
+                    Level 1 → {activeRoom.maxLevel || 10}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-center pb-1.5 border-b border-[#333]">
-                  <span className="text-slate-400">Questions in Match:</span>
+                  <span className="text-slate-400">Questions / Level:</span>
                   <span className="text-white font-bold">5 Questions</span>
                 </div>
 
@@ -319,17 +320,14 @@ export const WaitingRoomView: React.FC = () => {
               {isHost ? (
                 <button
                   onClick={startGame}
-                  className="mc-btn-emerald w-full py-4 text-xs sm:text-sm font-mc tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg"
+                  className="mc-btn-emerald w-full py-3.5 text-xs sm:text-sm font-mc tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  <span>START LEVEL {activeRoom.selectedLevel || 1} MATCH</span>
+                  <span>START GAME (5 Qs / LVL)</span>
                 </button>
               ) : (
                 <div className="mc-panel-dark p-3 text-center border border-yellow-400/30 text-yellow-300 text-xs font-pixel space-y-1">
-                  <span className="block font-bold">⏳ Waiting for Host</span>
-                  <p className="text-[10px] text-slate-300">
-                    {activeRoom.players[0]?.username || 'Host'} will commence the match shortly...
-                  </p>
+                  <span className="block font-bold">⏳ Waiting for Host...</span>
                 </div>
               )}
             </div>
@@ -338,7 +336,10 @@ export const WaitingRoomView: React.FC = () => {
 
       </div>
 
-      {/* 3. Optional Squad Video Call Deck */}
+      {/* 3. Room Voice Messages & Chat (Available to ALL room members) */}
+      <RoomCommsPanel showEmojiBar={false} compact={false} />
+
+      {/* 4. Optional Squad Video Call Deck */}
       <div className="mc-panel p-3 sm:p-4">
         <div className="flex items-center justify-between">
           <h3 className="font-mc text-[11px] text-yellow-300 flex items-center gap-2">

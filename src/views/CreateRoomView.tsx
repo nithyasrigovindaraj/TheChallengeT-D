@@ -13,11 +13,12 @@ import {
   Palette,
   Check,
   KeyRound,
-  Loader2
+  Loader2,
+  Zap,
+  Grid3X3
 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { GameMode, CardCategory } from '../types/game';
-import { getLevelData } from '../data/levels';
 import { sound } from '../services/soundEngine';
 
 export const CreateRoomView: React.FC = () => {
@@ -27,7 +28,7 @@ export const CreateRoomView: React.FC = () => {
   const [roomName, setRoomName] = useState('');
   const [roomCode, setRoomCode] = useState('');
   const [selectedMode, setSelectedMode] = useState<GameMode>(preselectedMode || 'classic');
-  const [selectedLevel, setSelectedLevel] = useState<number>(user.level || 1);
+  const [maxLevel, setMaxLevel] = useState<number>(10);
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [turnDuration, setTurnDuration] = useState(60);
   const [error, setError] = useState('');
@@ -107,7 +108,8 @@ export const CreateRoomView: React.FC = () => {
       name: roomName.trim(),
       customCode: cleanCode,
       mode: selectedMode,
-      selectedLevel,
+      selectedLevel: 1,
+      maxLevel,
       categories: selectedCategories,
       maxPlayers,
       turnDuration
@@ -115,28 +117,20 @@ export const CreateRoomView: React.FC = () => {
     setIsCreating(false);
 
     if (!createdCode) {
-      setError('Unable to create room. Verify your host name, room name, and room code.');
+      setError('Check your name, room name, and room code.');
     }
   };
 
-  const levelInfo = getLevelData(selectedLevel);
-
   return (
     <div className="relative z-10 w-full max-w-3xl mx-auto px-2.5 sm:px-6 py-4 sm:py-8 font-pixel select-none animate-fadeIn">
-      <div className="mc-panel p-4 sm:p-7 space-y-6">
+      <div className="mc-panel p-4 sm:p-6 space-y-5">
         
-        {/* Minecraft Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#222] border border-[#444] text-[10px] font-mc text-emerald-400 uppercase tracking-wider mb-1">
-            <Swords className="w-3.5 h-3.5 text-emerald-400" />
-            <span>SERVER HOST CONSOLE</span>
-          </div>
-          <h1 className="font-mc text-xl sm:text-3xl text-yellow-300 mc-text-shadow tracking-wide">
-            CRAFT A PARTY SERVER
+        {/* Compact Header */}
+        <div className="text-center space-y-1">
+          <h1 className="font-mc text-lg sm:text-2xl text-yellow-300 mc-text-shadow tracking-wide">
+            CREATE PARTY ROOM
           </h1>
-          <p className="text-xs text-slate-300 max-w-md mx-auto font-pixel">
-            Set your own Room Name, Room Code / Number, game mode, and invite your squad! ⚔️
-          </p>
+          <p className="text-[11px] text-slate-400">5 questions per level • Category-locked</p>
         </div>
 
         {error && (
@@ -199,65 +193,69 @@ export const CreateRoomView: React.FC = () => {
             </div>
           </div>
 
-          {/* LEVEL SELECTOR */}
-          <div className="mc-panel-dark p-4 space-y-3 border border-[#444]">
-            <div className="flex items-center justify-between">
+          {/* MAX LEVEL SELECTOR (Host sets max level, e.g. 10; each level has 5 questions) */}
+          <div className="mc-panel-dark p-3.5 sm:p-4 space-y-2.5 border border-[#444]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-emerald-400" />
                 <div>
-                  <span className="block text-xs font-mc text-yellow-300">
-                    TARGET BIOME LEVEL
-                  </span>
-                  <span className="text-[10px] text-slate-300 font-pixel">
-                    Each level delivers <strong>5 distinct questions</strong> per match.
-                  </span>
+                  <span className="block text-xs font-mc text-yellow-300">MAX LEVEL</span>
+                  <span className="text-[10px] text-slate-400">5 questions per level</span>
                 </div>
               </div>
 
-              <div className="px-2.5 py-1 bg-[#1e1a1a] border border-[#555] text-[#55FF55] font-mc text-xs">
-                LEVEL {selectedLevel}
+              <div className="flex items-center gap-1.5">
+                {[5, 10, 15, 20].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setMaxLevel(preset);
+                    }}
+                    className={`px-2 py-1 text-[10px] font-mc border ${
+                      maxLevel === preset
+                        ? 'bg-[#2ecc71] text-black border-black'
+                        : 'bg-[#1a1a1a] text-slate-300 border-[#444]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+                <span className="px-2.5 py-1 bg-[#1e1a1a] border border-[#555] text-[#55FF55] font-mc text-xs">
+                  MAX {maxLevel}
+                </span>
               </div>
             </div>
 
-            {/* Slider & Quick Labels */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-[10px] text-slate-400 font-pixel">
-                <span>{levelInfo.name}</span>
-                <span>Biome {levelInfo.zoneId}: {levelInfo.zoneName} ({levelInfo.difficulty})</span>
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={150}
-                value={selectedLevel}
-                onChange={(e) => {
-                  sound.playClick();
-                  setSelectedLevel(parseInt(e.target.value));
-                }}
-                className="w-full accent-emerald-500 cursor-pointer h-2 bg-[#111]"
-              />
-              <div className="flex justify-between text-[9px] text-slate-500 font-mc">
-                <span>Lvl 1</span>
-                <span>Lvl 50</span>
-                <span>Lvl 100</span>
-                <span className="text-yellow-400">Lvl 150</span>
-              </div>
-            </div>
+            <input
+              type="range"
+              min={1}
+              max={25}
+              value={maxLevel}
+              onChange={(e) => {
+                sound.playClick();
+                setMaxLevel(parseInt(e.target.value));
+              }}
+              className="w-full accent-emerald-500 cursor-pointer h-2 bg-[#111]"
+            />
           </div>
 
           {/* Mode Selector */}
           <div>
             <label className="block text-[11px] font-mc text-yellow-300 mb-2">
-              Select Game Mode
+              Game Mode
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { id: 'classic', name: 'Classic Party', icon: <Flame className="w-3.5 h-3.5 text-amber-400" /> },
-                { id: 'couple', name: 'Cuppid Mode 💘', icon: <Heart className="w-3.5 h-3.5 text-pink-400 fill-pink-500" /> },
+                { id: 'quick', name: 'Rapid Round ⚡', icon: <Zap className="w-3.5 h-3.5 text-yellow-300" /> },
+                { id: 'couple', name: 'Cuppid 💘', icon: <Heart className="w-3.5 h-3.5 text-pink-400 fill-pink-500" /> },
                 { id: 'squad', name: 'Squad Chaos', icon: <Users className="w-3.5 h-3.5 text-cyan-400" /> },
-                { id: '1v1', name: '1 vs 1 Duel', icon: <Swords className="w-3.5 h-3.5 text-purple-400" /> },
+                { id: '1v1', name: '1v1 Duel', icon: <Swords className="w-3.5 h-3.5 text-purple-400" /> },
                 { id: 'mystery', name: 'Mystery Box', icon: <Dice5 className="w-3.5 h-3.5 text-fuchsia-400" /> },
                 { id: 'draw_guess', name: 'Draw & Guess', icon: <Palette className="w-3.5 h-3.5 text-cyan-300" /> },
+                { id: 'tic_tac_dare', name: 'Tic-Tac-Dare', icon: <Grid3X3 className="w-3.5 h-3.5 text-emerald-400" /> },
               ].map((m) => {
                 const isSelected = selectedMode === m.id;
                 return (

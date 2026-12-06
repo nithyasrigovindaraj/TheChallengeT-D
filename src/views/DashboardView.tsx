@@ -370,137 +370,181 @@ export const DashboardView: React.FC = () => {
     Math.max(5, (user.xp / (user.xp + user.xpToNextLevel)) * 100)
   );
 
-  // 6 Minecraft Game Mode Tiles (with Cuppid Multiplayer)
+  // 8 Party Game Modes (Concise & Low-Text)
   const gameModesList = [
     {
       id: 'classic',
       emoji: '🔥',
-      badge: 'POPULAR SERVER',
+      badge: 'POPULAR',
       title: 'CLASSIC PARTY',
-      tagline: 'The timeless Truth or Dare battle! Alternate turns, laugh, and challenge friends.',
-      highlight: '5 Questions per Level • 2 Free Skips • Squad Voting',
+      tagline: 'Wheel picks 2 players for Truth, Dare & T/F.',
+      highlight: '5 Qs/Lvl • Host Wheel',
       difficulty: 'Party Mild',
       playerCount: '2–10 Players',
       theme: 'amber',
       btnClass: 'mc-btn-gold',
       badgeBg: 'bg-amber-400 text-slate-950',
       icon: '🔥',
-      features: ['👥 2–10 Players', '⚡ 60s Turns', '🗳️ Squad Voting'],
-      samplePrompt: 'What is the most ridiculous lie you told to escape a party?',
+      features: ['👥 2–10P', '🎡 Pair Wheel', '😂 Emojis'],
+      samplePrompt: 'Funniest lie you ever told?',
       rules: [
-        '5 Truth or Dare cards per level chosen by player',
-        '2 Free Skips per game if a challenge is too wild',
-        'Squad approves completion with Accept or Disagree (-20 Pts)'
+        'Host spins wheel to pick 2 players',
+        '5 questions per level up to max level',
+        'Room votes True/Accept or False/Reject'
       ],
       xpReward: '+30 XP • +50 🟩'
     },
     {
+      id: 'quick',
+      emoji: '⚡',
+      badge: 'RAPID ROUND',
+      title: 'RAPID ROUND',
+      tagline: '25s speed rounds, strictly category-matched.',
+      highlight: '25s Timer • Strict Category',
+      difficulty: 'Fast Pace',
+      playerCount: '2–10 Players',
+      theme: 'cyan',
+      btnClass: 'mc-btn-diamond',
+      badgeBg: 'bg-yellow-300 text-black',
+      icon: '⚡',
+      features: ['⚡ 25s Turns', '🎯 Category Only', '✓ T/F'],
+      samplePrompt: 'True or False: Checked phone right on waking?',
+      rules: [
+        'Asks ONLY host-selected category questions',
+        'Fast 25s rapid response clock',
+        'Includes quick True/False rounds'
+      ],
+      xpReward: '+40 XP • +60 🟩'
+    },
+    {
+      id: 'tic_tac_dare',
+      emoji: '❌',
+      badge: 'NEW GAME',
+      title: 'TIC-TAC-DARE',
+      tagline: '3×3 Truth, Dare & T/F board — win 3 in a row!',
+      highlight: '3×3 Grid • 2 Players + Squad',
+      difficulty: 'Board Fun',
+      playerCount: '2–10 Players',
+      theme: 'emerald',
+      btnClass: 'mc-btn-emerald',
+      badgeBg: 'bg-emerald-400 text-slate-950',
+      icon: '❌',
+      features: ['❌⭕ 3×3 Grid', '🎤 Voice Chat', '😂 Reactions'],
+      samplePrompt: 'Claim a tile by completing its Truth or Dare!',
+      rules: [
+        'Pick any open tile on the 3×3 board',
+        'Complete prompt to stamp X or O',
+        'First to 3 in a row wins +100 pts'
+      ],
+      xpReward: '+60 XP • +100 🟩'
+    },
+    {
       id: 'couple',
       emoji: '💘',
-      badge: 'CUPPID MULTIPLAYER',
+      badge: 'CUPPID',
       title: 'CUPPID MODE',
-      tagline: 'Cute confessions, playful romance dares & squad giggles! Multiplayer unlocked (2–10 players)!',
-      highlight: 'Multiplayer Romance • Squad Laughs • 2–10 Players',
-      difficulty: 'Sweet & Playful',
+      tagline: 'Playful romance & sweet confessions (2–10P).',
+      highlight: '2–10 Players',
+      difficulty: 'Playful',
       playerCount: '2–10 Players',
       theme: 'pink',
       btnClass: 'mc-btn-cupid',
       badgeBg: 'bg-pink-500 text-white',
       icon: '💘',
-      features: ['💘 Squad Romance', '📸 Photo Proof', '🎙️ Voice Memos'],
-      samplePrompt: 'Confess who in the room had the best first impression!',
+      features: ['💘 Romance', '📸 Photo Proof', '🎙️ Voice'],
+      samplePrompt: 'Who had the best first impression?',
       rules: [
-        'Cute romantic memories, first impression giggles & compliments',
-        'Supports multiplayer groups, double dates & squad romance (2–10 players)',
-        'Voice memos and photo uploads supported'
+        'Sweet romance & squad questions',
+        'Supports 2–10 players',
+        'Voice notes & photo proof enabled'
       ],
       xpReward: '+40 XP • +60 🟩'
     },
     {
       id: 'squad',
       emoji: '🤪',
-      badge: 'CHAOS SQUAD',
+      badge: 'CHAOS',
       title: 'SQUAD CHAOS',
-      tagline: 'Wild group challenges, synchronized room voting, and team missions!',
-      highlight: 'Live Room Voting • Squad Missions • Maximum Comedy',
+      tagline: 'Group dares, live reactions & wild comedy.',
+      highlight: 'Live Reactions • Comedy',
       difficulty: 'Squad Fun',
       playerCount: '3–10 Players',
       theme: 'cyan',
       btnClass: 'mc-btn-diamond',
       badgeBg: 'bg-cyan-400 text-slate-950',
       icon: '🤪',
-      features: ['🤪 Group Missions', '🔥 100% Chaos', '👑 Double Bonus'],
-      samplePrompt: 'Do your best impression of a creeper about to explode!',
+      features: ['🤪 Group Fun', '🔥 Chaos', '👑 Bonus'],
+      samplePrompt: 'Do a 10-second villain laugh!',
       rules: [
-        'Entire squad votes live on challenge completion',
-        'High-energy comedy, group raps, and funny impressions',
-        'Bonus XP when the entire room votes 100% approval'
+        'Spectators react live with emojis',
+        'Comedy, raps & impressions',
+        'Bonus points for Epic dares'
       ],
       xpReward: '+50 XP • +75 🟩'
     },
     {
       id: '1v1',
       emoji: '⚔️',
-      badge: 'HEAD TO HEAD',
+      badge: 'DUEL',
       title: '1 VS 1 DUEL',
-      tagline: 'Two players face off on the same challenge! Spectators vote the winner.',
-      highlight: 'Identical Challenge • 45s Timers • Spectator Voting',
+      tagline: 'Head-to-head showdown on one challenge.',
+      highlight: '45s Rush',
       difficulty: 'High Stakes',
       playerCount: '2 Combatants',
       theme: 'purple',
       btnClass: 'mc-btn-emerald',
       badgeBg: 'bg-emerald-400 text-slate-950',
       icon: '⚔️',
-      features: ['⚔️ Direct Showdown', '⏱️ 45s Rush', '🏆 Winner Takes All'],
-      samplePrompt: 'Both players stare without blinking for 45 seconds!',
+      features: ['⚔️ 1v1', '⏱️ 45s', '🏆 Winner'],
+      samplePrompt: 'Stare contest without blinking!',
       rules: [
-        'Both combatants tackle the identical truth or dare',
-        '45-second lightning response timer',
-        'Audience and spectators cast votes to crown the victor'
+        'Two players duel on one challenge',
+        '45s lightning timer',
+        'Squad judges winner'
       ],
       xpReward: '+60 XP • +100 🟩'
     },
     {
       id: 'mystery',
       emoji: '🎁',
-      badge: 'ENDER CHEST',
+      badge: 'MYSTERY',
       title: 'MYSTERY BOX',
-      tagline: 'Random surprises, undercover secret missions, and 2x XP multipliers!',
-      highlight: 'Secret Missions • Surprise Modifiers • 2x XP Multipliers',
+      tagline: 'Surprise modifiers & 2× XP drops.',
+      highlight: '2× XP',
       difficulty: 'Wildcard',
       playerCount: '2–10 Players',
       theme: 'fuchsia',
       btnClass: 'mc-btn-redstone',
       badgeBg: 'bg-red-500 text-white',
       icon: '🎁',
-      features: ['🎁 Secret Drops', '✨ 2x Modifiers', '🎲 Chaos Cards'],
-      samplePrompt: 'Secret Mission: Answer only using rhyming words this turn!',
+      features: ['🎁 Drops', '✨ 2× XP', '🎲 Random'],
+      samplePrompt: 'Answer using only rhymes!',
       rules: [
-        'Unexpected chaos cards and secret operative assignments',
-        'Surprise double-XP multipliers and coin showers',
-        'Wildcard dare penalties for the boldest players'
+        'Wildcard chaos prompts',
+        'Surprise XP multipliers',
+        'Bold bonus dares'
       ],
-      xpReward: '2x Multiplier • +80 🟩'
+      xpReward: '2x • +80 🟩'
     },
     {
       id: 'draw_guess',
       emoji: '🎨',
-      badge: 'SKRIBBL ARENA',
+      badge: 'SKRIBBL',
       title: 'DRAW & GUESS',
-      tagline: 'Real-time drawing canvas! Doodle crazy words while friends guess live in chat!',
-      highlight: 'Live Drawing Canvas • Chat Guessing • Speed Bonus',
-      difficulty: 'Creative & Fun',
+      tagline: 'Doodle words live while friends guess fast!',
+      highlight: 'Live Canvas',
+      difficulty: 'Creative',
       playerCount: '2–10 Players',
       theme: 'emerald',
       btnClass: 'mc-btn-emerald',
       badgeBg: 'bg-emerald-400 text-slate-950',
       icon: '🎨',
-      features: ['🎨 Live Doodle', '💬 Speed Chat', '⚡ Guess Bonus'],
-      samplePrompt: 'Draw an Enderman eating pizza in under 30 seconds!',
+      features: ['🎨 Canvas', '💬 Guess', '⚡ Speed'],
+      samplePrompt: 'Draw an Enderman eating pizza!',
       rules: [
-        'Synced live drawing canvas with vibrant pixel colors',
-        'Fastest correct guessers win maximum speed bonus emeralds',
-        'Doodles can be saved as Dare completion proof'
+        'Live synced neon canvas',
+        'Fastest guess wins top points',
+        'Voice & emojis active in room'
       ],
       xpReward: '+35 XP • +50 🟩'
     }
@@ -1088,7 +1132,7 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <span className="font-mc text-[10px] text-slate-950 px-3 py-1 bg-amber-400 border border-black shadow">
-            6 GAME MODES
+            8 GAME MODES
           </span>
         </div>
 

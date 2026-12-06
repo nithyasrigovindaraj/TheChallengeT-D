@@ -8,15 +8,14 @@ export interface LevelQuestionPair {
   dare: CardItem;
 }
 
-// Compute deterministic daily seed for daily question modification
+// Compute deterministic daily seed for daily question rotation
 export function getDailySeed(): { dayOfYear: number; dateString: string; hash: number } {
   const now = new Date();
-  const dateString = now.toISOString().slice(0, 10); // YYYY-MM-DD
+  const dateString = now.toISOString().slice(0, 10);
   const start = new Date(now.getFullYear(), 0, 0);
   const diff = now.getTime() - start.getTime();
-  const oneDay = 1000 * 60 * 60 * 24;
-  const dayOfYear = Math.floor(diff / oneDay);
-  
+  const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+
   let hash = 0;
   for (let i = 0; i < dateString.length; i++) {
     hash = (hash * 31 + dateString.charCodeAt(i)) & 0xffffffff;
@@ -24,136 +23,283 @@ export function getDailySeed(): { dayOfYear: number; dateString: string; hash: n
   return { dayOfYear, dateString, hash: Math.abs(hash) };
 }
 
-// Daily Socratic Nuance Prefixes (changes daily based on day seed)
-const DAILY_TRUTH_PREFIXES = [
-  "🏛️ [Today's Socratic Examination]: Speak with virtue and zero evasion — ",
-  "📜 [Athenian Dialectic Inquest]: In the sacred assembly of minds — ",
-  "⚖️ [Today's Agora Inquest]: Under direct cross-examination — ",
-  "🌿 [Delphic Oracle Query]: Looking inward to know thyself — ",
-  "✨ [Symposium Revelation of the Day]: Unfilter your candor for the squad — ",
-  "🔥 [Philosopher's Hot Seat]: Answer with total sincerity — ",
-  "🏺 [Athenian Scroll of Truth]: Reveal what lies unexamined — "
-];
+// Category-specific extra prompts so EVERY category supports Truth, Dare & Rapid T/F strictly on-topic
+const EXTRA_CATEGORY_CARDS: Record<CardCategory, { truths: string[]; dares: string[]; tf: string[] }> = {
+  Funny: {
+    truths: [],
+    dares: [
+      'Tell a 10-second joke with a straight face — no smiling!',
+      'Send a goofy selfie face or pull a funny face for 5 seconds.',
+      'Speak like a cartoon villain until the next spin.',
+      'Do a 10-second silly victory dance!',
+      'Read the last emoji you used out loud in a dramatic voice.'
+    ],
+    tf: [
+      'True or False: You have blamed a weird smell on someone else or a pet.',
+      'True or False: You have tripped in public and pretended to stretch.',
+      'True or False: You talk to yourself when home alone.',
+      'True or False: You have laughed at a serious moment and could not stop.',
+      'True or False: You checked the fridge 3 times in 10 minutes expecting new food.'
+    ]
+  },
+  Friendship: {
+    truths: [],
+    dares: [],
+    tf: [
+      'True or False: You have kept a secret for a friend here for over a year.',
+      'True or False: You would lend your phone unlocked to your best friend for 5 minutes.',
+      'True or False: You knew someone in this room within 5 minutes of meeting that you would click.',
+      'True or False: You have covered for a friend so they did not get in trouble.',
+      'True or False: You would trust everyone in this lobby on a blindfolded obstacle course.'
+    ]
+  },
+  Love: {
+    truths: [],
+    dares: [
+      'Give a heartfelt 10-second compliment to someone in the room.',
+      'Hum your favorite romantic song for 10 seconds.',
+      'Describe your ideal weekend hangout in 1 sentence.',
+      'Write a 4-word wholesome note for the chat.',
+      'Say 3 things you appreciate about someone in this call.'
+    ],
+    tf: [
+      'True or False: You believe in love at first sight.',
+      'True or False: You still remember your very first crush clearly.',
+      'True or False: Small thoughtful notes beat expensive gifts.',
+      'True or False: You overthink texts from someone you like.',
+      'True or False: You have re-read old sweet messages just to smile.'
+    ]
+  },
+  'Deep and Personal': {
+    truths: [],
+    dares: [
+      'Share one honest goal you want to achieve in the next 6 months.',
+      'Name one fear you overcame this year in 1 sentence.',
+      'Thank someone in the room sincerely for a moment they helped you.',
+      'Say one habit you are proud of building.',
+      'Answer the next question with zero hesitation in under 5 seconds.'
+    ],
+    tf: [
+      'True or False: You have changed a core opinion completely over the last 2 years.',
+      'True or False: Failure teaches you faster than easy wins.',
+      'True or False: You find it easy to say "no" without guilt.',
+      'True or False: You would rather know a painful truth than a comforting lie.',
+      'True or False: One honest conversation can fix almost any misunderstanding.'
+    ]
+  },
+  'Couples & Romance': {
+    truths: [],
+    dares: [],
+    tf: [
+      'True or False: Late-night drives beat fancy restaurant dates.',
+      'True or False: You notice someone’s smile before anything else.',
+      'True or False: Matching outfits on a date is cute, not cringe.',
+      'True or False: Surprise handwritten letters still melt your heart.',
+      'True or False: Honest communication is the #1 green flag.'
+    ]
+  },
+  Creative: {
+    truths: [
+      'What creative hobby or skill do you secretly wish you mastered overnight?',
+      'Which fictional world would you live in and why?',
+      'What is the wildest idea you had at 2 AM?',
+      'If you directed a movie about your life, what would its title be?',
+      'What song lyric best describes your mood today?'
+    ],
+    dares: [],
+    tf: [
+      'True or False: You have started a creative project and left it 90% unfinished.',
+      'True or False: You doodle or sketch when bored.',
+      'True or False: You could improvise a 15-second rap right now.',
+      'True or False: You prefer making things yourself over buying ready-made.',
+      'True or False: Music changes your mood instantly.'
+    ]
+  },
+  'Social Media': {
+    truths: [
+      'What is the most random rabbit hole your feed ever sent you down?',
+      'Have you ever archived a post within 10 minutes of uploading it?',
+      'Who is the most unexpected account you follow?',
+      'How many hours of screen time did you hit yesterday?',
+      'What trend did you secretly try when nobody was looking?'
+    ],
+    dares: [],
+    tf: [
+      'True or False: You have deleted a comment right after typing it.',
+      'True or False: You check your phone within 2 minutes of waking up.',
+      'True or False: You have lurked on someone’s old photos and almost liked one by accident.',
+      'True or False: You mute group chats more often than you admit.',
+      'True or False: You prefer memes over long captions.'
+    ]
+  },
+  Performance: {
+    truths: [
+      'Have you ever nailed a presentation or performance with zero preparation?',
+      'What is the funniest stage or camera fail you ever had?',
+      'Which celebrity or character impression is your best?',
+      'Have you ever sung at full volume in the shower thinking nobody heard?',
+      'What talent can you pull off right now in 15 seconds?'
+    ],
+    dares: [],
+    tf: [
+      'True or False: You get more confident once the spotlight turns on.',
+      'True or False: You can hold a straight face for 20 seconds while friends try to make you laugh.',
+      'True or False: You have practiced a speech or comeback in front of a mirror.',
+      'True or False: You secretly enjoy karaoke.',
+      'True or False: You can do 10 squats or jumping jacks without getting out of breath.'
+    ]
+  }
+};
 
-const DAILY_DARE_PREFIXES = [
-  "⚡ [Today's Agora Trial]: For the supreme amusement of the council — ",
-  "🎭 [Heroic Demonstration of the Day]: With theatrical Greek majesty — ",
-  "🏛️ [Socratic Challenge of Virtue]: Prove your audacious courage — ",
-  "👑 [Olympian Feat of the Day]: In pursuit of highest symposium glory — ",
-  "🏺 [Symposium Dare of the Day]: Without hesitating for a single moment — ",
-  "🔥 [Daily Ordeal of Courage]: Step into the arena and — ",
-  "⚔️ [Athenian Gladiator Challenge]: With full dramatic flair — "
-];
+function makeSyntheticCard(
+  id: string,
+  type: 'truth' | 'dare',
+  category: CardCategory,
+  description: string,
+  level: number,
+  q: number,
+  isRapid: boolean
+): CardItem {
+  return {
+    id,
+    type,
+    category,
+    description,
+    difficulty: q === 5 ? 'Hard' : q >= 3 ? 'Medium' : 'Easy',
+    suitableModes: ['classic', 'couple', 'squad', '1v1', 'mystery', 'quick'],
+    estimatedTime: isRapid ? 25 : 40 + q * 5,
+    xpReward: (type === 'dare' ? 30 : 20) + q * 5,
+    minLevel: level,
+    levelNumber: level,
+    questionNumber: q,
+    isBoss: false
+  };
+}
 
-// Generates 5 distinct Truths and 5 distinct Dares for ANY Level (Level 1, 5, 100, 105, 150... infinite progression)
-// Automatically evolves and modifies questions daily based on the current date!
-export function getLevelQuestionPairs(level: number): LevelQuestionPair[] {
+function getStrictPool(
+  choice: 'truth' | 'dare',
+  allowedCategories: CardCategory[],
+  isRapid: boolean,
+  level: number,
+  q: number
+): CardItem[] {
+  const baseList = choice === 'truth' ? TRUTH_CARDS : DARE_CARDS;
+  const activeCats: CardCategory[] = allowedCategories.length > 0 ? allowedCategories : ['Funny', 'Friendship'];
+
+  // Strictly match ONLY the chosen categories
+  let filtered = baseList.filter(c => activeCats.includes(c.category));
+
+  if (isRapid) {
+    const rapidMatches = filtered.filter(c => c.suitableModes.includes('quick'));
+    if (rapidMatches.length > 0) {
+      filtered = rapidMatches;
+    }
+  }
+
+  // Append synthetic strictly-categorized prompts for any chosen category lacking base cards
+  for (const cat of activeCats) {
+    const extras = choice === 'truth' ? EXTRA_CATEGORY_CARDS[cat]?.truths : EXTRA_CATEGORY_CARDS[cat]?.dares;
+    if (extras && extras.length > 0) {
+      extras.forEach((desc, idx) => {
+        filtered.push(makeSyntheticCard(`cat-${choice}-${cat}-${idx}-l${level}-q${q}`, choice, cat, desc, level, q, isRapid));
+      });
+    }
+  }
+
+  return filtered;
+}
+
+// Generates 5 distinct Truths and 5 distinct Dares per level, strictly filtered by categories & rapid mode
+export function getLevelQuestionPairs(
+  level: number,
+  allowedCategories?: CardCategory[],
+  isRapid: boolean = false
+): LevelQuestionPair[] {
   const safeLevel = Math.max(1, Math.round(level));
   const dailySeed = getDailySeed();
-
-  // Zone cycle (each 10 levels is a zone, cycling smoothly)
-  const zoneCycle = Math.floor((safeLevel - 1) / 10);
-  const zoneIndex = zoneCycle % 10;
-  const prestigeCycle = Math.floor((safeLevel - 1) / 100);
-
-  // Base categories based on level zone
-  const truthCategories: CardCategory[] = 
-    zoneIndex === 0 ? ['Funny', 'Friendship', 'Funny', 'Deep and Personal', 'Friendship'] :
-    zoneIndex === 1 ? ['Funny', 'Funny', 'Friendship', 'Deep and Personal', 'Funny'] :
-    zoneIndex === 2 ? ['Friendship', 'Friendship', 'Deep and Personal', 'Funny', 'Friendship'] :
-    zoneIndex === 3 ? ['Memory Lane' as any, 'Deep and Personal', 'Friendship', 'Funny', 'Deep and Personal'] :
-    zoneIndex === 4 ? ['Deep and Personal', 'Love', 'Friendship', 'Deep and Personal', 'Love'] :
-    zoneIndex === 5 ? ['Deep and Personal', 'Funny', 'Friendship', 'Deep and Personal', 'Funny'] :
-    zoneIndex === 6 ? ['Funny', 'Creative' as any, 'Friendship', 'Deep and Personal', 'Funny'] :
-    zoneIndex === 7 ? ['Deep and Personal', 'Funny', 'Friendship', 'Deep and Personal', 'Love'] :
-    zoneIndex === 8 ? ['Couples & Romance', 'Love', 'Couples & Romance', 'Love', 'Couples & Romance'] :
-    ['Deep and Personal', 'Friendship', 'Couples & Romance', 'Funny', 'Couples & Romance'];
-
-  const dareCategories: CardCategory[] = 
-    zoneIndex === 0 ? ['Performance', 'Creative', 'Performance', 'Friendship', 'Creative'] :
-    zoneIndex === 1 ? ['Performance', 'Performance', 'Social Media', 'Creative', 'Performance'] :
-    zoneIndex === 2 ? ['Friendship', 'Creative', 'Social Media', 'Friendship', 'Performance'] :
-    zoneIndex === 3 ? ['Creative', 'Performance', 'Social Media', 'Friendship', 'Creative'] :
-    zoneIndex === 4 ? ['Friendship', 'Performance', 'Couples & Romance', 'Creative', 'Friendship'] :
-    zoneIndex === 5 ? ['Performance', 'Creative', 'Social Media', 'Performance', 'Friendship'] :
-    zoneIndex === 6 ? ['Creative', 'Performance', 'Creative', 'Social Media', 'Creative'] :
-    zoneIndex === 7 ? ['Performance', 'Social Media', 'Performance', 'Creative', 'Performance'] :
-    zoneIndex === 8 ? ['Couples & Romance', 'Couples & Romance', 'Performance', 'Couples & Romance', 'Couples & Romance'] :
-    ['Performance', 'Creative', 'Social Media', 'Friendship', 'Couples & Romance'];
+  const activeCats: CardCategory[] =
+    allowedCategories && allowedCategories.length > 0
+      ? allowedCategories
+      : ['Funny', 'Friendship', 'Performance', 'Creative'];
 
   const pairs: LevelQuestionPair[] = [];
 
   for (let q = 1; q <= 5; q++) {
-    // Dynamic offset with daily rotation and level variation so questions never run out
-    const truthOffset = ((safeLevel - 1) * 3 + (q - 1) + dailySeed.dayOfYear) % TRUTH_CARDS.length;
-    const dareOffset = ((safeLevel - 1) * 3 + (q - 1) + dailySeed.dayOfYear * 2) % DARE_CARDS.length;
+    const truthPool = getStrictPool('truth', activeCats, isRapid, safeLevel, q);
+    const darePool = getStrictPool('dare', activeCats, isRapid, safeLevel, q);
 
-    const baseTruth = TRUTH_CARDS[truthOffset];
-    const baseDare = DARE_CARDS[dareOffset];
+    const tSource = truthPool.length > 0 ? truthPool : TRUTH_CARDS;
+    const dSource = darePool.length > 0 ? darePool : DARE_CARDS;
 
-    const isBossQuestion = safeLevel % 100 === 0 && q === 5;
+    const truthIdx = ((safeLevel - 1) * 5 + (q - 1) + dailySeed.dayOfYear) % tSource.length;
+    const dareIdx = ((safeLevel - 1) * 5 + (q - 1) + dailySeed.dayOfYear) % dSource.length;
 
-    // Daily modified prefixes
-    const truthPrefix = DAILY_TRUTH_PREFIXES[(dailySeed.hash + q + safeLevel) % DAILY_TRUTH_PREFIXES.length];
-    const darePrefix = DAILY_DARE_PREFIXES[(dailySeed.hash + q * 3 + safeLevel) % DAILY_DARE_PREFIXES.length];
-
-    // Build iteratively modified question descriptions
-    let truthDesc: string;
-    let dareDesc: string;
-
-    if (isBossQuestion) {
-      truthDesc = `👑 ULTIMATE LEVEL ${safeLevel} BOSS TRUTH • ${dailySeed.dateString}: Speak directly from your soul. What is the most profound, unfiltered truth you have ever hesitated to reveal, and what does this journey mean to you?`;
-      dareDesc = `👑 ULTIMATE LEVEL ${safeLevel} BOSS DARE • ${dailySeed.dateString}: Deliver a 45-second triumphant victory speech, raise a toast to everyone present, and declare yourself the Ultimate Truthverse Champion!`;
-    } else if (prestigeCycle > 0) {
-      truthDesc = `🔱 [ASCENSION ${prestigeCycle} • LVL ${safeLevel}]: ${truthPrefix}${baseTruth.description} (Defend your answer with Socratic logic!)`;
-      dareDesc = `🔱 [ASCENSION ${prestigeCycle} • LVL ${safeLevel}]: ${darePrefix}${baseDare.description} (Deliver with grandiose theatrical flair!)`;
-    } else {
-      truthDesc = `${truthPrefix}${baseTruth.description}`;
-      dareDesc = `${darePrefix}${baseDare.description}`;
-    }
-
-    const truthCard: CardItem = {
-      id: `lvl-${safeLevel}-q${q}-truth-d${dailySeed.dayOfYear}`,
-      type: 'truth',
-      category: isBossQuestion ? 'Couples & Romance' : (truthCategories[q - 1] || baseTruth.category),
-      description: truthDesc,
-      difficulty: isBossQuestion ? 'Legendary' : q === 5 ? 'Hard' : q >= 3 ? 'Medium' : 'Easy',
-      suitableModes: ['classic', 'couple', 'squad', '1v1', 'mystery', 'quick'],
-      estimatedTime: 45 + q * 5,
-      xpReward: isBossQuestion ? 100 : 20 + q * 5 + prestigeCycle * 10,
-      minLevel: safeLevel,
-      levelNumber: safeLevel,
-      questionNumber: q,
-      isBoss: isBossQuestion
-    };
-
-    const dareCard: CardItem = {
-      id: `lvl-${safeLevel}-q${q}-dare-d${dailySeed.dayOfYear}`,
-      type: 'dare',
-      category: isBossQuestion ? 'Couples & Romance' : (dareCategories[q - 1] || baseDare.category),
-      description: dareDesc,
-      difficulty: isBossQuestion ? 'Legendary' : q === 5 ? 'Hard' : q >= 3 ? 'Medium' : 'Easy',
-      suitableModes: ['classic', 'couple', 'squad', '1v1', 'mystery', 'quick'],
-      estimatedTime: 50 + q * 5,
-      xpReward: isBossQuestion ? 120 : 30 + q * 5 + prestigeCycle * 10,
-      minLevel: safeLevel,
-      levelNumber: safeLevel,
-      questionNumber: q,
-      isBoss: isBossQuestion
-    };
+    const baseTruth = tSource[truthIdx];
+    const baseDare = dSource[dareIdx];
 
     pairs.push({
       questionNumber: q,
-      truth: truthCard,
-      dare: dareCard
+      truth: {
+        ...baseTruth,
+        id: `lvl-${safeLevel}-q${q}-truth-${baseTruth.id}`,
+        levelNumber: safeLevel,
+        questionNumber: q,
+        estimatedTime: isRapid ? 25 : baseTruth.estimatedTime,
+        xpReward: 20 + q * 5
+      },
+      dare: {
+        ...baseDare,
+        id: `lvl-${safeLevel}-q${q}-dare-${baseDare.id}`,
+        levelNumber: safeLevel,
+        questionNumber: q,
+        estimatedTime: isRapid ? 30 : baseDare.estimatedTime,
+        xpReward: 30 + q * 5
+      }
     });
   }
 
   return pairs;
 }
 
-export function getCardForLevel(level: number, questionNumber: number, choice: 'truth' | 'dare'): CardItem {
-  const pairs = getLevelQuestionPairs(level);
+export function getCardForLevel(
+  level: number,
+  questionNumber: number,
+  choice: 'truth' | 'dare' | 'tf',
+  allowedCategories?: CardCategory[],
+  isRapid: boolean = false,
+  usedCardIds: string[] = []
+): CardItem {
+  const activeCats: CardCategory[] =
+    allowedCategories && allowedCategories.length > 0
+      ? allowedCategories
+      : ['Funny', 'Friendship', 'Performance', 'Creative'];
+
+  if (choice === 'tf') {
+    const safeLevel = Math.max(1, Math.round(level));
+    const tfCards: CardItem[] = [];
+    activeCats.forEach((cat) => {
+      const list = EXTRA_CATEGORY_CARDS[cat]?.tf || [];
+      list.forEach((text, idx) => {
+        tfCards.push(
+          makeSyntheticCard(
+            `lvl-${safeLevel}-q${questionNumber}-tf-${cat}-${idx}`,
+            'truth',
+            cat,
+            text,
+            safeLevel,
+            questionNumber,
+            isRapid
+          )
+        );
+      });
+    });
+    const unused = tfCards.filter(c => !usedCardIds.includes(c.id));
+    const pickFrom = unused.length > 0 ? unused : tfCards;
+    const idx = ((safeLevel - 1) * 5 + (questionNumber - 1)) % Math.max(1, pickFrom.length);
+    return pickFrom[idx] || makeSyntheticCard(`lvl-${safeLevel}-q${questionNumber}-tf-fallback`, 'truth', activeCats[0], 'True or False: You would repeat today all over again.', safeLevel, questionNumber, isRapid);
+  }
+
+  const pairs = getLevelQuestionPairs(level, activeCats, isRapid);
   const qIdx = Math.max(1, Math.min(5, questionNumber)) - 1;
   const pair = pairs[qIdx] || pairs[0];
   return choice === 'truth' ? pair.truth : pair.dare;

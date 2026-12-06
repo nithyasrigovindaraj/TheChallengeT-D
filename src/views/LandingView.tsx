@@ -133,8 +133,8 @@ export const LandingView: React.FC = () => {
         </div>
 
         {/* Subtitle */}
-        <p className="mt-3 text-xs sm:text-sm text-slate-300 font-pixel max-w-2xl leading-relaxed px-1">
-          Craft parties, dare your squad, and test your honesty with the Redstone Lie Detector! Real-time multiplayer with video, audio & canvas drawing!
+        <p className="mt-2.5 text-xs sm:text-sm text-slate-300 font-pixel max-w-lg px-1">
+          Truth or Dare, Rapid T/F, Draw &amp; Guess &amp; Tic-Tac-Dare.
         </p>
 
         {/* Big Minecraft Action Buttons */}
@@ -182,41 +182,41 @@ export const LandingView: React.FC = () => {
         </div>
 
         {/* 3 Minecraft Showcase Blocks */}
-        <div className="mt-8 sm:mt-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="mt-6 sm:mt-8 w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
           
-          <div className="mc-panel p-4 sm:p-6 text-left space-y-3">
-            <div className="mc-slot w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-2xl bg-[#222]">
+          <div className="mc-panel p-4 text-left space-y-2">
+            <div className="mc-slot w-10 h-10 flex items-center justify-center text-xl bg-[#222]">
               🎡
             </div>
-            <h3 className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow leading-snug">
-              IN-GAME SPIN WHEEL
+            <h3 className="font-mc text-xs text-yellow-300 mc-text-shadow">
+              PAIR WHEEL &amp; T/F
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed font-pixel">
-              Inside your game room, the wheel spins between connected players in real-time. Only live action with your party squad!
+            <p className="text-[11px] text-slate-300 font-pixel">
+              Host spins all names to pick 2 players + live emoji reactions.
             </p>
           </div>
 
-          <div className="mc-panel p-4 sm:p-6 text-left space-y-3">
-            <div className="mc-slot w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-2xl bg-[#222]">
-              🔴
+          <div className="mc-panel p-4 text-left space-y-2">
+            <div className="mc-slot w-10 h-10 flex items-center justify-center text-xl bg-[#222]">
+              🎤
             </div>
-            <h3 className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow leading-snug">
-              REDSTONE VERIFICATION!
+            <h3 className="font-mc text-xs text-yellow-300 mc-text-shadow">
+              VOICE &amp; AI PROOF
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed font-pixel">
-              No free points! Truths undergo verification checks, and Dares require real photo proof or player squad witness!
+            <p className="text-[11px] text-slate-300 font-pixel">
+              Room voice notes + AI photo verification.
             </p>
           </div>
 
-          <div className="mc-panel p-4 sm:p-6 text-left space-y-3">
-            <div className="mc-slot w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-2xl bg-[#222]">
-              💘
+          <div className="mc-panel p-4 text-left space-y-2">
+            <div className="mc-slot w-10 h-10 flex items-center justify-center text-xl bg-[#222]">
+              🎮
             </div>
-            <h3 className="font-mc text-xs sm:text-sm text-yellow-300 mc-text-shadow leading-snug">
-              CUPPID MULTIPLAYER & DRAW
+            <h3 className="font-mc text-xs text-yellow-300 mc-text-shadow">
+              8 PARTY MODES
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed font-pixel">
-              Enjoy playful Cuppid Mode for 2 to 10 players, or jump into Skribbl Arena where you doodle pixel art for players to guess!
+            <p className="text-[11px] text-slate-300 font-pixel">
+              Rapid Round, Tic-Tac-Dare, Draw &amp; Guess &amp; Cuppid.
             </p>
           </div>
 
@@ -226,8 +226,8 @@ export const LandingView: React.FC = () => {
 
       {/* Decorative Showcase of Daily Cards */}
       <PartyPostersGallery 
-        title="TODAY'S POPULAR TRUTHS & WILD DARES ⚔️"
-        subtitle="Server cards & crazy dares, updated daily for non-stop laughs!"
+        title="DAILY CARDS ⚔️"
+        subtitle="Fresh Truths & Dares"
       />
     </div>
   );

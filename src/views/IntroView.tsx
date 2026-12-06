@@ -12,22 +12,21 @@ export const IntroView: React.FC = () => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Minecraft-style splash texts
+  // Short splash & loading hints
   const splashTexts = [
-    "Multiplayer Cuppid unlocked! ⚔️",
-    "The unexamined life is not craftable! ✨",
-    "Beware of Creepers in the Hot Seat! 💥",
-    "Emeralds accepted, diamonds respected! 💎",
-    "Lie Detector 3000 powered by Redstone! 🔴"
+    "Cuppid Multiplayer! ⚔️",
+    "All Players on the Wheel! 🎡",
+    "AI Dare Ref Active! 🔴",
+    "Live Emojis & Voice! 🎤",
+    "8 Party Modes! 🎮"
   ];
 
-  // Dynamic Minecraft world loading hints
   const loadingTips = [
-    "Generating 500+ Truth & Dare biomes...",
-    "Redstone wiring the Hot Seat Lie Detector...",
-    "Brewing Cuppid romance potions (Multiplayer 2-10)...",
-    "Enchanting Discord voice & video channels...",
-    "Spawning Socrates NPC... Entering Socrates Craft!"
+    "Loading 5-question levels...",
+    "Wiring wheel & AI proof check...",
+    "Connecting voice & emojis...",
+    "Opening Tic-Tac-Dare...",
+    "Entering Socrates Craft!"
   ];
 
   const transitionToNext = () => {
@@ -201,8 +200,8 @@ export const IntroView: React.FC = () => {
             </span>
           </div>
 
-          <p className="font-pixel text-xs sm:text-sm text-slate-300 max-w-md mx-auto pt-3">
-            Mine truths, craft wild dares, and conquer the multiplayer hot seat with your squad!
+          <p className="font-pixel text-xs sm:text-sm text-slate-300 max-w-sm mx-auto pt-2">
+            Spin. Dare. React Live.
           </p>
         </div>
 

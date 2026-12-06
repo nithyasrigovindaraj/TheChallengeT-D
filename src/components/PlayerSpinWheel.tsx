@@ -5,57 +5,52 @@ import confetti from 'canvas-confetti';
 
 interface PlayerSpinWheelProps {
   players: RoomPlayer[];
-  onSelectPlayer: (selectedPlayer: RoomPlayer) => void;
+  onSelectPlayers: (targetPlayer: RoomPlayer, giverPlayer: RoomPlayer) => void;
   canSpin: boolean;
-  spinningPlayerName?: string;
-  excludePlayerId?: string | null;
+  hostName?: string;
   syncedSpinEvent?: {
     isSpinning: boolean;
+    giverPlayerId?: string;
+    giverPlayerName?: string;
     targetPlayerId: string;
     targetPlayerName: string;
     finalAngle: number;
     startTime: number;
     duration: number;
   } | null;
-  onTriggerSpin?: (targetPlayer: RoomPlayer, finalAngle: number) => void;
+  onTriggerSpin?: (targetPlayer: RoomPlayer, giverPlayer: RoomPlayer, finalAngle: number) => void;
 }
 
 export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
   players,
-  onSelectPlayer,
+  onSelectPlayers,
   canSpin,
-  spinningPlayerName = 'Active Player',
-  excludePlayerId,
+  hostName = 'Host',
   syncedSpinEvent,
   onTriggerSpin
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
   const [currentAngle, setCurrentAngle] = useState(0);
-  const [selectedResult, setSelectedResult] = useState<RoomPlayer | null>(null);
+  const [selectedPair, setSelectedPair] = useState<{ target: RoomPlayer; giver: RoomPlayer } | null>(null);
 
-  // 1. Exclude the spinner (Player 1) so they NEVER get their own name!
-  const eligiblePlayers = excludePlayerId && players.length > 1
-    ? players.filter(p => p.id !== excludePlayerId)
-    : players;
-
-  // Ensure minimum slices for visual wheel balance without fictional mock names
-  const effectivePlayers = eligiblePlayers.length >= 2 
-    ? eligiblePlayers 
-    : eligiblePlayers.length === 1
-    ? [eligiblePlayers[0], { ...eligiblePlayers[0], id: `${eligiblePlayers[0].id}_2` }]
-    : [];
+  // ALL connected players' names appear on the wheel!
+  const effectivePlayers =
+    players.length >= 2
+      ? players
+      : players.length === 1
+      ? [players[0], { ...players[0], id: `${players[0].id}_2` }]
+      : [];
 
   const sliceColors = [
-    { bg: '#00F5D4', text: '#0B0716' }, // Electric Cyan
-    { bg: '#FF007F', text: '#FFFFFF' }, // Hot Magenta
-    { bg: '#8B5CF6', text: '#FFFFFF' }, // Soft Violet
-    { bg: '#F59E0B', text: '#0B0716' }, // Amber Gold
-    { bg: '#10B981', text: '#FFFFFF' }, // Emerald
-    { bg: '#3B82F6', text: '#FFFFFF' }, // Electric Blue
+    { bg: '#00F5D4', text: '#0B0716' },
+    { bg: '#FF007F', text: '#FFFFFF' },
+    { bg: '#8B5CF6', text: '#FFFFFF' },
+    { bg: '#F59E0B', text: '#0B0716' },
+    { bg: '#10B981', text: '#FFFFFF' },
+    { bg: '#3B82F6', text: '#FFFFFF' },
   ];
 
-  // Draw the wheel onto canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || effectivePlayers.length === 0) return;
@@ -70,14 +65,12 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
 
     ctx.clearRect(0, 0, size, size);
 
-    // Outer frosted glow ring
     ctx.beginPath();
     ctx.arc(center, center, radius + 8, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    // Draw Slices
     for (let i = 0; i < numSlices; i++) {
       const p = effectivePlayers[i];
       const startAngle = currentAngle + i * sliceAngle;
@@ -91,12 +84,10 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
       ctx.fillStyle = colorScheme.bg;
       ctx.fill();
 
-      // Hairline slice border
       ctx.strokeStyle = 'rgba(11, 7, 22, 0.4)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Player Name Text
       ctx.save();
       ctx.translate(center, center);
       ctx.rotate(startAngle + sliceAngle / 2);
@@ -107,7 +98,6 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
       ctx.restore();
     }
 
-    // Center Hub
     ctx.beginPath();
     ctx.arc(center, center, 38, 0, Math.PI * 2);
     ctx.fillStyle = '#0B0716';
@@ -122,15 +112,14 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
     ctx.fill();
   }, [currentAngle, effectivePlayers]);
 
-  // Synchronized animation: When ANY player or host initiates spinEvent, ALL clients spin!
   useEffect(() => {
     if (!syncedSpinEvent || !syncedSpinEvent.isSpinning) return;
 
     setIsSpinning(true);
-    setSelectedResult(null);
+    setSelectedPair(null);
 
     const startTime = syncedSpinEvent.startTime;
-    const duration = syncedSpinEvent.duration || 3800;
+    const duration = syncedSpinEvent.duration || 3600;
     const finalAngle = syncedSpinEvent.finalAngle;
     const startAngle = currentAngle % (Math.PI * 2);
     const numSlices = effectivePlayers.length || 1;
@@ -144,13 +133,11 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
       const elapsed = Math.max(0, now - startTime);
       const progress = Math.min(1, elapsed / duration);
 
-      // Apple-style smooth cubic ease-out deceleration
       const easeOut = 1 - Math.pow(1 - progress, 3.5);
       const angle = startAngle + (finalAngle - startAngle) * easeOut;
 
       setCurrentAngle(angle);
 
-      // Play tick sound synchronized on all clients
       if (Math.abs(angle - lastTickAngle) >= sliceAngle * 0.7) {
         sound.playCountdownTick(false);
         lastTickAngle = angle;
@@ -160,19 +147,19 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
         animId = requestAnimationFrame(animate);
       } else {
         setIsSpinning(false);
-        const winner = effectivePlayers.find(p => p.id === syncedSpinEvent.targetPlayerId) || effectivePlayers[0];
-        setSelectedResult(winner);
-        sound.playLevelUp();
-        confetti({
-          particleCount: 70,
-          spread: 80,
-          origin: { y: 0.6 }
-        });
+        const winner = players.find(p => p.id === syncedSpinEvent.targetPlayerId) || players[0];
+        const asker =
+          players.find(p => p.id === syncedSpinEvent.giverPlayerId) ||
+          players.find(p => p.id !== winner.id) ||
+          winner;
 
-        // Trigger transition if this player is authorized
+        setSelectedPair({ target: winner, giver: asker });
+        sound.playLevelUp();
+        confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
+
         if (canSpin) {
           setTimeout(() => {
-            onSelectPlayer(winner);
+            onSelectPlayers(winner, asker);
           }, 1400);
         }
       }
@@ -182,7 +169,6 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
     return () => cancelAnimationFrame(animId);
   }, [syncedSpinEvent?.startTime, syncedSpinEvent?.isSpinning]);
 
-  // Spinner initiates spin
   const handleInitiateSpin = () => {
     if (isSpinning || !canSpin || effectivePlayers.length === 0) return;
     sound.playClick();
@@ -190,25 +176,30 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
     const numSlices = effectivePlayers.length;
     const sliceAngle = (Math.PI * 2) / numSlices;
 
-    // Pick a random target slice from eligible candidates (excluding spinner!)
+    // 1. Pick Member B (Responder on the hot seat) from ALL players on the wheel
     const targetIndex = Math.floor(Math.random() * numSlices);
-    const selectedPlayer = effectivePlayers[targetIndex];
+    const targetRaw = effectivePlayers[targetIndex];
+    const targetPlayer = players.find(p => p.id === targetRaw.id) || players[0];
 
-    // Compute pointer target alignment
+    // 2. Pick Member A (Asker / T/F Judge) as a second distinct member
+    const others = players.filter(p => p.id !== targetPlayer.id);
+    const giverPlayer =
+      others.length > 0
+        ? others[Math.floor(Math.random() * others.length)]
+        : targetPlayer;
+
     const pointerAngle = (3 * Math.PI) / 2;
     const sliceCenterAngle = targetIndex * sliceAngle + sliceAngle / 2;
     const calculatedFinalAngle = 5 * Math.PI * 2 + (pointerAngle - sliceCenterAngle);
 
     if (onTriggerSpin) {
-      // Broadcast synchronized spin to everyone in the room!
-      onTriggerSpin(selectedPlayer, calculatedFinalAngle);
+      onTriggerSpin(targetPlayer, giverPlayer, calculatedFinalAngle);
     } else {
-      // Local fallback
       setIsSpinning(true);
-      setSelectedResult(null);
+      setSelectedPair(null);
       const startAngle = currentAngle % (Math.PI * 2);
       const startTime = performance.now();
-      const duration = 3800;
+      const duration = 3600;
 
       const anim = (currentTime: number) => {
         const elapsed = currentTime - startTime;
@@ -221,10 +212,10 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
           requestAnimationFrame(anim);
         } else {
           setIsSpinning(false);
-          setSelectedResult(selectedPlayer);
+          setSelectedPair({ target: targetPlayer, giver: giverPlayer });
           sound.playLevelUp();
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
-          setTimeout(() => onSelectPlayer(selectedPlayer), 1200);
+          setTimeout(() => onSelectPlayers(targetPlayer, giverPlayer), 1200);
         }
       };
       requestAnimationFrame(anim);
@@ -232,51 +223,39 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-6">
-      
-      {/* Top Status Callout */}
+    <div className="flex flex-col items-center justify-center space-y-5">
       <div className="text-center space-y-1">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium tracking-wide bg-white/[0.06] border border-white/10 text-cyan-300">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono bg-white/[0.06] border border-white/10 text-cyan-300">
           <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping inline-block" />
-          CHALLENGE WHEEL (LIVE SYNCED)
+          ALL SQUAD ON WHEEL • HOST SPINS
         </span>
-        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          {selectedResult 
-            ? `🎯 The Wheel Selected ${selectedResult.username}!` 
+        <h3 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
+          {selectedPair
+            ? `🎯 ${selectedPair.giver.username} & ${selectedPair.target.username} Picked!`
             : isSpinning
-            ? `🎡 Spinning live for everyone in the room...`
-            : `${spinningPlayerName} spins to pick who takes the hot seat!`}
+            ? '🎡 Picking 2 players...'
+            : canSpin
+            ? 'Tap SPIN to pick 2 players'
+            : `Waiting for Host (${hostName}) to spin`}
         </h3>
-        <p className="text-xs text-slate-400 max-w-md mx-auto">
-          {isSpinning
-            ? 'Watch the wheel live as it chooses who faces the Socratic hot seat!'
-            : canSpin 
-            ? 'The wheel selected you to spin! Tap the center button to pick the challenger!' 
-            : `Access Restricted: Only ${spinningPlayerName} has access to spin the wheel for this round.`}
-        </p>
       </div>
 
-      {/* Wheel Stage with Apple Glass Bezel */}
-      <div className="relative p-5 rounded-full backdrop-blur-3xl bg-white/[0.04] border border-white/[0.12] shadow-[0_20px_60px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.2)]">
-        
-        {/* Top Pointer Indicator */}
+      <div className="relative p-4 sm:p-5 rounded-full backdrop-blur-3xl bg-white/[0.04] border border-white/[0.12] shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
         <div className="absolute top-1 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center filter drop-shadow-[0_4px_10px_rgba(255,0,127,0.8)]">
           <div className="w-6 h-7 bg-gradient-to-b from-pink-400 to-rose-600 rounded-b-full shadow-lg" style={{ clipPath: 'polygon(50% 100%, 0 0, 100% 0)' }} />
           <div className="w-2 h-2 rounded-full bg-white -mt-5" />
         </div>
 
-        {/* Wheel Canvas */}
         <canvas
           ref={canvasRef}
           width={360}
           height={360}
           onClick={handleInitiateSpin}
-          className={`cursor-pointer max-w-[290px] max-h-[290px] sm:max-w-[360px] sm:max-h-[360px] rounded-full transition-transform ${
+          className={`cursor-pointer max-w-[260px] max-h-[260px] sm:max-w-[340px] sm:max-h-[340px] rounded-full transition-transform ${
             canSpin && !isSpinning ? 'hover:scale-[1.02] active:scale-[0.98]' : 'opacity-90 cursor-not-allowed'
           }`}
         />
 
-        {/* Center Spin Action Button - ONLY Designated Player Has Access */}
         <button
           onClick={handleInitiateSpin}
           disabled={!canSpin || isSpinning}
@@ -286,16 +265,20 @@ export const PlayerSpinWheel: React.FC<PlayerSpinWheelProps> = ({
               : 'bg-white/[0.06] text-slate-500 cursor-not-allowed border border-white/10'
           }`}
         >
-          <span>{isSpinning ? 'SPINNING' : !canSpin ? 'LOCKED' : 'SPIN'}</span>
+          <span>{isSpinning ? 'SPIN...' : !canSpin ? 'HOST' : 'SPIN'}</span>
         </button>
       </div>
 
-      {/* Selected Announcement Pill */}
-      {selectedResult && (
-        <div className="animate-fadeIn p-4 rounded-2xl backdrop-blur-2xl bg-white/[0.08] border border-cyan-400/40 text-center shadow-[0_0_30px_rgba(0,245,212,0.3)]">
-          <span className="text-xs font-mono text-cyan-300 block">PLAYER ON THE HOT SEAT:</span>
-          <span className="text-xl font-black text-white">{selectedResult.username}</span>
-          <span className="text-xs text-purple-200 block mt-0.5">Preparing Challenge Screen...</span>
+      {selectedPair && (
+        <div className="animate-fadeIn p-3.5 rounded-2xl bg-white/[0.08] border border-cyan-400/40 text-center space-y-1 max-w-sm w-full">
+          <div className="flex items-center justify-center gap-2 text-sm font-bold text-white">
+            <span className="text-purple-300">{selectedPair.giver.username}</span>
+            <span className="text-xs text-slate-400">asks (T/F)</span>
+            <span className="text-cyan-300">{selectedPair.target.username}</span>
+          </div>
+          <span className="text-[10px] text-slate-300 block">
+            {selectedPair.giver.username} challenges & judges • {selectedPair.target.username} answers/does it
+          </span>
         </div>
       )}
     </div>

@@ -18,6 +18,7 @@ import {
 import { useGame } from '../context/GameContext';
 import { sound } from '../services/soundEngine';
 import { getRandomWordChoices, generateWordHint } from '../data/skribblWords';
+import { RoomCommsPanel } from './RoomCommsPanel';
 import confetti from 'canvas-confetti';
 
 export const DrawAndGuessArena: React.FC = () => {
@@ -549,6 +550,9 @@ export const DrawAndGuessArena: React.FC = () => {
 
         </div>
       </div>
+
+      {/* Room Voice Notes & Emoji Reactions */}
+      <RoomCommsPanel showEmojiBar={true} compact={true} />
 
       {/* 3. Round End Modal / Reveal */}
       {drawState.phase === 'round_end' && (

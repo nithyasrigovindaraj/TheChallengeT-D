@@ -20,17 +20,18 @@ interface PartyPostersGalleryProps {
 }
 
 export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
-  title = "⚔️ MINECRAFT PARTY POSTERS: TRUTHS & WILD DARES!",
-  subtitle = "Hilarious server cards & crazy dares, updated daily for non-stop laughs!",
+  title = "DAILY CARDS ⚔️",
+  subtitle = "Updated daily",
   limit
 }) => {
   const [filter, setFilter] = useState<'all' | 'truth' | 'dare'>('all');
   const [posters, setPosters] = useState<PartyPosterItem[]>(getDailyPartyPosters);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
-  const filtered = posters
-    .filter(p => filter === 'all' || p.type === filter)
-    .slice(0, limit || posters.length);
+  const matching = posters.filter(p => filter === 'all' || p.type === filter);
+  const effectiveLimit = limit || (showAll ? matching.length : 4);
+  const filtered = matching.slice(0, effectiveLimit);
 
   const handleShuffle = () => {
     sound.playCardFlip();
@@ -233,6 +234,20 @@ export const PartyPostersGallery: React.FC<PartyPostersGalleryProps> = ({
           );
         })}
       </div>
+
+      {!limit && matching.length > 4 && (
+        <div className="mt-4 text-center">
+          <button
+            onClick={() => {
+              sound.playClick();
+              setShowAll(!showAll);
+            }}
+            className="mc-btn px-4 py-1.5 text-[10px] font-mc uppercase"
+          >
+            {showAll ? 'Show Less' : `Show All (${matching.length})`}
+          </button>
+        </div>
+      )}
     </section>
   );
 };

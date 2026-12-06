@@ -28,10 +28,10 @@ import { DrawingCanvas } from '../components/DrawingCanvas';
 import { ReportModal } from '../components/ReportModal';
 import { PlayerSpinWheel } from '../components/PlayerSpinWheel';
 import { DrawAndGuessArena } from '../components/DrawAndGuessArena';
+import { TicTacDareArena } from '../components/TicTacDareArena';
+import { RoomCommsPanel } from '../components/RoomCommsPanel';
 import { getCardForLevel } from '../data/levelQuestions';
-import { RANDOM_PARTY_POSTERS } from '../data/partyPosters';
 import { sound } from '../services/soundEngine';
-import { SubmissionType } from '../types/game';
 import { evaluateDareProof } from '../services/aiDareEvaluator';
 
 export const GameRoomView: React.FC = () => {
@@ -123,17 +123,46 @@ export const GameRoomView: React.FC = () => {
     return <DrawAndGuessArena />;
   }
 
+  // Tic-Tac-Dare Mini-Game View
+  if (activeRoom.mode === 'tic_tac_dare') {
+    return <TicTacDareArena />;
+  }
+
   // Identify roles
   const giverPlayer = activeRoom.players.find(p => p.id === activeRoom.giverPlayerId) || activeRoom.players[0];
   const targetPlayer = activeRoom.players.find(p => p.id === activeRoom.targetPlayerId) || activeRoom.players[1] || activeRoom.players[0];
   const isGiver = user.id === activeRoom.giverPlayerId || (activeRoom.hostId === user.id && !activeRoom.players.some(p => p.id === activeRoom.giverPlayerId));
   const isTarget = user.id === activeRoom.targetPlayerId;
   const isHost = activeRoom.hostId === user.id;
-  const userSkipsLeft = activeRoom.players.find(p => p.id === user.id)?.skipsRemaining ?? 2;
+  const hostName = activeRoom.players.find(p => p.id === activeRoom.hostId)?.username || activeRoom.players[0]?.username || 'Host';
+  const maxLevel = activeRoom.maxLevel || 10;
+  const isRapid = activeRoom.mode === 'quick';
 
-  // Level & Round questions
-  const suggestedTruth = getCardForLevel(activeRoom.selectedLevel || 1, activeRoom.currentRound || 1, 'truth');
-  const suggestedDare = getCardForLevel(activeRoom.selectedLevel || 1, activeRoom.currentRound || 1, 'dare');
+  // Category-strict Level & Round questions
+  const suggestedTruth = getCardForLevel(
+    activeRoom.selectedLevel || 1,
+    activeRoom.currentRound || 1,
+    'truth',
+    activeRoom.categories,
+    isRapid,
+    activeRoom.usedCardIds
+  );
+  const suggestedDare = getCardForLevel(
+    activeRoom.selectedLevel || 1,
+    activeRoom.currentRound || 1,
+    'dare',
+    activeRoom.categories,
+    isRapid,
+    activeRoom.usedCardIds
+  );
+  const suggestedTF = getCardForLevel(
+    activeRoom.selectedLevel || 1,
+    activeRoom.currentRound || 1,
+    'tf',
+    activeRoom.categories,
+    isRapid,
+    activeRoom.usedCardIds
+  );
 
   // Copy invitation link
   const copyRoomLink = () => {
@@ -158,8 +187,12 @@ export const GameRoomView: React.FC = () => {
 
       recorder.onstop = () => {
         const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        const audioUrl = URL.createObjectURL(audioBlob);
-        setRecordedAudioUrl(audioUrl);
+        stream.getTracks().forEach(t => t.stop());
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setRecordedAudioUrl(reader.result as string);
+        };
+        reader.readAsDataURL(audioBlob);
       };
 
       recorder.start();
@@ -206,10 +239,13 @@ export const GameRoomView: React.FC = () => {
           </span>
         </div>
 
-        {/* 5-Question Segmented Progress Indicator (Clean, No bulky level pill) */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.03] border border-white/5">
+        {/* Level & 5-Question Progress */}
+        <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.03] border border-white/5">
+          <span className="text-[11px] font-mono font-bold text-yellow-300">
+            LVL {activeRoom.selectedLevel || 1}/{maxLevel}
+          </span>
           <span className="text-[11px] font-semibold text-slate-300 tracking-wide">
-            QUESTION {activeRoom.currentRound} OF 5
+            • Q{activeRoom.currentRound}/5
           </span>
           <div className="flex items-center gap-1.5 ml-1">
             {[1, 2, 3, 4, 5].map((q) => (
@@ -278,102 +314,76 @@ export const GameRoomView: React.FC = () => {
       )}
 
       {/* ========================================================
-          PHASE 1: PLAYER SPIN WHEEL (activeRoom.status === 'wheel_spin')
-          Picks which player takes the hot seat!
+          PHASE 1: PLAYER SPIN WHEEL (ALL PLAYERS ON WHEEL, HOST SPINS -> PICKS 2)
           ======================================================== */}
       {activeRoom.status === 'wheel_spin' && (
-        <div className="py-6 flex flex-col items-center justify-center animate-fadeIn">
-          <div className="w-full max-w-xl p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/60 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+        <div className="py-4 flex flex-col items-center justify-center animate-fadeIn space-y-4">
+          <div className="w-full max-w-xl p-5 sm:p-7 rounded-3xl backdrop-blur-3xl bg-slate-950/60 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
             <PlayerSpinWheel
               players={activeRoom.players}
-              canSpin={isGiver}
-              spinningPlayerName={giverPlayer.username}
-              excludePlayerId={activeRoom.giverPlayerId}
+              canSpin={isHost}
+              hostName={hostName}
               syncedSpinEvent={activeRoom.spinEvent}
-              onTriggerSpin={(targetPlayer, finalAngle) => {
-                triggerSyncSpin(targetPlayer, finalAngle);
+              onTriggerSpin={(target, giver, finalAngle) => {
+                triggerSyncSpin(target, giver, finalAngle);
               }}
-              onSelectPlayer={(selectedPlayer) => {
-                spinPlayerWheelResult(selectedPlayer);
+              onSelectPlayers={(target, giver) => {
+                spinPlayerWheelResult(target, giver);
               }}
             />
 
             {/* Match Players Roster Pills */}
-            <div className="mt-8 pt-6 border-t border-white/10">
-              <span className="block text-[10px] text-slate-400 font-mono uppercase mb-3 text-center">
-                Connected Squad ({activeRoom.players.length} Players)
-              </span>
+            <div className="mt-6 pt-5 border-t border-white/10">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {activeRoom.players.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-xl bg-white/[0.04] border border-white/10"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10"
                   >
                     <img src={p.avatar} alt={p.username} className="w-5 h-5 rounded-full object-cover" />
                     <span className="text-xs text-white font-medium">{p.username}</span>
-                    <span className="text-[10px] text-cyan-400 font-mono font-bold">{p.score} pts</span>
+                    <span className="text-[10px] text-cyan-400 font-mono font-bold">{p.score}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
+
+          <div className="w-full max-w-xl">
+            <RoomCommsPanel showEmojiBar={true} compact={true} />
+          </div>
         </div>
       )}
 
       {/* ========================================================
-          PHASE 2: QUESTION SELECTION / CRAFTING (status === 'question_select')
-          Question giver chooses Truth or Dare (distinct for level)
-          or types a custom challenge, then clicks "Send Question"
+          PHASE 2: QUESTION SELECTION (STRICTLY CATEGORY-MATCHED)
           ======================================================== */}
       {activeRoom.status === 'question_select' && (
-        <div className="py-6 flex flex-col items-center justify-center animate-fadeIn w-full max-w-2xl mx-auto">
-          <div className="w-full p-6 sm:p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-6">
+        <div className="py-4 flex flex-col items-center justify-center animate-fadeIn w-full max-w-2xl mx-auto space-y-4">
+          <div className="w-full p-5 sm:p-7 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] space-y-5">
             
-            {/* Target Challenger Banner */}
-            <div className="p-4 rounded-2xl backdrop-blur-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-4">
+            {/* Picked Pair Banner */}
+            <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="relative">
-                  <img
-                    src={targetPlayer.avatar}
-                    alt={targetPlayer.username}
-                    className="w-12 h-12 rounded-2xl object-cover border-2 border-cyan-400 shadow-[0_0_15px_rgba(0,245,212,0.4)]"
-                  />
-                  <span className="absolute -bottom-1 -right-1 p-0.5 rounded-full bg-cyan-400 text-slate-950">
-                    <Sparkles className="w-3 h-3" />
-                  </span>
-                </div>
+                <img
+                  src={targetPlayer.avatar}
+                  alt={targetPlayer.username}
+                  className="w-11 h-11 rounded-2xl object-cover border-2 border-cyan-400"
+                />
                 <div>
-                  <span className="text-[10px] text-cyan-300 font-mono font-bold uppercase tracking-wider block">
-                    ON THE HOT SEAT
+                  <span className="text-[10px] text-cyan-300 font-mono font-bold uppercase block">
+                    {giverPlayer.username} ASKS → {targetPlayer.username} ANSWERS
                   </span>
-                  <h3 className="text-lg font-bold text-white tracking-tight">
-                    {targetPlayer.username}
-                  </h3>
+                  <span className="text-[10px] text-slate-400">
+                    Categories: {activeRoom.categories.join(', ')} {isRapid ? '• ⚡ RAPID' : ''}
+                  </span>
                 </div>
               </div>
-
-              <div className="text-right">
-                <span className="text-[10px] text-slate-400 font-mono block">Current Score</span>
-                <span className="text-sm font-bold font-mono text-cyan-400">{targetPlayer.score} pts</span>
-              </div>
+              <span className="text-xs font-bold font-mono text-cyan-400">{targetPlayer.score} pts</span>
             </div>
 
-            {/* If user is the Question Giver: Show the Choice Console */}
             {isGiver ? (
-              <div className="space-y-5">
-                <div className="text-center space-y-1">
-                  <span className="px-3 py-1 rounded-full text-xs font-mono font-medium tracking-wide bg-white/[0.06] border border-white/10 text-purple-300">
-                    YOUR TURN TO ASK
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                    Choose or Write a Challenge for {targetPlayer.username}
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Select a level-tailored challenge or write your own custom question!
-                  </p>
-                </div>
-
-                {/* Sub-tabs: Suggested Cards vs Custom Prompt */}
+              <div className="space-y-4">
                 <div className="grid grid-cols-2 p-1 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-medium">
                   <button
                     onClick={() => setActiveChoiceTab('suggested')}
@@ -383,7 +393,7 @@ export const GameRoomView: React.FC = () => {
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    Curated Level Cards
+                    Category Cards
                   </button>
                   <button
                     onClick={() => setActiveChoiceTab('custom')}
@@ -393,135 +403,131 @@ export const GameRoomView: React.FC = () => {
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    Write Custom Challenge
+                    Custom
                   </button>
                 </div>
 
                 {activeChoiceTab === 'suggested' ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    
-                    {/* TRUTH Option Card */}
-                    <div className="p-5 rounded-2xl backdrop-blur-xl bg-gradient-to-b from-cyan-950/30 to-slate-950/70 border border-cyan-400/30 shadow-[0_10px_30px_rgba(0,245,212,0.15)] flex flex-col justify-between space-y-4 hover:border-cyan-400/60 transition-all">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {/* TRUTH */}
+                    <div className="p-4 rounded-2xl bg-gradient-to-b from-cyan-950/30 to-slate-950/70 border border-cyan-400/30 flex flex-col justify-between space-y-3">
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-cyan-400/20 text-cyan-300">
                             TRUTH • {suggestedTruth.category}
                           </span>
-                          <span className="text-[11px] font-mono text-cyan-300 font-bold">+35 PTS</span>
+                          <span className="text-[10px] font-mono text-cyan-300 font-bold">+35</span>
                         </div>
-                        <p className="text-sm font-semibold text-white leading-relaxed">
+                        <p className="text-xs font-semibold text-white leading-relaxed">
                           "{suggestedTruth.description}"
                         </p>
                       </div>
-
                       <button
                         onClick={() => sendQuestionToPlayer('truth')}
-                        className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-500 hover:from-cyan-300 hover:to-teal-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-400/20 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                        className="w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-[11px] uppercase flex items-center justify-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
-                        <span>Send Truth to {targetPlayer.username}</span>
+                        <span>Send Truth</span>
                       </button>
                     </div>
 
-                    {/* DARE Option Card */}
-                    <div className="p-5 rounded-2xl backdrop-blur-xl bg-gradient-to-b from-pink-950/30 to-slate-950/70 border border-pink-500/30 shadow-[0_10px_30px_rgba(255,0,127,0.15)] flex flex-col justify-between space-y-4 hover:border-pink-500/60 transition-all">
+                    {/* TRUE OR FALSE (T/F) */}
+                    <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-950/30 to-slate-950/70 border border-amber-400/30 flex flex-col justify-between space-y-3">
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-pink-500/20 text-pink-300 border border-pink-500/30">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-400/20 text-amber-300">
+                            T/F • {suggestedTF.category}
+                          </span>
+                          <span className="text-[10px] font-mono text-amber-300 font-bold">+30</span>
+                        </div>
+                        <p className="text-xs font-semibold text-white leading-relaxed">
+                          "{suggestedTF.description}"
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => sendQuestionToPlayer('tf')}
+                        className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] uppercase flex items-center justify-center gap-1.5"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send T/F</span>
+                      </button>
+                    </div>
+
+                    {/* DARE */}
+                    <div className="p-4 rounded-2xl bg-gradient-to-b from-pink-950/30 to-slate-950/70 border border-pink-500/30 flex flex-col justify-between space-y-3">
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-pink-500/20 text-pink-300">
                             DARE • {suggestedDare.category}
                           </span>
-                          <span className="text-[11px] font-mono text-pink-300 font-bold">+50 PTS</span>
+                          <span className="text-[10px] font-mono text-pink-300 font-bold">+50</span>
                         </div>
-                        <p className="text-sm font-semibold text-white leading-relaxed">
+                        <p className="text-xs font-semibold text-white leading-relaxed">
                           "{suggestedDare.description}"
                         </p>
                       </div>
-
                       <button
                         onClick={() => sendQuestionToPlayer('dare')}
-                        className="w-full py-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-pink-500/20 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                        className="w-full py-2.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-[11px] uppercase flex items-center justify-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
-                        <span>Send Dare to {targetPlayer.username}</span>
+                        <span>Send Dare</span>
                       </button>
                     </div>
                   </div>
                 ) : (
-                  /* Custom Input Option */
                   <div className="space-y-3">
-                    {/* Quick Poster Idea Chips */}
-                    <div className="text-left space-y-1.5">
-                      <span className="text-[10px] font-mono text-purple-300 uppercase tracking-wider flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-cyan-300" />
-                        <span>Quick Ideas From Trending Posters:</span>
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {RANDOM_PARTY_POSTERS.slice(0, 5).map((poster) => (
-                          <button
-                            key={poster.id}
-                            type="button"
-                            onClick={() => {
-                              sound.playClick();
-                              setCustomQuestion(poster.content);
-                            }}
-                            className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-cyan-400/40 text-[11px] text-slate-300 hover:text-white transition-all text-left"
-                          >
-                            {poster.badge.split(' ')[0]} {poster.title}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
                     <textarea
                       rows={3}
                       value={customQuestion}
                       onChange={(e) => setCustomQuestion(e.target.value)}
-                      placeholder={`Type your custom Truth or Dare for ${targetPlayer.username}...`}
-                      className="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 transition-colors resize-none"
+                      placeholder={`Write Truth, T/F, or Dare for ${targetPlayer.username}...`}
+                      className="w-full p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"
                     />
-
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-3 gap-2">
                       <button
                         onClick={() => {
-                          if (!customQuestion.trim()) return alert("Please type a question first!");
+                          if (!customQuestion.trim()) return alert("Type a question first!");
                           sendQuestionToPlayer('truth', customQuestion.trim());
                         }}
-                        className="py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95"
+                        className="py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-bold text-[11px] uppercase"
                       >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Send as Truth</span>
+                        Truth
                       </button>
-
                       <button
                         onClick={() => {
-                          if (!customQuestion.trim()) return alert("Please type a challenge first!");
+                          if (!customQuestion.trim()) return alert("Type a T/F statement first!");
+                          sendQuestionToPlayer('tf', customQuestion.trim());
+                        }}
+                        className="py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-[11px] uppercase"
+                      >
+                        T / F
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (!customQuestion.trim()) return alert("Type a dare first!");
                           sendQuestionToPlayer('dare', customQuestion.trim());
                         }}
-                        className="py-3 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95"
+                        className="py-2.5 rounded-xl bg-pink-500 text-white font-bold text-[11px] uppercase"
                       >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Send as Dare</span>
+                        Dare
                       </button>
                     </div>
                   </div>
                 )}
               </div>
             ) : (
-              /* Spectator / Challenger Waiting View */
-              <div className="py-10 text-center space-y-4">
-                <div className="w-16 h-16 mx-auto rounded-3xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-300 shadow-[0_0_30px_rgba(168,85,247,0.3)] animate-pulse">
-                  <Sparkles className="w-8 h-8" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-lg font-bold text-white tracking-tight">
-                    {giverPlayer.username} is preparing a challenge for {targetPlayer.username}...
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Get ready! The challenge will be digitally beamed onto everyone's screen in real-time.
-                  </p>
-                </div>
+              <div className="py-8 text-center space-y-2">
+                <Sparkles className="w-8 h-8 text-purple-300 mx-auto animate-pulse" />
+                <h3 className="text-base font-bold text-white">
+                  {giverPlayer.username} is picking a question for {targetPlayer.username}...
+                </h3>
               </div>
             )}
+          </div>
+
+          <div className="w-full">
+            <RoomCommsPanel showEmojiBar={true} compact={true} />
           </div>
         </div>
       )}
@@ -649,56 +655,64 @@ export const GameRoomView: React.FC = () => {
                       Review {activeRoom.submittedAnswer.playerName}'s submission above. Once satisfied, click Completed to award points!
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <button
                         onClick={() => markChallengeCompleted(false)}
-                        className="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-400/25 flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                        className="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>Accept (+{activeRoom.displayedQuestion.points} Pts)</span>
+                        <span>True / Accept (+{activeRoom.displayedQuestion.points})</span>
                       </button>
 
                       <button
                         onClick={() => markChallengeCompleted(true)}
-                        className="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-500/25 flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                        className="py-3 px-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-xs uppercase flex items-center justify-center gap-1.5"
                       >
                         <Sparkles className="w-4 h-4 shrink-0" />
-                        <span>Epic (+25 Bonus)</span>
+                        <span>Epic (+25)</span>
                       </button>
 
-                      {/* DISAGREE OPTION (Requirement 4: Minus Points for the player with assigned task) */}
                       <button
                         onClick={() => disagreeChallenge(20)}
-                        className="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-rose-600/30 flex items-center justify-center gap-1.5 active:scale-95 transition-all border border-red-400/40"
+                        className="py-3 px-3 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-bold text-xs uppercase flex items-center justify-center gap-1.5 border border-red-400/40"
                       >
                         <XCircle className="w-4 h-4 shrink-0" />
-                        <span>Disagree (-20 Pts)</span>
+                        <span>False / Reject (-20)</span>
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-xs font-mono text-purple-300">
-                    Waiting for {activeRoom.displayedQuestion.giverName} to review the submission and click Completed...
+                  <div className="p-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-xs font-mono text-purple-300">
+                    Waiting for {activeRoom.displayedQuestion.giverName} (T/F Judge)...
                   </div>
                 )}
               </div>
             ) : (
               /* --- SUBMISSION ENTRY FORM (WHEN CHALLENGER HAS NOT SUBMITTED YET) --- */
-              <div className="pt-6 border-t border-white/10 space-y-4">
+              <div className="pt-5 border-t border-white/10 space-y-4">
                 
                 {isTarget ? (
-                  /* 1. CHALLENGER ON THE HOT SEAT: SUBMIT TRUTH OR DARE */
                   <div className="space-y-4 text-left">
-                    <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-1">
-                      <span className="text-xs font-bold text-white block">
-                        You're on the Hot Seat! Submit your answer or proof below:
-                      </span>
-                      <p className="text-[11px] text-slate-400">
-                        Once submitted, your answer will be displayed to all players in the room!
-                      </p>
-                    </div>
-
-                    {activeRoom.displayedQuestion.type === 'truth' ? (
+                    {activeRoom.displayedQuestion.type === 'tf' ? (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => submitChallengerResponse('text', 'TRUE')}
+                            className="py-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm uppercase"
+                          >
+                            ✓ TRUE
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => submitChallengerResponse('text', 'FALSE')}
+                            className="py-4 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm uppercase"
+                          >
+                            ✕ FALSE
+                          </button>
+                        </div>
+                      </div>
+                    ) : activeRoom.displayedQuestion.type === 'truth' ? (
                       /* TRUTH SUBMISSION INTERFACE */
                       <div className="space-y-3">
                         <textarea
@@ -926,19 +940,19 @@ export const GameRoomView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => markChallengeCompleted(false)}
-                            className="px-5 py-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-medium text-xs tracking-wider transition-all flex items-center gap-1.5"
+                            className="px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-medium text-xs flex items-center gap-1.5"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Verify Verbal (+{activeRoom.displayedQuestion.points} Pts)</span>
+                            <span>True / Accept (+{activeRoom.displayedQuestion.points})</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => disagreeChallenge(20)}
-                            className="px-5 py-2.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 font-medium text-xs tracking-wider transition-all flex items-center gap-1.5"
+                            className="px-4 py-2 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 font-medium text-xs flex items-center gap-1.5"
                           >
                             <XCircle className="w-3.5 h-3.5" />
-                            <span>Disagree & Refute (-20 Pts)</span>
+                            <span>False / Reject (-20)</span>
                           </button>
                         </div>
                       </div>
@@ -947,6 +961,11 @@ export const GameRoomView: React.FC = () => {
                 )}
               </div>
             )}
+          </div>
+
+          {/* Spectators & Room Members: Live Emojis + Voice Chat */}
+          <div className="w-full">
+            <RoomCommsPanel showEmojiBar={true} compact={true} />
           </div>
         </div>
       )}
@@ -1015,14 +1034,23 @@ export const GameRoomView: React.FC = () => {
               ))}
             </div>
 
-            {/* Button to Spin Wheel for Next Round */}
+            {/* Button to Spin Wheel for Next Round / Finish Level */}
             <button
               onClick={() => nextRoundWheel()}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400 hover:from-purple-400 hover:to-cyan-300 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
             >
-              <span>{activeRoom.currentRound >= 5 ? 'COMPLETE LEVEL & VIEW VICTORY' : `SPIN WHEEL FOR NEXT TURN (${activeRoom.currentRound + 1}/5)`}</span>
+              <span>
+                {activeRoom.currentRound >= 5
+                  ? activeRoom.selectedLevel >= maxLevel
+                    ? 'FINISH MATCH & VIEW WINNER'
+                    : `COMPLETE LEVEL ${activeRoom.selectedLevel}/${maxLevel}`
+                  : `NEXT SPIN (${activeRoom.currentRound + 1}/5)`}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
+          </div>
+          <div className="w-full max-w-lg mt-4">
+            <RoomCommsPanel showEmojiBar={true} compact={true} />
           </div>
         </div>
       )}
@@ -1031,59 +1059,47 @@ export const GameRoomView: React.FC = () => {
           PHASE 5: LEVEL COMPLETED!
           ======================================================== */}
       {activeRoom.status === 'level_completed' && (
-        <div className="py-8 flex flex-col items-center justify-center animate-fadeIn w-full max-w-lg mx-auto">
-          <div className="w-full p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-cyan-400/40 shadow-[0_20px_60px_rgba(0,245,212,0.3)] space-y-6 text-center">
-            
-            <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-cyan-400 to-purple-500 text-slate-950 flex items-center justify-center shadow-lg animate-bounce">
-              <Crown className="w-10 h-10 fill-slate-950" />
-            </div>
-
+        <div className="py-6 flex flex-col items-center justify-center animate-fadeIn w-full max-w-lg mx-auto">
+          <div className="w-full p-6 sm:p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-cyan-400/40 space-y-5 text-center">
+            <Crown className="w-12 h-12 text-yellow-300 mx-auto" />
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold uppercase mb-2">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>5 / 5 QUESTIONS COMPLETED</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                LEVEL CONQUERED!
-              </h2>
-              <p className="text-xs text-purple-300 font-mono">
-                Squad credited: +{((activeRoom.selectedLevel || 1) * 20)} Coins & +150 XP!
-              </p>
+              <span className="text-xs text-cyan-300 font-mono font-bold uppercase">
+                LEVEL {activeRoom.selectedLevel} OF {maxLevel} COMPLETE (5/5 Qs)
+              </span>
+              <h2 className="text-2xl font-bold text-white">LEVEL CLEARED!</h2>
             </div>
 
-            {/* Final Match Scores */}
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-left space-y-2">
-              <span className="text-[10px] text-slate-400 uppercase font-mono">Final Match Scores:</span>
               {activeRoom.players.slice().sort((a, b) => b.score - a.score).map((p, idx) => (
                 <div key={p.id} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-none">
-                  <span className="font-semibold text-white flex items-center gap-2">
-                    <span className="text-amber-400 font-bold">#{idx + 1}</span> {p.username}
+                  <span className="font-semibold text-white">
+                    #{idx + 1} {p.username}
                   </span>
                   <span className="font-mono text-cyan-400 font-bold">{p.score} pts</span>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5">
               {isHost ? (
                 <button
                   onClick={advanceToNextLevel}
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-400/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-xs uppercase flex items-center justify-center gap-2"
                 >
                   <ArrowRight className="w-4 h-4" />
-                  <span>ADVANCE TO NEXT LEVEL</span>
+                  <span>START LEVEL {activeRoom.selectedLevel + 1} / {maxLevel}</span>
                 </button>
               ) : (
                 <p className="text-xs text-purple-300 font-mono">
-                  Waiting for room host to advance to the next level...
+                  Waiting for host to start Level {activeRoom.selectedLevel + 1}...
                 </p>
               )}
 
               <button
                 onClick={leaveRoom}
-                className="w-full py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 font-medium text-xs tracking-wider transition-colors"
+                className="w-full py-3 rounded-2xl bg-white/[0.06] text-slate-300 font-medium text-xs"
               >
-                RETURN TO DASHBOARD
+                EXIT ROOM
               </button>
             </div>
           </div>
@@ -1091,15 +1107,27 @@ export const GameRoomView: React.FC = () => {
       )}
 
       {/* ========================================================
-          PHASE 6: MATCH CONCLUDED
+          PHASE 6: MATCH CONCLUDED (ALL MAX LEVELS COMPLETED)
           ======================================================== */}
       {activeRoom.status === 'ended' && (
-        <div className="py-8 flex flex-col items-center justify-center animate-fadeIn w-full max-w-lg mx-auto">
-          <div className="w-full p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-white/10 text-center space-y-4">
-            <h2 className="text-2xl font-bold text-white tracking-tight">Match Concluded</h2>
+        <div className="py-6 flex flex-col items-center justify-center animate-fadeIn w-full max-w-lg mx-auto">
+          <div className="w-full p-6 sm:p-8 rounded-3xl backdrop-blur-3xl bg-slate-950/70 border border-yellow-400/50 text-center space-y-4">
+            <Crown className="w-12 h-12 text-yellow-300 mx-auto" />
+            <h2 className="text-2xl font-bold text-white">MATCH CHAMPION!</h2>
+            <p className="text-xs text-emerald-400">
+              Completed all {maxLevel} Levels!
+            </p>
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-left space-y-2">
+              {activeRoom.players.slice().sort((a, b) => b.score - a.score).map((p, idx) => (
+                <div key={p.id} className="flex items-center justify-between text-xs py-1.5 border-b border-white/5 last:border-none">
+                  <span className="font-semibold text-white">#{idx + 1} {p.username}</span>
+                  <span className="font-mono text-yellow-300 font-bold">{p.score} pts</span>
+                </div>
+              ))}
+            </div>
             <button
               onClick={leaveRoom}
-              className="w-full py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs tracking-wider"
+              className="w-full py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs"
             >
               Return to Dashboard
             </button>

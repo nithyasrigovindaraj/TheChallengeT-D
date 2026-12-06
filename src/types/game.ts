@@ -25,7 +25,8 @@ export type GameMode =
   | '1v1' 
   | 'mystery' 
   | 'quick'
-  | 'draw_guess';
+  | 'draw_guess'
+  | 'tic_tac_dare';
 
 export interface CardItem {
   id: string;
@@ -173,16 +174,55 @@ export interface ChallengeSubmission {
   };
 }
 
+export interface RoomMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderAvatar: string;
+  type: 'voice' | 'text';
+  content: string; // base64 audio data URL or short text
+  durationSec?: number;
+  timestamp: number;
+}
+
+export interface EmojiReaction {
+  id: string;
+  senderId: string;
+  senderName: string;
+  emoji: string;
+  timestamp: number;
+}
+
+export interface TicTacDareCell {
+  index: number;
+  ownerId: string | null;
+  symbol: 'X' | 'O' | null;
+  promptType: 'truth' | 'dare' | 'tf';
+  promptText: string;
+}
+
+export interface TicTacDareState {
+  playerXId: string;
+  playerXName: string;
+  playerOId: string;
+  playerOName: string;
+  currentTurnId: string;
+  activeCellIndex: number | null;
+  cells: TicTacDareCell[];
+  winnerId: string | null;
+}
+
 export interface GameRoom {
   id: string;
   code: string;
   name: string;
   hostId: string;
   mode: GameMode;
-  selectedLevel: number; // 1 to 100
+  selectedLevel: number; // Current level (1 to maxLevel)
+  maxLevel: number; // Host-selected max level (e.g. 10)
   categories: CardCategory[];
   maxPlayers: number;
-  totalRounds: number; // 5 questions per level
+  totalRounds: number; // Always 5 questions per level
   currentRound: number; // 1 to 5
   turnDuration: number; // seconds
   status: RoomStatus;
@@ -199,7 +239,7 @@ export interface GameRoom {
   giverPlayerId?: string | null;
   displayedQuestion?: {
     id: string;
-    type: 'truth' | 'dare';
+    type: 'truth' | 'dare' | 'tf';
     text: string;
     giverName: string;
     targetName: string;
@@ -211,10 +251,12 @@ export interface GameRoom {
     targetName: string;
     giverName: string;
     pointsEarned: number;
-    challengeType: 'truth' | 'dare';
+    challengeType: 'truth' | 'dare' | 'tf';
   } | null;
   spinEvent?: {
     isSpinning: boolean;
+    giverPlayerId?: string;
+    giverPlayerName?: string;
     targetPlayerId: string;
     targetPlayerName: string;
     finalAngle: number;
@@ -222,7 +264,10 @@ export interface GameRoom {
     duration: number;
   } | null;
   drawGuessState?: DrawGuessState | null;
+  ticTacDareState?: TicTacDareState | null;
   submittedAnswer?: ChallengeSubmission | null;
+  messages?: RoomMessage[];
+  reactions?: EmojiReaction[];
   createdAt: string;
 }
 

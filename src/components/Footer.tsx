@@ -33,30 +33,30 @@ export const Footer: React.FC = () => {
                 SOCRATES CRAFT
               </span>
               <span className="text-[10px] text-emerald-400 font-pixel">
-                v1.20 MULTIPLAYER PARTY SERVER
+                PARTY ARENA
               </span>
             </div>
           </div>
-          <p className="text-slate-300 max-w-sm text-[11px] font-pixel leading-relaxed">
-            "The unexamined life is not craftable!" Mine truths, submit wild dare proofs, and conquer the Redstone Hot Seat with your squad.
+          <p className="text-slate-400 max-w-xs text-[11px] font-pixel">
+            Spin, dare &amp; play live with friends.
           </p>
         </div>
 
         {/* Minecraft Server Feature Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 mc-panel bg-[#222] text-[10px] text-yellow-300 font-pixel">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 mc-panel bg-[#222] text-[10px] text-yellow-300 font-pixel">
             <Swords className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span>Accept (+Pts) / Disagree (-Pts)</span>
+            <span>T/F Wheel</span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 mc-panel bg-[#222] text-[10px] text-rose-300 font-pixel">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 mc-panel bg-[#222] text-[10px] text-rose-300 font-pixel">
             <Bot className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-            <span>Redstone AI Deepfake Anti-Cheat</span>
+            <span>AI Check</span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 mc-panel bg-[#222] text-[10px] text-pink-300 font-pixel">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 mc-panel bg-[#222] text-[10px] text-pink-300 font-pixel">
             <Heart className="w-3.5 h-3.5 text-pink-400 shrink-0" />
-            <span>Cuppid Multiplayer (2–10 Players)</span>
+            <span>Cuppid 2–10P</span>
           </div>
         </div>
 
